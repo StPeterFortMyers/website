@@ -33,20 +33,22 @@ parish. The voice is the parish's own: warm, plain, unhurried, never salesy, nev
 - **A change to how the website works** (where content comes from, who can edit, hosting) starts as a record in
   `docs/decisions/` (copy `TEMPLATE.md`).
 - **Run the tests** before every PR: `python -m pytest -q tests`. Look at the pages you changed (desktop and phone).
-- **Never publish.** `site publish` and the admin's Publish button are for people. The live site changes only with
-  Fr. Hans's blessing.
+- **Never publish.** GitHub publishes the live site from `main` (decision 0051, blessed by Fr. Hans); `site publish`
+  by hand is for people. Never run the publish workflow, change its secrets or the `production` environment.
 - **No secrets** in git: SSH keys, passwords, `data/`, `secrets/`, `.env`. Run `tools/check-secrets.sh` before
-  committing. **Pictures:** the site's own design pictures (hero, Fr. Hans, the
-  mark) are in git in `content/stpeter/assets/`; keep each under 1 MiB. Pictures added in the admin live in
-  `data/media/` and stay out of git, like the rest of `data/`. No audio, video or other large files.
-- Content edited in the admin (`data/content/`) is the parish's, on the machine that runs the site; don't overwrite
-  it from the repository.
+  committing. **This repository is public**: no logins, hostnames of private machines, private contact details or
+  drafts, in files or in workflow output. **Pictures:** the site's own design pictures (hero, Fr. Hans, the mark)
+  are in `content/stpeter/assets/`; keep each under 1 MiB. No audio, video or other large files.
+- **Newsletters, parish pages and announcements** live in the private `stpeter-content` repository (its own
+  `CLAUDE.md`), not here.
 
 ## Where things are
 - `content/stpeter/home.json`: the home, What to Expect, About, Give and Contact pages' words; the menu, footer, podcast links
   and the lines that open the Calendar, Listen, Live and Newsletter pages (`heads`).
 - `app/sitebuild/`: the builder (`build.py` gathers, `pages.py` renders), one small module per source
-  (`podcasts.py`, `schedule.py`, `live.py`), the admin (`admin/`), `templates/` and `static/`.
+  (`podcasts.py`, `schedule.py`, `live.py`), `publish.py`, `templates/` and `static/`. The admin (`admin/`) is
+  retiring (0051): don't extend it.
+- `.github/workflows/publish.yml` builds and publishes the live site; `docs/github-publishing.md` explains it.
 - The podcasts, live stream and services come from **Semantron's public output** (feeds, `status.json`) and the
   calendar; this repository never changes Semantron.
   `docs/how-updates-reach-the-site.md` explains, in plain words, what podcasts.semantron.app gives this website and
