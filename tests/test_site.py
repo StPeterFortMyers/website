@@ -1,0 +1,370 @@
+"""The builder: reads the parish's public sources and writes the whole website, read-only towards those sources."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import stat
+import threading
+import urllib.error
+import urllib.request
+from datetime import date, datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pytest
+from markupsafe import Markup
+
+from sitebuild import build, dates, live, podcasts, publish, sanitize, schedule, serve
+from sitebuild.config import Config
+from sitebuild.store import Store
+
+# Fr. Hans's former cell number, only as a SHA-256 of its ten digits, so the test can look for it without showing it.
+CELL = {"a38208189e282fe0b18b4e96620afb8a276257c29ddce9f00bd9c697750e3c64"}
+
+FX = Path(__file__).parent / "fixtures"
+CONTENT = Path(__file__).resolve().parents[1] / "content" / "stpeter"
+NOW = datetime(2026, 12, 4, 5, 0, tzinfo=timezone.utc)          # Friday 4 Dec, 00:00 in Fort Myers
+TZ = ZoneInfo("America/New_York")
+
+
+@pytest.fixture()
+def cfg(tmp_path):
+    feed = tmp_path / "homilies.xml"
+    feed.write_text((FX / "homilies.xml").read_text(encoding="utf-8").replace("file://FIXTURES", FX.as_uri()),
+                    encoding="utf-8")
+    shutil.copytree(FX / "content", tmp_path / "data" / "content")
+    return Config(url="https://batt.org/stpeter-beta", content=CONTENT, data=tmp_path / "data", out=tmp_path / "out",
+                  feeds=[feed.as_uri(), (FX / "catechumen.xml").as_uri()], live_status=(FX / "status.json").as_uri(),
+                  live_channel="https://www.youtube.com/@StPeterFortMyers",
+                  calendar_ics=(FX / "calendar.ics").as_uri(),
+                  video_titles=False)
+
+
+def page(cfg, path: str) -> str:
+    return (cfg.site / path).read_text(encoding="utf-8")
+
+
+def test_dates_read_the_same_on_every_computer():
+    assert dates.long(date(2026, 12, 6)) == "December 6, 2026" and dates.day(date(2026, 12, 6)) == "Sun Dec 6"
+    assert dates.clock(datetime(2026, 1, 1, 0, 5)) == "12:05 am" and dates.clock(datetime(2026, 1, 1, 13, 0), "24h") == "13:00"
+    assert dates.parse("2026-11-23T13:15:01") == date(2026, 11, 23) and dates.parse("soon") is None
+
+
+def test_feed_is_read_like_a_podcast_app():
+    show = podcasts.parse((FX / "catechumen.xml").read_bytes())
+    assert show.slug == "st-peter-catechumen-classes"
+    episode = show.episodes[0]
+    assert episode.slug == "04-praying-with-attention" and episode.duration == 2 * 3600 + 24
+    assert episode.audio.startswith("https://stpeterorthodoxchurch.com/podcasts/episodes/")
+
+
+def test_feed_addresses_that_are_not_web_addresses_are_dropped():
+    feed = """<rss><channel><title>T</title><link>javascript:alert(1)</link>
+      <item><title>Bad</title><pubDate>Wed, 02 Dec 2026 06:00:00 -0500</pubDate><enclosure url="javascript:alert(1)"/></item>
+      <item><title>Same Name</title><pubDate>Wed, 02 Dec 2026 06:00:00 -0500</pubDate><enclosure url="https://x.example/a.mp3"/></item>
+      <item><title>Same Name</title><pubDate>Thu, 03 Dec 2026 06:00:00 -0500</pubDate><enclosure url="https://x.example/b.mp3"/></item>
+    </channel></rss>"""
+    show = podcasts.parse(feed.encode())
+    assert show.link == "" and [e.slug for e in show.episodes] == ["same-name-2", "same-name"]
+    with pytest.raises(ValueError):
+        podcasts.parse(b"<html></html>")
+
+
+def test_calendar_expands_repeats_overrides_and_cancellations():
+    found = schedule.events((FX / "calendar.ics").read_text(encoding="utf-8"), NOW, 10, TZ)
+    days = schedule.by_day(found)
+    entries = {(dates.day(d.date), s.time, s.title) for d in days for s in d.services}
+    assert ("Sun Dec 6", "8:15 am", "Orthros (Matins)") in entries
+    assert ("Sun Dec 6", "9:30 am", "Divine Liturgy") in entries
+    assert ("Fri Dec 4", "9:00 am", "Divine Liturgy St. Barbara") in entries           # a UTC time, shown locally
+    assert ("Sat Dec 12", "6:00 pm", "Great Vespers (moved)") in entries                # one changed occurrence
+    assert not any(day == "Sat Dec 12" and time == "5:30 pm" for day, time, _ in entries)
+    assert not any(day == "Sun Dec 13" and title.startswith("Orthros") for day, _, title in entries)   # EXDATE
+    assert not any("Cancelled" in title for _, _, title in entries)
+    assert ("Fri Dec 4", "7:00 pm", "St Paisios Brotherhood") in entries                # UNTIL as a plain date
+    assert ("Wed Dec 9", "6:00 am", "Early Morning Liturgy") in entries                 # UNTIL as a local time
+    assert not any("nobody" in title for _, _, title in entries)                        # a bad rule is skipped
+    sunday = next(d for d in days if d.date == date(2026, 12, 6))
+    assert sunday.feasts == ["St. Nicholas the Wonderworker, Archbishop of Myra"]
+    assert not schedule.by_day(found, exclude=["."])                                    # every title excluded
+
+
+def test_sanitize_keeps_text_and_drops_what_is_unsafe():
+    out = sanitize.html('<p style="color:red;text-align:center" onclick="x()">Hi <a href="javascript:alert(1)">x</a></p>'
+                        '<script>bad()</script><iframe src="https://evil"></iframe><h4 class="center big">T</h4>'
+                        '<div>&nbsp;</div><p><br></p><img src="data:image/png;base64,AAAA" onerror="x()"><svg><script>1</script></svg>')
+    for unsafe in ("script", "iframe", "onclick", "onerror", "javascript", "data:", "color", "svg", "bad()", "big"):
+        assert unsafe not in out, unsafe
+    assert '<h4 class="center">T</h4>' in out and "text-align:center" in out and "<div>" not in out and "<p></p>" not in out and "<p><br>" not in out
+    assert sanitize.text("<p>One</p><p>two &amp; three</p><script>x</script>") == "One two & three"
+    assert sanitize.text("word " * 100, 20).endswith("…")
+    assert sanitize.text(Markup("<p>Safe text</p>")) == "Safe text"                     # not escaped a second time
+
+
+def test_live_addresses_are_built_here_not_copied():
+    status = {"state": "live", "hero": {"video_id": "rCo9wdirGVs", "name": "Liturgy", "kind": "live", "label": "Live · 17:30",
+                                        "watch": "javascript:alert(1)", "embed": "https://evil.example/"},
+              "past": ["dOh5kWLJuNU", "not a video id!", 7]}
+    now = live.read(status)
+    assert now.featured.watch == "https://www.youtube.com/watch?v=rCo9wdirGVs"
+    assert now.featured.embed.startswith("https://www.youtube-nocookie.com/embed/rCo9wdirGVs")
+    assert [v.id for v in now.recent] == ["dOh5kWLJuNU"] and now.featured.label == "Live · 5:30 pm"
+    assert live.read(status, time_format="24h").featured.label == "Live · 17:30"
+    assert live.read({"hero": {"video_id": "\"><script>"}}).featured is None and live.read(None).featured is None
+
+
+def test_transcript_becomes_paragraphs():
+    found = podcasts.paragraphs((FX / "Homilies-0086.vtt").read_text(encoding="utf-8"))
+    assert found and found[0].startswith("In the name of the Father, and of the Son")
+
+
+def test_build_makes_the_whole_site(cfg):
+    result = build.run(cfg, NOW)
+    assert result["shows"] == 2 and result["newsletters"] == 2 and not result["problems"]
+    home = page(cfg, "index.html")
+    assert "Come and see." in home and "8:15 am" in home
+    assert 'name="robots" content="noindex, nofollow"' in home
+    assert 'src="/stpeter-beta/assets/candles.jpg"' in home and (cfg.site / "assets/candles.jpg").is_file()
+    assert "This week at St. Peter" in home and "Divine Liturgy St. Barbara" in home
+    assert 'href="/stpeter-beta/what-to-expect/"' in home and "Step by step." not in home    # the home page is short
+    assert 'href="/stpeter-beta/calendar/"' in home and "You Don&#39;t Get to Make It Up" in home   # the latest homily
+    expect = page(cfg, "what-to-expect/index.html")
+    assert "Step by step." in expect and 'id="creed"' in expect and 'href="/stpeter-beta/what-to-expect/#creed"' in expect
+    assert 'href="/stpeter-beta/podcasts/st-peter-catechumen-classes/"' in expect       # @show: links
+    about = page(cfg, "about/index.html")
+    assert "Fr. Hans Jacobse." in about and "Holiday Inn" in about and 'href="/stpeter-beta/our-story/"' in about
+    assert 'href="/stpeter-beta/glossary/"' not in about                                # not a page here: not listed
+    # the calendar looks further ahead than the home page's week
+    calendar = page(cfg, "calendar/index.html")
+    assert "December 2026" in calendar and "January 2027" in calendar and "Great Vespers (moved)" in calendar
+    assert "Great Vespers (moved)" not in home and 'href="webcal://' not in calendar    # a file:// calendar: no button
+    # podcasts keep the Publisher's paths; the audio stays where the Publisher keeps it
+    episode = page(cfg, "podcasts/homilies-of-father-hans/you-don-t-get-to-make-it-up-tradition-and-the-saints/index.html")
+    assert 'data-play="https://stpeterorthodoxchurch.com/podcasts/episodes/homilies-of-father-hans/Homilies-0086.mp3"' in episode
+    assert "In the name of the Father" in episode                                       # the transcript
+    assert "<script>alert" not in episode and "javascript:" not in episode
+    assert "/stpeter-beta/assets/site.css" in episode
+    assert '<link rel="canonical" href="https://batt.org/stpeter-beta/podcasts/homilies-of-father-hans/you-don-t' in episode
+    show = page(cfg, "podcasts/homilies-of-father-hans/index.html")
+    assert "podcasts.apple.com" in show and "open.spotify.com" in show and "Copy the feed address" in show
+    assert (cfg.site / "podcasts/index.html").is_file()
+    watch = page(cfg, "podcasts/live/index.html")
+    assert "St. Barbara the Great Martyr Divine Liturgy" in watch and "youtube-nocookie.com/embed/rCo9wdirGVs" in watch
+    assert "<iframe" not in watch                                                       # nothing loads until play
+    # no feeds of its own; nothing for search engines
+    assert not list(cfg.site.rglob("*.xml")) and page(cfg, "robots.txt").strip().endswith("Disallow: /")
+    # each issue at /<slug>/; links inside stored text follow the site's address
+    issue = page(cfg, "st-peter-news-november-24-2026/index.html")
+    assert 'href="/stpeter-beta/our-story/"' in issue and 'href="/stpeter-beta/podcasts/live/"' in issue
+    assert "text-align" in issue and "The Holy Martyr Paramon" in page(cfg, "newsletter/index.html")
+    assert (cfg.site / "our-story/index.html").is_file() and (cfg.site / "404.html").is_file()
+    assert json.loads(page(cfg, "build.json"))["pages"] == result["pages"]
+    assert not list(cfg.out.glob(".build-*"))                                           # nothing left behind
+
+
+def test_an_indexed_site_has_a_sitemap_and_no_noindex(cfg):
+    cfg.url, cfg.noindex = "https://example.org", False
+    build.run(cfg, NOW)
+    sitemap = page(cfg, "sitemap.xml")
+    assert "<loc>https://example.org/</loc>" in sitemap and "<loc>https://example.org/calendar/</loc>" in sitemap
+    assert "404" not in sitemap and "Sitemap: https://example.org/sitemap.xml" in page(cfg, "robots.txt")
+    assert "noindex" not in page(cfg, "index.html") and 'href="/what-to-expect/"' in page(cfg, "index.html")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes to check")
+def test_published_files_are_readable_whatever_the_source_permissions(cfg, tmp_path):
+    content = tmp_path / "content"
+    shutil.copytree(CONTENT, content)
+    (content / "assets" / "mark.png").chmod(0o600)
+    cfg.content = content
+    build.run(cfg, NOW)
+    for path in cfg.site.rglob("*"):
+        assert stat.S_IMODE(path.stat().st_mode) == (0o755 if path.is_dir() else 0o644), path
+
+
+def test_a_missing_source_keeps_the_site_building(cfg):
+    cfg.feeds.append((FX / "nonexistent.xml").as_uri())
+    cfg.feeds.append("ftp://example.org/feed.xml")
+    cfg.calendar_ics = ""
+    result = build.run(cfg, NOW)
+    assert result["shows"] == 2 and len(result["problems"]) == 2 and (cfg.site / "index.html").is_file()
+    assert (cfg.site / "calendar/index.html").is_file()
+
+
+def test_a_missing_home_json_is_said_plainly(cfg, tmp_path):
+    cfg.content = tmp_path / "nowhere"
+    with pytest.raises(FileNotFoundError, match="home.json"):
+        build.run(cfg, NOW)
+
+
+def test_publish_refuses_the_live_folder(cfg, tmp_path):
+    key, known_hosts = tmp_path / "key", tmp_path / "known_hosts"
+    key.write_text("x")
+    known_hosts.write_text("x")
+    cfg.publish_host, cfg.publish_user, cfg.publish_key, cfg.publish_known_hosts = "beta.example.org", "beta-login", key, known_hosts
+    for folder in ("public_html/podcasts", "public_html", ""):
+        cfg.publish_dir = folder
+        with pytest.raises(publish.NotReady):
+            publish.rsync(cfg, dry_run=True)
+    cfg.publish_dir = "public_html/stpeter-beta"
+    args = publish.rsync(cfg, dry_run=True)
+    assert "--dry-run" in args and "--delete" not in args and args[-1] == "beta-login@beta.example.org:public_html/stpeter-beta/"
+    assert "StrictHostKeyChecking=yes" in " ".join(args) and "BatchMode=yes" in " ".join(args)
+    cfg.publish_key = tmp_path / "no-key"
+    with pytest.raises(publish.NotReady, match="No SSH key"):
+        publish.run(cfg, dry_run=True)
+    assert not cfg.site.exists()                                                        # refused before building
+
+
+def test_links_inside_stored_text_follow_the_site(cfg):
+    Store(cfg.data).put("pages", {"slug": "worship", "title": "Worship", "status": "published", "html":
+                                  '<p>See <a href="/our-story/">our story</a>, <a href="//evil.example/">x</a> and '
+                                  '<a href="https://example.org/a">elsewhere</a>.</p><img src="/__media__/2026/12/a.jpg">'})
+    build.run(cfg, NOW)
+    text = page(cfg, "worship/index.html")
+    assert 'href="/stpeter-beta/our-story/"' in text and 'href="https://example.org/a"' in text
+    assert 'href="//evil.example/"' in text and 'src="/stpeter-beta/media/2026/12/a.jpg"' in text
+
+
+def test_a_stored_page_cannot_take_an_address_the_site_uses(cfg):
+    store = Store(cfg.data)
+    for slug in ("calendar", "about", "podcasts"):
+        store.put("pages", {"slug": slug, "title": "Impostor", "html": "<p>impostor</p>", "status": "published"})
+    build.run(cfg, NOW)
+    for path in ("calendar/index.html", "about/index.html", "podcasts/index.html"):
+        assert "impostor" not in page(cfg, path)
+
+
+def test_the_preview_server_serves_the_site_at_its_address(cfg):
+    build.run(cfg, NOW)
+    httpd = serve.server(cfg, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        with urllib.request.urlopen(base + "/") as response:                            # sent on to the site's path
+            assert response.url == base + "/stpeter-beta/" and b"Come and see." in response.read()
+        with pytest.raises(urllib.error.HTTPError) as missing:
+            urllib.request.urlopen(base + "/stpeter-beta/nothing-here/")
+        assert missing.value.code == 404 and b"That page isn" in missing.value.read()
+        with pytest.raises(urllib.error.HTTPError):                                     # nothing outside the site
+            urllib.request.urlopen(base + "/stpeter-beta/../../data/site.toml")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_give_and_contact_exist_only_once_the_parish_has_written_them(cfg, tmp_path):
+    build.run(cfg, NOW)
+    home = page(cfg, "index.html")
+    assert 'href="/stpeter-beta/give/"' in home and 'href="/stpeter-beta/contact/"' in home
+    assert 'class="next"' in home and "Coming up" in home                    # what is next on the calendar
+    give = page(cfg, "give/index.html")
+    assert "7470 Hickory Drive" in give and "paypal.com" not in give         # by mail only, for now (2026-12-05)
+    contact = page(cfg, "contact/index.html")
+    assert 'data-email="info@stpeterorthodoxchurch.com"' in contact and 'data-sms=""' in contact and "<form" in contact and 'id="visit"' in contact
+
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    del words["give"], words["contact"]
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    (bare / "home.json").write_text(json.dumps(words), encoding="utf-8")
+    cfg.content = bare
+    build.run(cfg, NOW)
+    assert not (cfg.site / "give").exists() and not (cfg.site / "contact").exists()
+    assert "/give/" not in page(cfg, "index.html")                           # and nothing links to them
+
+
+def test_podcast_pages_send_search_engines_to_this_site(cfg):
+    """Search engines should list the parish's pages, not wherever the audio and feed are hosted."""
+    import re
+    build.run(cfg, NOW)
+    show_dir = cfg.site / "podcasts" / "homilies-of-father-hans"
+    ep_dir = next(p for p in show_dir.iterdir() if p.is_dir())
+    found = {}
+    for file, kind in ((show_dir / "index.html", "PodcastSeries"), (ep_dir / "index.html", "PodcastEpisode")):
+        text = file.read_text(encoding="utf-8")
+        here = f"{cfg.url}/{file.parent.relative_to(cfg.site).as_posix()}/"
+        assert f'<link rel="canonical" href="{here}">' in text and f'<meta property="og:url" content="{here}">' in text
+        data = found[kind] = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S).group(1))
+        assert data["@type"] == kind and data["url"] == here
+        assert data["publisher"] == {"@type": "Church", "name": "St. Peter the Apostle Orthodox Church", "url": f"{cfg.url}/"}
+    series, episode = found["PodcastSeries"], found["PodcastEpisode"]
+    assert series["webFeed"].endswith("homilies.xml") and series["description"]
+    media = episode["associatedMedia"]
+    assert media["@type"] == "AudioObject" and media["contentUrl"].endswith(".mp3") and media["encodingFormat"] == "audio/mpeg"
+    assert re.fullmatch(r"PT\d+H\d+M\d+S", media["duration"]) and episode["partOfSeries"]["url"].startswith(cfg.url)
+
+
+def test_month_view_covers_the_calendars_reach_and_marks_what_lies_beyond():
+    from datetime import date
+    from sitebuild.pages import month_grids
+    days = [schedule.Day(date(2026, 12, 6), ["St. Nicholas"], [schedule.Service("9:30 am", "Divine Liturgy")])]
+    grids = month_grids(days, date(2026, 12, 4), 35)
+    assert [name for name, _ in grids] == ["December 2026", "January 2027"]     # Dec 4 + 34 days = Jan 7
+    cells = {c["date"]: c for _, weeks in grids for week in weeks for c in week if c["in_month"]}
+    assert all(len(week) == 7 and week[0]["date"].weekday() == 6 for _, weeks in grids for week in weeks)  # Sunday first
+    assert cells[date(2026, 12, 3)]["past"] and not cells[date(2026, 12, 4)]["past"]
+    assert cells[date(2026, 12, 6)]["day"].services[0].title == "Divine Liturgy"
+    assert not cells[date(2027, 1, 7)]["beyond"] and cells[date(2027, 1, 8)]["beyond"]
+
+
+def test_calendar_page_offers_list_and_month(cfg):
+    import re
+    build.run(cfg)
+    html = page(cfg, "calendar/index.html")
+    assert '<div class="views" role="group" aria-label="Show the calendar as" hidden>' in html  # shown by the script
+    assert 'data-panel="list">' in html and '<div data-panel="month" hidden>' in html
+    for link in re.findall(r'<a class="cell" href="#(d-[\d-]+)"', html):           # every day in the grid has its list entry
+        assert f'<li id="{link}"' in html
+    assert html.count('<table class="cal">') >= 1
+
+
+def test_fr_hans_cell_number_is_nowhere(cfg):
+    """He is reached by email at info@ now (2026-12-05): no page may show his cell number or offer texting him."""
+    build.run(cfg)
+    for page in (cfg.out / "site").rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        digits = {d for d in (re.sub(r"\D", "", m) for m in re.findall(r"\+?1?[\s.(-]*\d{3}[\s.)-]*\d{3}[\s.-]*\d{4}", text))}
+        assert not {hashlib.sha256(d[-10:].encode()).hexdigest() for d in digits} & CELL, page  # his number, kept hashed
+        assert 'href="sms:' not in text, page
+
+
+def test_about_shows_our_bishops_and_the_clergy_page_moves_there(cfg):
+    """The bishops are on About under Fr. Hans (2026-12-05); the old Our Clergy address leads there."""
+    build.run(cfg)
+    about = page(cfg, "about/index.html")
+    assert "Metropolitan SABA" in about and "Bishop NICHOLAS" in about
+    assert 'href="https://domse.org/his-grace-bishop-nicholas/"' in about
+    assert "our-clergy" not in about
+    assert not (cfg.out / "site" / "our-clergy").exists()
+    assert f"Redirect 301 {cfg.root}/our-clergy/ {cfg.root}/about/" in (cfg.out / "site" / ".htaccess").read_text()
+
+
+def test_who_we_are_is_the_about_page(cfg):
+    """What We Are said what About says (2026-12-05): its address leads to About, and nothing links to it."""
+    build.run(cfg)
+    assert "what-we-are" not in page(cfg, "about/index.html")
+    assert not (cfg.out / "site" / "what-we-are").exists()
+    assert f"Redirect 301 {cfg.root}/what-we-are/ {cfg.root}/about/" in (cfg.out / "site" / ".htaccess").read_text()
+
+
+def test_newsletters_and_pages_can_come_from_the_parish_content_repository(cfg, tmp_path):
+    """Decision 0051: with parish_content set, stored pages and issues come from that folder, not data/content/."""
+    import dataclasses
+    parish = tmp_path / "stpeter-content"
+    Store(tmp_path / "unused", parish).put("pages", {"slug": "from-the-repo", "title": "From the repository",
+                                                     "status": "published", "html": "<p>Kept in git.</p>"})
+    c = dataclasses.replace(cfg, parish=parish)
+    build.run(c)
+    assert "Kept in git." in page(c, "from-the-repo/index.html")
+    assert not (cfg.data / "content" / "pages" / "from-the-repo.json").exists()
+
+
+def test_an_empty_parish_content_folder_stops_the_build(cfg, tmp_path):
+    """A content repository that is not cloned yet must not publish a site without its newsletters."""
+    import dataclasses
+    with pytest.raises(SystemExit, match="no newsletters"):
+        build.run(dataclasses.replace(cfg, parish=tmp_path / "missing"))

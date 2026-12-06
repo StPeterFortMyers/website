@@ -1,0 +1,55 @@
+# Semantron Site (decision 0045): builds the parish website every few minutes from the Publisher's public feeds,
+# live status and the parish calendar, and serves it here for review. The Publisher is not touched.
+#
+#   cp site.example.toml data/site.toml           then edit (addresses only; nothing secret)
+#   docker compose up -d --build                  build + serve on http://127.0.0.1:18790
+#   docker compose run --rm site publish --dry-run
+#   docker compose run --rm site publish          copy to the beta folder (a person runs this)
+#   docker compose run --rm site add-user frhans@example.org "Fr. Hans"   an admin sign-in (decision 0046)
+#   admin side: http://127.0.0.1:18791/admin/
+name: semantron-site
+
+services:
+  site:
+    build: .
+    image: semantron-site:${SITE_VERSION:-0.3.0}
+    container_name: semantron-site
+    command: ["loop", "5"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ./app:/work/app:ro                       # the code, straight from this folder: `git pull` is the whole update
+      - ./content/stpeter:/work/content:ro      # the parish's words and pictures (pictures stay out of git)
+      - ./data:/work/data                        # site.toml, cache/
+      - ${PARISH_CONTENT:-./data/content}:/work/parish:ro  # newsletters and pages: the stpeter-content clone (decision 0051)
+      - ./out:/work/out                          # the built site (out/site/)
+      - ./secrets:/work/secrets:ro               # ssh/site_ed25519 + ssh/known_hosts, for publish only
+    restart: unless-stopped
+
+  admin:                                      # decision 0046: where the parish edits the website
+    image: semantron-site:${SITE_VERSION:-0.3.0}
+    container_name: semantron-site-admin
+    depends_on: [site]
+    command: ["admin", "--host", "0.0.0.0"]   # inside the container; the port below is what the host opens
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      SITE_ADMIN_SECURE: "${SITE_ADMIN_SECURE:-0}"  # 1 when it is reached over https (a tunnel)
+    volumes:
+      - ./app:/work/app:ro
+      - ./content/stpeter:/work/content:ro
+      - ./data:/work/data                        # writes data/content/ and data/media/
+      - ./out:/work/out
+      - ./secrets:/work/secrets:ro               # for its Publish button
+    ports:
+      - "${ADMIN_BIND:-127.0.0.1}:${ADMIN_PORT:-18791}:8000"
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: semantron-site-web
+    depends_on: [site]
+    volumes:
+      - ./out:/srv/out:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${SITE_BIND:-127.0.0.1}:${SITE_PORT:-18790}:80"
+    restart: unless-stopped

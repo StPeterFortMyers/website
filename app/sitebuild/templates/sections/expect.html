@@ -1,0 +1,20 @@
+{% if h.expect %}
+<section class="sec alt" id="expect">
+  <div class="wrap">
+    {% if h.expect.kicker %}<p class="kicker">{{ h.expect.kicker }}</p>{% endif %}
+    <h2>{{ h.expect.heading }}</h2>
+    {% if h.expect.intro %}<p class="intro">{{ h.expect.intro|inline }}</p>{% endif %}
+    <ol class="steps">
+      {% for step in h.expect.steps %}
+      <li>
+        <p class="when">{{ step.when }}</p>
+        <h3>{{ step.heading }}</h3>
+        {% for p in step.paragraphs %}
+        <p>{{ p|inline }}</p>
+        {% endfor %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}

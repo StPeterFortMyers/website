@@ -1,0 +1,16 @@
+{% if h.story %}
+<section class="sec">
+  <div class="wrap split">
+    <div>
+      {% if h.story.kicker %}<p class="kicker">{{ h.story.kicker }}</p>{% endif %}
+      <h2>{{ h.story.heading }}</h2>
+      {% if h.story.image %}<img class="photo" src="{{ h.story.image|pic }}" alt="{{ h.story.image_alt }}" width="1200" height="800" loading="lazy">{% endif %}
+    </div>
+    <div>
+      {% for p in h.story.paragraphs %}
+      <p>{{ p|inline }}</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}First-time setup{% endblock %}
+{% block main %}
+<div class="card login">
+  <h1>Set up the website's admin</h1>
+  <p class="help">No one has an account yet. The first person makes theirs here and becomes an admin; everyone else is added on the People page.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field"><label for="code">Setup code</label><input id="code" name="code" autocomplete="off" required autofocus placeholder="xxxx-xxxx-xxxx">
+      <p class="help">On the computer that runs the website, in the site folder: <code>docker compose logs admin | grep "setup code"</code></p></div>
+    <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name"></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+      <p class="help">At least 10 characters. A short sentence is easy to remember and hard to guess.</p></div>
+    <div class="field"><label for="password2">Password again</label><input id="password2" name="password2" type="password" autocomplete="new-password" minlength="10" required></div>
+    <button class="btn">Create my account</button>
+  </form>
+</div>
+{% endblock %}

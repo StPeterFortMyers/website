@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Pages{% endblock %}
+{% block main %}
+<h1>Pages</h1>
+<p class="help">The parish's own pages. The home page, What to Expect and About have their own wording, set up with Paul.</p>
+<form method="post" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="field grow"><label for="title">A new page's title</label><input id="title" name="title" required maxlength="200"></div>
+  <div class="field"><button class="btn">Add a page</button></div>
+</form>
+<p class="help">A new page starts hidden; it goes on the website when you tick "On the website".</p>
+<table>
+  <thead><tr><th>Page</th><th>Address</th><th></th></tr></thead>
+  <tbody>
+    {% for p in items %}
+    <tr>
+      <td><a href="{{ url_for('page_edit', slug=p.slug) }}">{{ p.title }}</a></td>
+      <td>/{{ p.slug }}/</td>
+      <td>{% if p.status == 'draft' %}<span class="tag">Hidden</span>{% else %}<span class="tag ok">On the website</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

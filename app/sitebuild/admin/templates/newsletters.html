@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Newsletter{% endblock %}
+{% block main %}
+<div class="head">
+  <h1>Newsletter</h1>
+  <form method="post" action="{{ url_for('newsletter_new') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="date" name="date" value="{{ today.isoformat() }}" aria-label="Issue date">
+    <button class="btn">Start a new issue</button>
+  </form>
+</div>
+<p class="help">The website shows the issues from the last {{ months }} months. Older ones stay here, and can be opened and copied from.</p>
+<table>
+  <thead><tr><th>Issue</th><th>Date</th><th>State</th></tr></thead>
+  <tbody>
+    {% for i in issues %}
+    <tr>
+      <td><a href="{{ url_for('newsletter_edit', slug=i.slug) }}">{{ i.title }}</a></td>
+      <td>{{ i.date }}</td>
+      <td>{% if i.status != 'published' %}<span class="tag">Draft</span>{% elif (i.date or '') < cutoff %}<span class="tag">Archived</span>{% else %}<span class="tag ok">On the website</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

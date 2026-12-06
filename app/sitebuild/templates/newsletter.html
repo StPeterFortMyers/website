@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{% set head = heads.newsletter or {} %}
+{% block title %}{{ head.kicker or 'Newsletter' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block main %}
+{% call band(head.kicker, head.heading, head.lead) %}
+{% if newsletter.signup and newsletter.signup.url %}
+<p class="actions"><a class="btn gold" href="{{ newsletter.signup.url|href }}" rel="noopener">{{ newsletter.signup.label }}</a></p>
+{% endif %}
+{% endcall %}
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-row">
+      <h2>Every issue <span class="count">{{ issues|length }}</span></h2>
+      <input class="search" type="search" placeholder="Search the newsletter" aria-label="Search the newsletter" data-filter="issues">
+    </div>
+    <ol class="issues" id="issues">
+      {% for issue, body in issues %}
+      <li data-text="{{ (issue.title ~ ' ' ~ body|excerpt(600))|lower }}">
+        <p class="meta"><time datetime="{{ issue.date|isodate }}">{{ issue.date|longdate }}</time></p>
+        <h3><a href="{{ root }}/{{ issue.slug }}/">{{ issue.title }}</a></h3>
+        <p>{{ body|excerpt(200) }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="empty" data-empty="issues" hidden>Nothing matches your search.</p>
+  </div>
+</section>
+{% endblock %}

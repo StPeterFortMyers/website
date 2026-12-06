@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band, play, follow %}
+{% set show_url = root ~ '/podcasts/' ~ show.slug ~ '/' %}
+{% block title %}{{ ep.title }} · {{ show.title }}{% endblock %}
+{% block description %}{{ ep.html|excerpt(300) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ ep.image or show.image or og_image }}{% endblock %}
+{% block head %}
+<meta property="og:audio" content="{{ ep.audio }}">
+<script type="application/ld+json">{{ schema|tojson }}</script>
+{% endblock %}
+{% block main %}
+<article>
+  {% call band(show.title, ep.title, kicker_url=show_url) %}
+  <p class="meta">{% if ep.number %}Episode {{ ep.number }} · {% endif %}<time datetime="{{ ep.date|isodate }}">{{ ep.date|longdate }}</time>{% if ep.duration %} · {{ ep.duration|duration }}{% endif %}</p>
+  <p class="actions">
+    {{ play(show, ep, class="btn gold") }}
+    <a class="btn ghost" href="{{ ep.audio }}" download>Download</a>
+  </p>
+  {{ follow(show, apps) }}
+  {% endcall %}
+  <section class="sec">
+    <div class="wrap narrow">
+      <div class="prose">{{ ep.html|rich }}</div>
+      {% if transcript %}
+      <details class="transcript">
+        <summary>Read the transcript</summary>
+        {% for paragraph in transcript %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+        <p class="meta">Transcribed automatically; it may contain mistakes.{% if ep.transcript.startswith('https://') %} <a href="{{ ep.transcript }}">Captions file</a>{% endif %}</p>
+      </details>
+      {% endif %}
+      <nav class="pager" aria-label="More episodes">
+        {% if newer %}<a href="{{ show_url }}{{ newer.slug }}/"><span>Newer</span>{{ newer.title }}</a>{% else %}<span></span>{% endif %}
+        {% if older %}<a class="older" href="{{ show_url }}{{ older.slug }}/"><span>Older</span>{{ older.title }}</a>{% endif %}
+      </nav>
+    </div>
+  </section>
+</article>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% if h.visit %}
+<section class="sec" id="visit">
+  <div class="wrap">
+    {% if h.visit.kicker %}<p class="kicker">{{ h.visit.kicker }}</p>{% endif %}
+    <h2>{{ h.visit.heading }}</h2>
+    <div class="visit">
+      <div>
+        <dl>
+          {% for item in h.visit['items'] %}
+          <dt>{{ item.label }}</dt>
+          <dd>{% for p in item.paragraphs %}<p>{{ p|inline }}</p>{% endfor %}</dd>
+          {% endfor %}
+        </dl>
+        {% if h.visit.button %}<p><a class="btn" href="{{ h.visit.button.url|href }}">{{ h.visit.button.label }}</a></p>{% endif %}
+      </div>
+      {% if h.visit.map_query %}
+      <iframe class="map" title="Map: {{ h.visit.map_query }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={{ h.visit.map_query|urlencode }}&amp;output=embed"></iframe>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

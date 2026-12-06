@@ -1,0 +1,42 @@
+{# The blue band that opens every page: a gold label, an ivory title, and a line under it. #}
+{% macro band(kicker, heading, lead=none, kicker_url=none) %}
+<section class="band">
+  <div class="wrap">
+    {% if kicker %}
+    <p class="kicker">{% if kicker_url %}<a href="{{ kicker_url }}">{{ kicker }}</a>{% else %}{{ kicker }}{% endif %}</p>
+    {% endif %}
+    <h1>{{ heading }}</h1>
+    {% if lead %}
+    <p class="lead">{{ lead|inline }}</p>
+    {% endif %}
+    {% if caller %}{{ caller() }}{% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{# A button that plays an episode in the bar at the bottom of the page. #}
+{% macro play(show, ep, label="Play", class="btn") %}
+<button class="{{ class }}" type="button" data-play="{{ ep.audio }}" data-title="{{ ep.title }}" data-show="{{ show.title }}" data-art="{{ ep.image or show.image }}" data-url="{{ root }}/podcasts/{{ show.slug }}/{{ ep.slug }}/"{% if class == 'play' %} aria-label="Play {{ ep.title }}"{% endif %}>
+  {%- if class == 'play' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{% else %}{{ label }}{% endif -%}
+</button>
+{% endmacro %}
+
+{# Where to follow a show: the main apps as buttons, the rest and the feed address one tap away. #}
+{% macro follow(show, apps) %}
+<div class="follow">
+  {% if apps.listen %}<span>Follow in</span>{% endif %}
+  {% for a in apps.listen %}
+  <a href="{{ a.url|href }}" rel="noopener">{{ a.label }}</a>
+  {% endfor %}
+  <details>
+    <summary>{{ 'More apps' if apps.listen else 'Follow in a podcast app' }}</summary>
+    <div class="follow-menu">
+      {% for a in apps.more %}
+      <a href="{{ a.url|href }}" rel="noopener">{{ a.label }}</a>
+      {% endfor %}
+      <button type="button" data-copy="{{ show.feed_url }}">Copy the feed address</button>
+      <p>For any other podcast app: copy this, then choose "Add by URL" (or similar) in the app.</p>
+    </div>
+  </details>
+</div>
+{% endmacro %}

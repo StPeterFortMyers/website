@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block main %}
+<h1>Welcome.</h1>
+<div class="cards">
+  <section class="card">
+    <h2>This week's newsletter</h2>
+    {% if drafts %}
+    <p>You have {{ drafts|length }} draft{{ 's' if drafts|length != 1 }}:</p>
+    <ul>
+      {% for d in drafts[:3] %}
+      <li><a href="{{ url_for('newsletter_edit', slug=d.slug) }}">{{ d.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% elif latest %}
+    <p>Last published: <a href="{{ url_for('newsletter_edit', slug=latest.slug) }}">{{ latest.title }}</a>.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('newsletter_new') }}" class="row">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Issue date <input type="date" name="date" value="{{ today.isoformat() }}"></label>
+      <button class="btn">Start a new issue</button>
+    </form>
+    <p class="help">A new issue starts with this week's services from the parish calendar and the announcements that are current.</p>
+  </section>
+  <section class="card">
+    <h2>Announcements</h2>
+    <p>{{ current|length }} current{% if ending %}, {{ ending|length }} ending within a week{% endif %}.</p>
+    <ul>
+      {% for a in ending %}
+      <li><a href="{{ url_for('announcement_edit', key=a.id) }}">{{ a.title }}</a> · until {{ a.show_until }}</li>
+      {% endfor %}
+    </ul>
+    <p class="row"><a class="btn ghost" href="{{ url_for('announcement_edit', key='new') }}">Add an announcement</a> <a href="{{ url_for('announcements') }}">All announcements</a></p>
+  </section>
+  <section class="card">
+    <h2>Publish</h2>
+    {% if build %}
+    <p>The website was last built {{ build.at[:16].replace('T', ' at ') }} UTC: {{ build.pages }} pages{% if build.problems %}, <strong>{{ build.problems|length }} problem(s)</strong>{% endif %}.</p>
+    {% endif %}
+    <p>When you're happy with your changes, send them to the website.</p>
+    <p class="row"><a class="btn" href="{{ url_for('publish_site') }}">Publish…</a> <a href="{{ site_url }}/" target="_blank" rel="noopener">See the website</a></p>
+  </section>
+</div>
+<p class="help">Service times and events are kept in the parish's Google Calendar; the website follows it.</p>
+{% endblock %}

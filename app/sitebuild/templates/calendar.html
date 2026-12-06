@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# The coming weeks from the parish calendar, a month at a time. #}
+{% set head = heads.calendar or {} %}
+{% block title %}{{ head.kicker or 'Calendar' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block main %}
+{% call band(head.kicker, head.heading, head.lead) %}
+{% if ics.startswith('https://') %}
+<p class="actions">
+  <a class="btn gold" href="webcal://{{ ics[8:] }}">Add to your calendar</a>
+  <button class="btn ghost" type="button" data-copy="{{ ics }}">Copy the calendar address</button>
+</p>
+{% endif %}
+{% endcall %}
+<section class="sec" data-views>
+  <div class="wrap narrow">
+    {% if months %}
+    {# The list is the page; the month view is offered once the page's script runs (it switches between them). #}
+    <div class="views" role="group" aria-label="Show the calendar as" hidden>
+      <button class="view" type="button" data-view="list" aria-pressed="true">List</button>
+      <button class="view" type="button" data-view="month" aria-pressed="false">Month</button>
+    </div>
+    {% endif %}
+    <div data-panel="list">
+      {% for month, days in months %}
+      <h2 class="month">{{ month }}</h2>
+      {% include "partials/days.html" %}
+      {% else %}
+      <p class="empty">Nothing is on the calendar for the coming weeks.</p>
+      {% endfor %}
+    </div>
+    {% if months %}
+    <div data-panel="month" hidden>
+      {% for month, weeks in grids %}
+      <h2 class="month">{{ month }}</h2>
+      <table class="cal">
+        <thead><tr>{% for d in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for week in weeks %}
+          <tr>
+            {% for c in week %}
+            {% set d = c.day if c.in_month else None %}
+            <td class="{{ 'out' if not c.in_month }}{{ ' past' if c.past }}{{ ' beyond' if c.beyond and c.in_month }}{{ ' today' if c.date == today }}{{ ' sunday' if c.date.weekday() == 6 }}{{ ' has' if d and (d.services or d.feasts) }}">
+              {% if c.in_month %}
+              {% if d and (d.services or d.feasts) %}
+              <a class="cell" href="#d-{{ c.date.isoformat() }}" aria-label="{{ c.date.strftime('%A, %B') }} {{ c.date.day }}: {% for s in d.services %}{{ s.time }} {{ s.title }}{{ '; ' if not loop.last }}{% endfor %}{% if not d.services %}{{ d.feasts|join('; ') }}{% endif %}">
+                <span class="n">{{ c.date.day }}</span>
+                {% for feast in d.feasts[:1] %}<span class="cf">{{ feast }}</span>{% endfor %}
+                {% for s in d.services %}<span class="cs"><b>{{ s.time }}</b> {{ s.title }}</span>{% endfor %}
+                <span class="dots" aria-hidden="true">{% for s in d.services[:4] %}<i></i>{% endfor %}</span>
+              </a>
+              {% else %}
+              <span class="cell"><span class="n">{{ c.date.day }}</span></span>
+              {% endif %}
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endfor %}
+      <p class="cal-note">Shaded days are further ahead than the calendar shows yet. Choose a day to see it in the list.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

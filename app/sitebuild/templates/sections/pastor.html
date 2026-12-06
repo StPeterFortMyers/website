@@ -1,0 +1,33 @@
+{% if h.pastor %}
+<section class="sec alt" id="pastor">
+  <div class="wrap pastor">
+    <figure>
+      {% if h.pastor.image %}<img src="{{ h.pastor.image|pic }}" alt="{{ h.pastor.name }}" width="360" height="360" loading="lazy">{% endif %}
+      {% if h.pastor.caption %}<figcaption>{{ h.pastor.caption }}</figcaption>{% endif %}
+    </figure>
+    <div>
+      {% if h.pastor.kicker %}<p class="kicker">{{ h.pastor.kicker }}</p>{% endif %}
+      <h2>{{ h.pastor.name }}</h2>
+      {% for p in h.pastor.paragraphs %}
+      <p>{{ p|inline }}</p>
+      {% endfor %}
+      {% if h.pastor.action %}<p><a class="btn" href="{{ h.pastor.action.url|href }}">{{ h.pastor.action.label }}</a></p>{% endif %}
+    </div>
+  </div>
+  {% if h.hierarchs %}
+  <div class="wrap"><div class="hierarchs">
+    {% if h.hierarchs.kicker %}<p class="kicker">{{ h.hierarchs.kicker }}</p>{% endif %}
+    {% if h.hierarchs.intro %}<p class="hier-intro">{{ h.hierarchs.intro|inline }}</p>{% endif %}
+    <ul>
+      {% for b in h.hierarchs.people %}
+      <li>
+        <h3>{{ b.name }}</h3>
+        <p>{{ b.title|inline }}</p>
+        {% if b.link %}<p><a href="{{ b.link.url|href }}">{{ b.link.label }}</a></p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div></div>
+  {% endif %}
+</section>
+{% endif %}

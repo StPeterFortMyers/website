@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import play, follow %}
+{% block title %}{{ show.title }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ show.description|excerpt(300) }}{% endblock %}
+{% block og_image %}{{ show.image or og_image }}{% endblock %}
+{% block head %}
+<link rel="alternate" type="application/rss+xml" title="{{ show.title }}" href="{{ show.feed_url }}">
+<script type="application/ld+json">{{ schema|tojson }}</script>
+{% endblock %}
+{% block main %}
+<section class="band">
+  <div class="wrap show-head">
+    <div>
+      <p class="kicker"><a href="{{ '@podcasts'|href }}">{{ (heads.podcasts or {}).kicker or 'Listen' }}</a></p>
+      <h1>{{ show.title }}</h1>
+      <div class="notes" id="notes">
+        {% for paragraph in show.description.split('\n\n') %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+      <button class="link" type="button" data-unclamp="notes" hidden>Read more</button>
+      {% if show.episodes %}
+      <p class="actions">{{ play(show, show.episodes[0], "Play the latest", "btn gold") }}</p>
+      {% endif %}
+      {{ follow(show, apps) }}
+    </div>
+    {% if show.image %}<img class="cover" src="{{ show.image }}" alt="{{ show.title }} cover art" width="280" height="280">{% endif %}
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-row">
+      <h2>Episodes <span class="count">{{ show.episodes|length }}</span></h2>
+      <input class="search" type="search" placeholder="Search episodes" aria-label="Search episodes" data-filter="episodes">
+    </div>
+    <ol class="eps" id="episodes">
+      {% for ep in show.episodes %}
+      <li data-text="{{ (ep.title ~ ' ' ~ ep.keywords ~ ' ' ~ ep.html|excerpt(400))|lower }}">
+        {{ play(show, ep, class="play") }}
+        <div>
+          <p class="meta">{% if ep.number %}Ep. {{ ep.number }} · {% endif %}<time datetime="{{ ep.date|isodate }}">{{ ep.date|shortdate }}</time>{% if ep.duration %} · {{ ep.duration|duration }}{% endif %}{% if ep.transcript %} · Transcript{% endif %}</p>
+          <h3><a href="{{ root }}/podcasts/{{ show.slug }}/{{ ep.slug }}/">{{ ep.title }}</a></h3>
+          <p>{{ ep.html|excerpt(220) }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="empty" data-empty="episodes"{% if show.episodes %} hidden{% endif %}>No episodes {{ 'match your search' if show.episodes else 'yet' }}.</p>
+  </div>
+</section>
+{% endblock %}

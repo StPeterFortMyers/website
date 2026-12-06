@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Home page{% endblock %}
+{% block main %}
+<h1>Home page</h1>
+<p class="help">The parts of the front page that change now and then. The week's services come from the parish calendar.</p>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <fieldset>
+    <legend>Every Sunday</legend>
+    {% for r in v.rows + [{}] %}
+    <div class="row">
+      <div class="field"><label>Time</label><input name="row_time" value="{{ r.time }}" placeholder="9:30 am"></div>
+      <div class="field grow"><label>Service</label><input name="row_name" value="{{ r.name }}" placeholder="Divine Liturgy"></div>
+      <div class="field grow"><label>Note</label><input name="row_note" value="{{ r.note }}" placeholder="morning prayer"></div>
+    </div>
+    {% endfor %}
+    <div class="field"><label>Line under the times</label><input name="times_note" value="{{ v.times_note }}"><p class="help">Links: [words](address). E.g. Saturday Great Vespers 5:30 pm · [Watch live](@live)</p></div>
+  </fieldset>
+  <fieldset>
+    <legend>First time?</legend>
+    <div class="field"><label>Lines (one per line)</label><textarea name="first_lines" rows="3">{{ v.first_lines }}</textarea></div>
+    <div class="field"><label>Line under them</label><input name="first_note" value="{{ v.first_note }}"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Pictures</legend>
+    {{ m.picture('hero_image', v.hero_image, 'Picture behind the welcome', 'A wide photo of the church, at least 1600 pixels across.') }}
+    {{ m.picture('pastor_image', v.pastor_image, "Fr. Hans's photo") }}
+  </fieldset>
+  <div class="actions"><button class="btn">Save</button></div>
+</form>
+{% endblock %}

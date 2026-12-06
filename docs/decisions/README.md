@@ -1,0 +1,15 @@
+# Decisions
+
+Why the website is the way it is: one short record per decision, newest last. Copy `TEMPLATE.md` to start a new one.
+0044–0046 were made while the website was part of Semantron and keep their numbers.
+
+| # | Decision | Status | Date |
+|---|---|---|---|
+| 0044 | [The Publisher builds the whole parish website, shown first as a beta](0044-the-publisher-builds-the-whole-parish-website-beta-first.md) | Accepted; points 1–3 replaced by 0045 | 2026-12-04 |
+| 0045 | [A separate Site container builds the parish website; the Publisher doesn't change](0045-a-separate-site-container-builds-the-parish-website.md) | Accepted | 2026-12-04 |
+| 0046 | [The Site has its own admin, so the parish edits the website without WordPress](0046-the-site-has-its-own-admin-for-the-parish.md) | Accepted | 2026-12-04 |
+| 0047 | [The website gets its own repository, owned by the parish](0047-the-website-gets-its-own-repository.md) | Accepted | 2026-12-05 |
+| 0048 | [The Site is rewritten, redesigned, and stands on its own](0048-the-site-is-rewritten-and-stands-on-its-own.md) | Proposed | 2026-12-05 |
+| 0049 | [Give, Contact, PDFs, and a simpler menu](0049-give-contact-and-a-simpler-menu.md) | Proposed | 2026-12-05 |
+| 0050 | [The new website replaces WordPress at stpeterorthodoxchurch.com](0050-the-new-website-replaces-wordpress-at-the-parish-address.md) | Accepted | 2026-12-05 |
+| 0051 | [GitHub builds and publishes the website; Father writes the newsletter with Claude; the admin retires](0051-github-builds-and-publishes-the-website.md) | Accepted | 2026-12-06 |

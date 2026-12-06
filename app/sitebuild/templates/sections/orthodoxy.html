@@ -1,0 +1,19 @@
+{% if h.orthodoxy %}
+<section class="sec" id="orthodoxy">
+  <div class="wrap two">
+    <div>
+      {% if h.orthodoxy.kicker %}<p class="kicker">{{ h.orthodoxy.kicker }}</p>{% endif %}
+      <h2>{{ h.orthodoxy.heading }}</h2>
+      {% if h.orthodoxy.pull %}<p class="pull">{{ h.orthodoxy.pull }}</p>{% endif %}
+      {% for p in h.orthodoxy.paragraphs %}
+      <p>{{ p|inline }}</p>
+      {% endfor %}
+    </div>
+    <ul class="points">
+      {% for point in h.orthodoxy.points %}
+      <li><b>{{ point.title }}</b> {{ point.text|inline }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

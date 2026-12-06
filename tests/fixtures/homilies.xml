@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" version="2.0">
+  <channel>
+    <title>Homilies of Father Hans</title>
+    <link>https://stpeterorthodoxchurch.com/podcasts/homilies-of-father-hans/</link>
+    <description><![CDATA[Father Johannes "Hans" Jacobse is the priest of St. Peter the Apostle Antiochian Orthodox Church in Fort Myers, Florida. His preaching begins with one conviction: the Orthodox Church holds the most complete understanding of what it is to be human.
+
+These homilies are plain and direct. They are for anyone, man or woman, who wants to know what it means to be truly human and where that life is found.]]></description>
+    <atom:link href="https://stpeterorthodoxchurch.com/podcasts/feeds/homilies-of-father-hans.xml" rel="self" type="application/rss+xml"/>
+    <itunes:author>St. Peter the Apostle Orthodox Church</itunes:author>
+    <itunes:image href="https://stpeterorthodoxchurch.com/podcasts/media/homilies-of-father-hans-cover-2.jpg"/>
+    <item>
+      <title>You Don't Get to Make It Up: Tradition and the Saints</title>
+      <link>https://stpeterorthodoxchurch.com/podcasts/homilies-of-father-hans/you-don-t-get-to-make-it-up-tradition-and-the-saints/</link>
+      <guid isPermaLink="false">e73c70ce-5ab0-464f-aeed-d9d9b0bfa83b</guid>
+      <pubDate>Wed, 02 Dec 2026 06:00:00 -0500</pubDate>
+      <description><![CDATA[<p>On the feast of St. Porphyrios of Kafsokalyvia (of Evia) and St. Cleopas of Romania, Fr. Hans begins from the Beatitudes.</p>]]></description>
+      <content:encoded><![CDATA[<p>On the feast of St. Porphyrios of Kafsokalyvia (of Evia) and St. Cleopas of Romania, Fr. Hans begins from the Beatitudes, given to the disciples who became apostles.</p>
+<p>Gospel: Luke 6:17–23</p><script>alert(1)</script><p><a href="javascript:alert(1)">x</a></p>]]></content:encoded>
+      <enclosure url="https://stpeterorthodoxchurch.com/podcasts/episodes/homilies-of-father-hans/Homilies-0086.mp3" length="7142387" type="audio/mpeg"/>
+      <itunes:duration>580</itunes:duration>
+      <itunes:episode>86</itunes:episode>
+      <itunes:keywords>Orthodox homily,St. Porphyrios</itunes:keywords>
+      <podcast:transcript url="file://FIXTURES/Homilies-0086.vtt" type="text/vtt" language="en-us" rel="captions"/>
+      <podcast:transcript url="https://stpeterorthodoxchurch.com/podcasts/transcripts/Homilies-0086.srt" type="application/x-subrip" language="en-us" rel="captions"/>
+    </item>
+    <item>
+      <title>Behold the Lamb of God: St. Andrew the First-Called</title>
+      <link>https://stpeterorthodoxchurch.com/podcasts/homilies-of-father-hans/behold-the-lamb-of-god-st-andrew-the-first-called/</link>
+      <guid isPermaLink="false">0a94a534-1e5f-4233-97bf-af3b15515346</guid>
+      <pubDate>Mon, 30 Nov 2026 09:01:00 -0500</pubDate>
+      <description><![CDATA[<p>On the feast of the Holy Apostle Andrew the First-Called, Fr. Hans asks what John the Baptist's words meant.</p>]]></description>
+      <enclosure url="https://stpeterorthodoxchurch.com/podcasts/episodes/homilies-of-father-hans/Homilies-0085.mp3" length="11377802" type="audio/mpeg"/>
+      <itunes:duration>932</itunes:duration>
+      <itunes:episode>85</itunes:episode>
+    </item>
+  </channel>
+</rss>

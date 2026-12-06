@@ -1,0 +1,31 @@
+{# An issue written in the admin: the saint or feast, the week's services, the announcements, the readings, and
+   anything else. Each part is left out when empty. #}
+{% if p.feast_heading or p.feast_html %}
+<div class="part">
+  {% if p.feast_heading %}<h2>{{ p.feast_heading }}</h2>{% endif %}
+  {% if p.feast_image %}<img src="{{ p.feast_image|pic }}" alt="{{ p.feast_heading }}" loading="lazy">{% endif %}
+  {{ p.feast_html|rich }}
+</div>
+{% endif %}
+{% if p.services_html %}
+<div class="part">
+  <h2>Services and Events This Week</h2>
+  {{ p.services_html|rich }}
+</div>
+{% endif %}
+{% for n in notices %}
+<div class="part">
+  <h2>{{ n.title }}</h2>
+  {% if n.image %}<img src="{{ n.image|pic }}" alt="" loading="lazy">{% endif %}
+  {{ n.html|rich }}
+</div>
+{% endfor %}
+{% if p.readings_html %}
+<div class="part">
+  <h2>Sunday Readings</h2>
+  {{ p.readings_html|rich }}
+</div>
+{% endif %}
+{% if p.extra_html %}
+<div class="part">{{ p.extra_html|rich }}</div>
+{% endif %}

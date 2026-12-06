@@ -1,0 +1,10 @@
+{# A line of Scripture, set large, under the Orthodox cross (its lower bar rises to the viewer's left). #}
+{% if h.quote %}
+<section class="sec quote">
+  <figure class="wrap narrow">
+    <svg class="cross" viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1v32M8 7h8M4 13h16M7 22l10 5"/></svg>
+    <blockquote>{{ h.quote.text }}</blockquote>
+    {% if h.quote.source %}<figcaption>{{ h.quote.source }}</figcaption>{% endif %}
+  </figure>
+</section>
+{% endif %}

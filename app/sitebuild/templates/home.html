@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{# The home page, for someone visiting an Orthodox church for the first time. Its words are in home.json. #}
+{% block title %}{{ h.title }}{% endblock %}
+{% block description %}{{ h.description }}{% endblock %}
+{% block head %}
+{% if h.schema %}<script type="application/ld+json">{{ h.schema|tojson }}</script>{% endif %}
+{% endblock %}
+{% block main %}
+<section class="hero" aria-label="Welcome">
+  {% if h.hero.image %}<img class="hero-photo" src="{{ h.hero.image|pic }}" alt="" fetchpriority="high">{% endif %}
+  <div class="wrap hero-in">
+    {% if h.hero.kicker %}<p class="kicker">{{ h.hero.kicker }}</p>{% endif %}
+    <h1>{{ h.hero.heading }}</h1>
+    {% for p in h.hero.paragraphs %}
+    <p class="lead">{{ p|inline }}</p>
+    {% endfor %}
+    {% for s in coming %}
+    <a class="next" href="{{ '@calendar'|href }}" data-at="{{ s.start.isoformat() }}"{% if not loop.first %} hidden{% endif %}><b>Coming up</b> {{ s.start|day }}, {{ s.time }} · {{ s.title }}</a>
+    {% endfor %}
+    <p class="actions">
+      {% for b in h.hero.buttons %}
+      <a class="btn {{ 'gold' if loop.first else 'ghost' }}" href="{{ b.url|href }}">{{ b.label }}</a>
+      {% endfor %}
+    </p>
+  </div>
+</section>
+
+<section class="facts" aria-label="Service times and location">
+  <div class="wrap facts-grid">
+    <div class="fact">
+      <h2>{{ h.times.heading }}</h2>
+      {% for r in h.times.rows %}
+      <p class="time"><b>{{ r.time }}</b> {{ r.name }}{% if r.note %} <small>· {{ r.note }}</small>{% endif %}</p>
+      {% endfor %}
+      {% if h.times.note %}<p class="note">{{ h.times.note|inline }}</p>{% endif %}
+    </div>
+    {% for fact in (h.place, h.first) if fact %}
+    <div class="fact">
+      <h2>{{ fact.heading }}</h2>
+      <p class="big">{% for line in fact.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+      {% if fact.note %}<p class="note">{{ fact.note|inline }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if notices or (live.state == 'live' and live.featured) %}
+<section class="notices" aria-label="Parish news">
+  <div class="wrap">
+    {% if live.state == 'live' and live.featured %}
+    <p class="notice now"><b>Live now</b> {{ live.featured.title }} <a href="{{ '@live'|href }}">Watch</a></p>
+    {% endif %}
+    {% for n in notices %}
+    <p class="notice"><b>{{ n.title }}</b> {{ n.summary }} <a href="{{ '@newsletter'|href }}">More in the newsletter</a></p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% for name in sections %}
+{% include "sections/" ~ name ~ ".html" ignore missing %}
+{% endfor %}
+{% endblock %}

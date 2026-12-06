@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ item.title or 'New announcement' }}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ url_for('announcements') }}">Announcements</a></p>
+<form method="post" action="{{ url_for('announcement_edit', key=item.id or 'new') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h1>{{ item.title or 'New announcement' }}</h1>
+  <div class="field"><label>Title</label><input name="title" value="{{ item.title }}" required placeholder="e.g. Toys for Tots: bring a new, unwrapped toy"></div>
+  <div class="row">
+    <div class="field"><label>Show from</label><input type="date" name="show_from" value="{{ item.show_from }}"></div>
+    <div class="field"><label>Show until</label><input type="date" name="show_until" value="{{ item.show_until }}"><p class="help">Leave empty to keep it until you change it.</p></div>
+  </div>
+  {{ m.picture('image', item.image, 'Picture (optional)') }}
+  {{ m.editor('html', item.html, 'Text', tall=true) }}
+  <fieldset>
+    <legend>Home page</legend>
+    <label class="check"><input type="checkbox" name="on_home"{% if item.on_home %} checked{% endif %}> Also show it on the website's front page while it runs</label>
+    <div class="field"><label>One line for the front page</label><input name="summary" value="{{ item.summary }}" maxlength="200" placeholder="e.g. Thanksgiving dinner, Thursday Nov 26 at 2 pm. All are welcome."></div>
+  </fieldset>
+  <div class="actions">
+    <button class="btn">Save</button>
+    {% if item.id %}<button class="link danger" name="action" value="delete" data-confirm="Move this announcement to the bin?">Delete</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{% set head = heads.missing or {} %}
+{% block title %}{{ head.kicker or 'Page not found' }} · {{ chrome.full_name }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block main %}
+{{ band(head.kicker, head.heading or 'Page not found', head.lead) }}
+{% endblock %}

@@ -1,0 +1,181 @@
+"""The pages of the site, rendered from the templates. Everything a template prints is escaped unless it went
+through `inline` (the parish's words, with **bold** and links) or `rich` (HTML, cleaned by sanitize)."""
+from __future__ import annotations
+
+import calendar
+import hashlib
+from itertools import groupby
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING, Iterator
+
+from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup
+
+from . import __version__, dates, podcasts, sanitize
+from .store import MEDIA
+
+if TYPE_CHECKING:
+    from .build import Site
+
+TEMPLATES = Path(__file__).parent / "templates"
+STATIC = Path(__file__).parent / "static"
+HOME_SECTIONS = ["week", "cards", "listen", "visit"]
+
+
+def asset_version() -> str:
+    """Changes when the styles or script change, so browsers fetch them again."""
+    digest = hashlib.sha256()
+    for file in sorted(STATIC.iterdir()):
+        digest.update(file.read_bytes())
+    return digest.hexdigest()[:10]
+
+
+def series_schema(show: podcasts.Show, page: str, parish: dict) -> dict:
+    """What search engines read on a show's page: this site's page is the show's home, wherever the feed and
+    audio are kept; the feed is where apps get it."""
+    found = {"@context": "https://schema.org", "@type": "PodcastSeries", "name": show.title, "url": page,
+             "description": sanitize.text(show.description, 500), "publisher": parish}
+    if show.feed_url:
+        found["webFeed"] = show.feed_url
+    if show.image:
+        found["image"] = show.image
+    if show.author:
+        found["author"] = {"@type": "Person", "name": show.author}
+    return found
+
+
+def episode_schema(show: podcasts.Show, ep: podcasts.Episode, page: str, show_page: str, parish: dict) -> dict:
+    audio = {"@type": "AudioObject", "contentUrl": ep.audio, "encodingFormat": "audio/mpeg"}
+    if ep.duration:
+        audio["duration"] = f"PT{ep.duration // 3600}H{ep.duration // 60 % 60}M{ep.duration % 60}S"
+    found = {"@context": "https://schema.org", "@type": "PodcastEpisode", "name": ep.title, "url": page,
+             "datePublished": ep.date.date().isoformat(), "description": sanitize.text(ep.html, 500),
+             "associatedMedia": audio, "publisher": parish,
+             "partOfSeries": {"@type": "PodcastSeries", "name": show.title, "url": show_page}}
+    if ep.number:
+        found["episodeNumber"] = ep.number
+    if ep.image or show.image:
+        found["image"] = ep.image or show.image
+    return found
+
+
+def month_grids(days: list, today: date, reach: int) -> list[tuple[str, list[list[dict]]]]:
+    """The Calendar page's month view: each month from this one to the end of the calendar's reach, as weeks of
+    seven days, Sunday first. A day carries what the calendar has for it; days before today are past, and days
+    after the reach are beyond it: the calendar hasn't been read that far, so they are shown as unknown, not empty."""
+    by_date = {d.date: d for d in days}
+    last = today + timedelta(days=max(reach, 1) - 1)
+    grids, month = [], today.replace(day=1)
+    while month <= last:
+        weeks = calendar.Calendar(firstweekday=calendar.SUNDAY).monthdatescalendar(month.year, month.month)
+        grids.append((f"{month:%B %Y}", [[{"date": d, "day": by_date.get(d), "in_month": d.month == month.month,
+                                           "past": d < today, "beyond": d > last} for d in week] for week in weeks]))
+        month = (month + timedelta(days=32)).replace(day=1)
+    return grids
+
+
+class Pages:
+    def __init__(self, site: Site):
+        self.site = site
+        cfg, links, content = site.cfg, site.links, site.content
+        env = self.env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, trim_blocks=True,
+                                     lstrip_blocks=True)
+
+        def as_date(value: datetime | date | str | None) -> date | None:
+            if isinstance(value, datetime):
+                return value.astimezone(cfg.tz).date()
+            return value if isinstance(value, date) else dates.parse(value)
+
+        def picture(value: str | None) -> str:
+            """A picture named in the parish's words: uploaded in the admin, or one of the site's own."""
+            if not value:
+                return ""
+            return links.media(value) if value.startswith(MEDIA) else f"{cfg.root}/assets/{value}"
+
+        env.filters.update(
+            inline=links.inline, href=links.url, day=dates.day, pic=picture, excerpt=sanitize.text, duration=podcasts.duration,
+            rich=lambda v: Markup(links.media(sanitize.html(v))),
+            longdate=lambda v: dates.long(d) if (d := as_date(v)) else "",
+            shortdate=lambda v: dates.short(d) if (d := as_date(v)) else "",
+            isodate=lambda v: d.isoformat() if (d := as_date(v)) else "")
+        chrome = content.get("site", {})
+        env.globals.update(
+            root=cfg.root, site_url=cfg.url, noindex=cfg.noindex, version=__version__, v=asset_version(),
+            today=site.today, exists=links.exists, heads=content.get("heads", {}),
+            newsletter=content.get("newsletter", {}), mark=picture(chrome.get("mark")),
+            chrome=chrome, on_air=site.live.state == "live" and site.live.featured is not None,
+            og_image=cfg.url.removesuffix(cfg.root) + picture(content.get("home", {}).get("hero", {}).get("image")))
+
+    def all(self) -> Iterator[tuple[str, str]]:
+        """Every page of the site as (its path inside the site, its HTML)."""
+        site, page = self.site, self._page
+        home = site.content.get("home", {})
+        latest = next(((s, s.episodes[0]) for s in site.shows if s.episodes), None)
+        shared = {"h": home, "week": site.week, "live": site.live, "latest": latest, "coming": site.coming}
+
+        yield "index.html", page("home.html", "/", "home", notices=site.notices,
+                                 sections=home.get("sections") or HOME_SECTIONS, **shared)
+        for slug, own in site.own.items():
+            yield f"{slug}/index.html", page("sections.html", f"/{slug}/", slug, pg=own, **shared)
+        for name in ("give", "contact"):
+            if site.has_page(name):
+                yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **shared)
+        months = [(month, list(days)) for month, days in groupby(site.days, lambda d: f"{d.date:%B %Y}")]
+        yield "calendar/index.html", page("calendar.html", "/calendar/", "calendar", months=months,
+                                          grids=month_grids(site.days, site.today, site.cfg.calendar_days),
+                                          ics=site.cfg.calendar_ics)
+
+        follow = site.content.get("shows", {})   # where each show can be followed, by slug
+        chrome = site.content.get("site", {})
+        parish = {"@type": "Church", "name": chrome.get("full_name") or chrome.get("name", ""),
+                  "url": f"{site.cfg.url}/"}
+        yield "podcasts/index.html", page("podcasts.html", "/podcasts/", "listen", shows=site.shows, live=site.live,
+                                          follows=follow)
+        for show in site.shows:
+            apps, show_page = follow.get(show.slug, {}), f"{site.cfg.url}/podcasts/{show.slug}/"
+            yield (f"podcasts/{show.slug}/index.html",
+                   page("show.html", f"/podcasts/{show.slug}/", "listen", show=show, apps=apps,
+                        schema=series_schema(show, show_page, parish)))
+            for i, episode in enumerate(show.episodes):
+                yield (f"podcasts/{show.slug}/{episode.slug}/index.html",
+                       page("episode.html", f"/podcasts/{show.slug}/{episode.slug}/", "listen", show=show, ep=episode,
+                            apps=apps, schema=episode_schema(show, episode, f"{show_page}{episode.slug}/", show_page,
+                                                             parish), transcript=site.transcript(episode), newer=show.episodes[i - 1] if i else None,
+                            older=show.episodes[i + 1] if i + 1 < len(show.episodes) else None))
+        yield "podcasts/live/index.html", page("live.html", "/podcasts/live/", "listen", live=site.live, week=site.week,
+                                               status_url=site.cfg.live_status, channel=site.cfg.live_channel)
+
+        if site.issues:
+            bodies = [self.body(issue) for issue in site.issues]
+            yield "newsletter/index.html", page("newsletter.html", "/newsletter/", "newsletter",
+                                                issues=list(zip(site.issues, bodies)))
+            for i, issue in enumerate(site.issues):
+                yield f"{issue['slug']}/index.html", self.article(
+                    issue, "newsletter", bodies[i], newer=site.issues[i - 1] if i else None,
+                    older=site.issues[i + 1] if i + 1 < len(site.issues) else None)
+        for slug, parish_page in site.pages.items():
+            yield f"{slug}/index.html", self.article(parish_page, "page")
+        yield "404.html", page("404.html", "/404.html", "")
+
+    def article(self, item: dict, kind: str, body: Markup | None = None, newer: dict | None = None,
+                older: dict | None = None) -> str:
+        """One newsletter issue (kind "newsletter") or one parish page ("page")."""
+        return self._page("article.html", f"/{item['slug']}/", "newsletter" if kind == "newsletter" else item["slug"],
+                          item=item, kind=kind, body=self.body(item) if body is None else body, newer=newer,
+                          older=older)
+
+    def body(self, item: dict) -> Markup:
+        """A parish page is its own HTML; a newsletter issue is put together from its parts."""
+        site, parts = self.site, item.get("parts")
+        if parts is None:
+            return Markup(site.links.media(sanitize.html(item.get("html"), site.links.local)))
+        notices = parts.get("frozen")
+        if notices is None:                      # a draft being previewed: the announcements as they read now
+            found = (site.store.get("announcements", key) for key in parts.get("announcements") or [])
+            notices = [a for a in found if a]
+        return Markup(self.env.get_template("partials/issue.html").render(p=parts, notices=notices))
+
+    def _page(self, template: str, path: str, key: str, **context) -> str:
+        """path is the page's address on the site; key says which menu entry is the current one."""
+        return self.env.get_template(template).render(path=path, page_key=key, **context)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+  <channel>
+    <title>St Peter Catechumen Classes</title>
+    <link>https://stpeterorthodoxchurch.com/podcasts/st-peter-catechumen-classes/</link>
+    <description>Inquirer &amp; Catechumen Class: Taught by Subdeacon Joseph at St. Peter the Apostle Antiochian Orthodox Church, Fort Myers, Florida, under the blessing of Fr. Hans Jacobse.</description>
+    <itunes:image href="https://stpeterorthodoxchurch.com/podcasts/media/st-peter-catechumen-classes-cover-3000.jpg"/>
+    <item>
+      <title>04 - Praying with Attention</title>
+      <link>https://stpeterorthodoxchurch.com/podcasts/st-peter-catechumen-classes/04-praying-with-attention/</link>
+      <guid isPermaLink="false">c4</guid>
+      <pubDate>Sun, 22 Nov 2026 12:15:00 -0500</pubDate>
+      <description><![CDATA[<p>How do you pray when your mind keeps wandering? In the fourth Inquirer &amp; Catechumen class, Subdeacon Joseph continues the series on prayer.</p>]]></description>
+      <enclosure url="https://stpeterorthodoxchurch.com/podcasts/episodes/st-peter-catechumen-classes/class.mp3" length="1" type="audio/mpeg"/>
+      <itunes:duration>2:00:24</itunes:duration>
+      <itunes:episode>4</itunes:episode>
+    </item>
+  </channel>
+</rss>

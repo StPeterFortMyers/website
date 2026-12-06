@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# Ways to give. Its words and links are in home.json ("give"); the page exists only when they are. #}
+{% set head = heads.give or {} %}
+{% block title %}{{ head.kicker or 'Give' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block main %}
+{{ band(head.kicker, head.heading, head.lead) }}
+<section class="sec">
+  <div class="wrap">
+    <div class="ways">
+      {% for way in c.ways %}
+      <div class="fact">
+        <h2>{{ way.title }}</h2>
+        {% if way.text %}<p>{{ way.text|inline }}</p>{% endif %}
+        {% if way.lines %}<address class="big">{% for line in way.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</address>{% endif %}
+        {% if way.button %}<p><a class="btn gold" href="{{ way.button.url|href }}" rel="noopener">{{ way.button.label }}</a></p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if c.note %}<p class="note center">{{ c.note|inline }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

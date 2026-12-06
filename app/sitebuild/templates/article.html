@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# One newsletter issue or one parish page. #}
+{% block title %}{{ item.title }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ body|excerpt(200) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block main %}
+<article>
+  {% if kind == 'newsletter' %}
+  {% call band(newsletter.name, item.title, kicker_url='@newsletter'|href) %}
+  <p class="meta"><time datetime="{{ item.date|isodate }}">{{ item.date|longdate }}</time></p>
+  {% endcall %}
+  {% else %}
+  {% set up = heads.page or {} %}
+  {{ band(up.kicker if exists(up.url) else none, item.title, kicker_url=up.url|href) }}
+  {% endif %}
+  <section class="sec">
+    <div class="wrap narrow">
+      <div class="prose">{{ body }}</div>
+      {% if kind == 'newsletter' %}
+      <nav class="pager" aria-label="More issues">
+        {% if newer %}<a href="{{ root }}/{{ newer.slug }}/"><span>Newer</span>{{ newer.title }}</a>{% else %}<span></span>{% endif %}
+        {% if older %}<a class="older" href="{{ root }}/{{ older.slug }}/"><span>Older</span>{{ older.title }}</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}

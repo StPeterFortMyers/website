@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# The live stream. No YouTube player, picture or cookie loads until a visitor presses play. #}
+{% set head = heads.live or {} %}
+{% block title %}{{ head.kicker or 'Live' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block main %}
+{{ band(head.kicker, head.heading, head.lead) }}
+<section class="sec">
+  <div class="wrap">
+    <div class="stage" id="stage" data-status="{{ status_url }}" data-current="{{ live.featured.id if live.featured }}">
+      {% if live.featured %}
+      <a class="poster{% if live.state == 'live' %} on-air{% endif %}" href="{{ live.featured.watch }}" data-video="{{ live.featured.embed }}" rel="noopener">
+        <span class="badge">{{ live.featured.label }}</span>
+        <span class="poster-title">{{ live.featured.title }}</span>
+        <span class="btn gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{{ 'Watch now' if live.state == 'live' else 'Open the stream' if live.upcoming else 'Watch' }}</span>
+      </a>
+      {% else %}
+      <p class="poster">No service is streaming right now.</p>
+      {% endif %}
+    </div>
+    {% if live.note %}<p class="meta">{{ live.note }}</p>{% endif %}
+    <div class="two">
+      <div>
+        <h2>Coming up</h2>
+        {% if week %}
+        {% with days = week %}{% include "partials/days.html" %}{% endwith %}
+        <p><a class="more" href="{{ '@calendar'|href }}">Full calendar</a></p>
+        {% else %}
+        <p class="empty">See the parish calendar for the coming services.</p>
+        {% endif %}
+      </div>
+      <div>
+        <h2>Recent services</h2>
+        <ul class="recent">
+          {% for video in live.recent %}
+          <li><a href="{{ video.watch }}" data-video="{{ video.embed }}" rel="noopener">{{ video.title or 'A recent service' }}</a></li>
+          {% endfor %}
+        </ul>
+        {% if channel.startswith('https://') %}<p><a class="more" href="{{ channel }}" rel="noopener">All services on YouTube</a></p>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

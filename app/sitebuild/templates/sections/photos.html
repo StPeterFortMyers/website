@@ -1,0 +1,14 @@
+{# A few photographs of the church. #}
+{% if h.photos %}
+<section class="sec">
+  <div class="wrap">
+    {% if h.photos.kicker %}<p class="kicker">{{ h.photos.kicker }}</p>{% endif %}
+    {% if h.photos.heading %}<h2>{{ h.photos.heading }}</h2>{% endif %}
+    <ul class="photos">
+      {% for photo in h.photos['items'] %}
+      <li><a href="{{ photo.image|pic }}" data-zoom><img src="{{ photo.image|pic }}" alt="{{ photo.alt }}" width="1200" height="800" loading="lazy"></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,27 @@
+{% from "partials/macros.html" import play %}
+{# An invitation to listen, with the latest episode ready to play. #}
+{% if h.listen %}
+<section class="listen" id="listen">
+  <div class="wrap listen-in">
+    <div>
+      {% if h.listen.kicker %}<p class="kicker">{{ h.listen.kicker }}</p>{% endif %}
+      <h2>{{ h.listen.heading }}</h2>
+      <p>{{ h.listen.text|inline }}</p>
+      <p class="actions">
+        {% for b in h.listen.buttons %}
+        <a class="btn ghost" href="{{ b.url|href }}">{{ b.label }}</a>
+        {% endfor %}
+      </p>
+    </div>
+    {% if latest %}
+    {% set show, ep = latest %}
+    <div class="latest">
+      <p class="kicker">Latest · {{ show.title }}</p>
+      <h3><a href="{{ root }}/podcasts/{{ show.slug }}/{{ ep.slug }}/">{{ ep.title }}</a></h3>
+      <p class="meta"><time datetime="{{ ep.date|isodate }}">{{ ep.date|longdate }}</time>{% if ep.duration %} · {{ ep.duration|duration }}{% endif %}</p>
+      {{ play(show, ep, class="btn gold") }}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

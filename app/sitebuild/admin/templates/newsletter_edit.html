@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ url_for('newsletters') }}">Newsletter</a></p>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="head">
+    <h1>{{ item.title }}</h1>
+    <span class="tag{{ ' ok' if item.status == 'published' }}">{{ 'On the website' if item.status == 'published' else 'Draft' }}</span>
+  </div>
+  <div class="row">
+    <div class="field grow"><label>Title</label><input name="title" value="{{ item.title }}"></div>
+    <div class="field"><label>Date</label><input type="date" name="date" value="{{ item.date }}"></div>
+  </div>
+
+  {% if item.parts is defined and item.parts is not none %}
+  {% set p = item.parts %}
+  <fieldset>
+    <legend>1 · The saint or feast</legend>
+    <div class="field"><label>Heading</label><input name="feast_heading" value="{{ p.feast_heading }}" placeholder="e.g. St. Nicholas the Wonderworker, Archbishop of Myra"></div>
+    {{ m.picture('feast_image', p.feast_image, 'Icon or picture') }}
+    {{ m.editor('feast_html', p.feast_html, 'Text', tall=true) }}
+  </fieldset>
+  <fieldset>
+    <legend>2 · Services and events this week</legend>
+    <p class="help">Filled in from the parish calendar when the issue was started. Change anything you like, or refill it from the calendar.</p>
+    <p><button type="button" class="btn ghost" data-refill="services_html">Refill from the calendar</button></p>
+    {{ m.editor('services_html', p.services_html, 'This week') }}
+  </fieldset>
+  <fieldset>
+    <legend>3 · Announcements</legend>
+    <p class="help">Tick the ones to include. Current announcements are ticked for you. Edit an announcement once, on the Announcements page, and every issue that includes it follows until it's published.</p>
+    <ul class="checks">
+      {% for a in notices %}
+      <li>
+        <label><input type="checkbox" name="announcements" value="{{ a.id }}"{% if a.id in p.announcements %} checked{% endif %}> {{ a.title }}</label>
+        <span class="help">{% if a.id in current %}current{% else %}{{ a.show_from or '…' }} to {{ a.show_until or '…' }}{% endif %} · <a href="{{ url_for('announcement_edit', key=a.id) }}" target="_blank">edit</a></span>
+      </li>
+      {% else %}
+      <li class="help">No announcements yet. <a href="{{ url_for('announcement_edit', key='new') }}">Add one</a>.</li>
+      {% endfor %}
+    </ul>
+  </fieldset>
+  <fieldset>
+    <legend>4 · Sunday readings</legend>
+    {{ m.editor('readings_html', p.readings_html, 'Epistle and Gospel', 'Paste the readings; use Heading for "Epistle" and "Gospel".', tall=true) }}
+  </fieldset>
+  <fieldset>
+    <legend>5 · Anything else</legend>
+    {{ m.editor('extra_html', p.extra_html, 'More', "Optional: anything that isn't an announcement, at the end of the issue.") }}
+  </fieldset>
+  {% else %}
+  <fieldset>
+    <legend>Issue text</legend>
+    {{ m.editor('html', item.html, 'Text', tall=true) }}
+  </fieldset>
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn ghost" name="action" value="save">Save</button>
+    <a class="btn ghost" href="{{ url_for('newsletter_preview', slug=item.slug) }}" target="_blank">Preview</a>
+    {% if item.status == 'published' %}
+    <button class="btn ghost" name="action" value="unpublish">Take off the website</button>
+    {% else %}
+    <button class="btn" name="action" value="publish">Put on the website</button>
+    {% endif %}
+    <button class="link danger" name="action" value="delete" data-confirm="Move this issue to the bin?">Delete</button>
+  </div>
+</form>
+{% endblock %}

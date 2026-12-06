@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band, play, follow %}
+{% set head = heads.podcasts or {} %}
+{% block title %}{{ head.kicker or 'Listen' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block main %}
+{{ band(head.kicker, head.heading, head.lead) }}
+<section class="sec">
+  <div class="wrap">
+    <ul class="shows">
+      <li>
+        <a class="art live-art" href="{{ '@live'|href }}" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
+        <div>
+          <h2><a href="{{ '@live'|href }}">Live stream</a></h2>
+          {% if live.state == 'live' and live.featured %}
+          <p><strong>Live now:</strong> {{ live.featured.title }}.</p>
+          {% elif live.featured and live.upcoming %}
+          <p>Next: {{ live.featured.title }}, {{ live.featured.label.split('·')[-1]|trim }}.</p>
+          {% else %}
+          <p>Watch services as they happen, and recent services.</p>
+          {% endif %}
+          <p><a class="more" href="{{ '@live'|href }}">Watch</a></p>
+        </div>
+      </li>
+      {% for show in shows %}
+      {% set page = root ~ '/podcasts/' ~ show.slug ~ '/' %}
+      <li>
+        <a class="art" href="{{ page }}" aria-hidden="true" tabindex="-1">{% if show.image %}<img src="{{ show.image }}" alt="" width="180" height="180" loading="lazy">{% endif %}</a>
+        <div>
+          <h2><a href="{{ page }}">{{ show.title }}</a></h2>
+          <p>{{ show.description|excerpt(240) }}</p>
+          <p class="meta">{{ show.episodes|length }} episodes{% if show.episodes %} · latest {{ show.episodes[0].date|shortdate }}{% endif %}</p>
+          <p class="actions">
+            {% if show.episodes %}{{ play(show, show.episodes[0], "Play the latest") }}{% endif %}
+            <a class="more" href="{{ page }}">All episodes</a>
+          </p>
+          {{ follow(show, follows.get(show.slug, {})) }}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

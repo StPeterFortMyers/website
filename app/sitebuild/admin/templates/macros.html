@@ -1,0 +1,38 @@
+{# A small text editor: what it produces is cleaned again on the server. #}
+{% macro editor(name, value, label, help='', tall=false) %}
+<div class="field">
+  <label>{{ label }}</label>
+  {% if help %}<p class="help">{{ help }}</p>{% endif %}
+  <div class="editor" data-editor="{{ name }}">
+    <div class="tools" role="toolbar" aria-label="Formatting">
+      <button type="button" data-command="bold"><b>B</b></button>
+      <button type="button" data-command="italic"><i>I</i></button>
+      <button type="button" data-block="h3">Heading</button>
+      <button type="button" data-block="p">Text</button>
+      <button type="button" data-command="insertUnorderedList">• List</button>
+      <button type="button" data-command="insertOrderedList">1. List</button>
+      <button type="button" data-block="blockquote">Quote</button>
+      <button type="button" data-link>Link</button>
+      <button type="button" data-picture>Picture</button>
+      <button type="button" data-file>PDF</button>
+      <button type="button" data-command="removeFormat">Clear</button>
+    </div>
+    <div class="area{% if tall %} tall{% endif %}" contenteditable="true">{{ value|rich|safe }}</div>
+  </div>
+  <textarea name="{{ name }}" hidden>{{ value|rich }}</textarea>
+</div>
+{% endmacro %}
+
+{% macro picture(name, value, label, help='') %}
+<div class="field" data-picture-field>
+  <label>{{ label }}</label>
+  {% if help %}<p class="help">{{ help }}</p>{% endif %}
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+  <img class="thumb" src="{{ value }}" alt=""{% if not value %} hidden{% endif %}>
+  <p class="row">
+    <label class="btn ghost">Choose a picture<input type="file" accept="image/*" hidden></label>
+    <button type="button" class="link" data-remove{% if not value %} hidden{% endif %}>Remove</button>
+  </p>
+</div>
+{% endmacro %}
+

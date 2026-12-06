@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# How to reach the parish. Its words are in home.json ("contact"). The note is written here and sent from the
+   reader's own phone or mail: the site keeps and sends nothing. #}
+{% set head = heads.contact or {} %}
+{% block title %}{{ head.kicker or 'Contact' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block main %}
+{{ band(head.kicker, head.heading, head.lead) }}
+<section class="sec">
+  <div class="wrap two">
+    <dl class="reach">
+      {% for way in c.ways %}
+      <dt>{{ way.label }}</dt>
+      <dd>{{ way.text|inline }}</dd>
+      {% endfor %}
+    </dl>
+    {% if c.form and (c.sms or c.email) %}
+    <form class="compose fact" data-sms="{{ c.sms }}" data-email="{{ c.email }}" hidden>
+      <h2>{{ c.form.heading }}</h2>
+      <label>Your name <input name="name" autocomplete="name" required></label>
+      <label>About
+        <select name="topic">
+          {% for topic in c.form.topics %}<option>{{ topic }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Your note <textarea name="note" rows="5" required></textarea></label>
+      <p class="actions">
+        {% if c.sms %}<button class="btn" value="sms">{{ c.form.send_text }}</button>{% endif %}
+        {% if c.email %}<button class="btn{{ ' ghost' if c.sms }}" value="email">{{ c.form.send_email }}</button>{% endif %}
+      </p>
+      {% if c.form.note %}<p class="note">{{ c.form.note }}</p>{% endif %}
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% include "sections/visit.html" %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# A page made of home.json sections (What to Expect, About): its own heading, then the sections it lists. #}
+{% block title %}{{ pg.title }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ pg.description or pg.intro }}{% endblock %}
+{% block main %}
+{{ band(pg.kicker, pg.heading, pg.intro) }}
+{% for name in pg.sections %}
+{% include "sections/" ~ name ~ ".html" ignore missing %}
+{% endfor %}
+{% endblock %}

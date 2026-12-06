@@ -1,0 +1,14 @@
+{% if week %}
+<section class="sec" id="week">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">From the parish calendar</p>
+      <h2>{{ h.week_heading or 'This week' }}</h2>
+      <p><a class="more" href="{{ '@calendar'|href }}">Full calendar</a></p>
+    </div>
+    <div class="sheet">
+      {% with days = week %}{% include "partials/days.html" %}{% endwith %}
+    </div>
+  </div>
+</section>
+{% endif %}

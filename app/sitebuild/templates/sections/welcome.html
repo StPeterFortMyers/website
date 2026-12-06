@@ -1,0 +1,17 @@
+{% if h.welcome %}
+<section class="sec">
+  <div class="wrap split">
+    <div>
+      {% if h.welcome.kicker %}<p class="kicker">{{ h.welcome.kicker }}</p>{% endif %}
+      <h2>{{ h.welcome.heading }}</h2>
+      {% if h.welcome.image %}<img class="photo" src="{{ h.welcome.image|pic }}" alt="{{ h.welcome.image_alt }}" width="1200" height="800" loading="lazy">{% endif %}
+    </div>
+    <div>
+      {% for p in h.welcome.paragraphs %}
+      <p>{{ p|inline }}</p>
+      {% endfor %}
+      {% if h.welcome.signature %}<p class="sig">{{ h.welcome.signature }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

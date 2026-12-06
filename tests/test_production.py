@@ -1,0 +1,88 @@
+"""The live site: the podcast's old file addresses move for good, and publishing it takes a person asking twice.
+
+Run:  python3 -m pytest -q tests/test_production.py
+"""
+from __future__ import annotations
+
+import dataclasses
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from sitebuild import build, config, publish
+from test_site import NOW, cfg  # noqa: F401  (fixture)
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = "https://podcasts.semantron.app/stpeter"
+
+
+def live(c, **kw):
+    return dataclasses.replace(c, url="https://stpeterorthodoxchurch.com", noindex=False, podcast_data=DATA,
+                               publish_host="stpeterorthodoxchurch.com", publish_port=65002,
+                               publish_user="parish-login", publish_dir="websites/site-id/public_html",
+                               publish_production=True, **kw)
+
+
+def test_old_podcast_file_addresses_move_for_good_and_pages_stay(cfg):
+    c = live(cfg)
+    build.run(c, NOW)
+    site = c.site
+    ht = (site / "podcasts" / ".htaccess").read_text(encoding="utf-8")
+    rule = re.search(r"RewriteRule \^\(\.\+\\\.\((.+?)\)\)\$ (\S+) \[R=301,L,NE\]", ht)
+    assert rule and rule.group(2) == f"{DATA}/$1"
+    kinds = rule.group(1).split("|")
+    assert {"xml", "json", "mp3", "vtt"} <= set(kinds) and "html" not in kinds     # pages are served here
+    assert "R=302" in ht and "^(.*)$" not in ht                                     # no catch-all: pages are ours
+    assert (site / "podcasts" / "homilies-of-father-hans" / "index.html").is_file()
+    root = (site / ".htaccess").read_text(encoding="utf-8")
+    assert "DirectoryIndex index.html index.php" in root                           # ahead of WordPress's index.php
+    assert "noindex" not in root and "Allow: /" in (site / "robots.txt").read_text(encoding="utf-8")
+
+
+def test_beta_writes_no_podcast_redirects(cfg):
+    build.run(cfg, NOW)
+    assert not (cfg.site / "podcasts" / ".htaccess").exists()
+
+
+def _key(c, tmp_path):
+    k, kh = tmp_path / "k", tmp_path / "kh"
+    k.write_text("x")
+    kh.write_text("x")
+    return dataclasses.replace(c, publish_key=k, publish_known_hosts=kh)
+
+
+def test_live_folder_needs_production_settings(cfg, tmp_path):
+    beta = _key(dataclasses.replace(cfg, publish_host="h", publish_user="u", publish_dir="websites/X/public_html"), tmp_path)
+    with pytest.raises(publish.NotReady, match="live website"):
+        publish.rsync(beta, dry_run=True)
+    assert publish.rsync(_key(live(cfg), tmp_path), dry_run=True)[-1].endswith(":websites/site-id/public_html/")
+    podcast_folder = dataclasses.replace(_key(live(cfg), tmp_path), publish_dir="websites/X/public_html/podcasts")
+    with pytest.raises(publish.NotReady, match="podcast"):
+        publish.rsync(podcast_folder, dry_run=True)
+
+
+def test_publishing_the_live_site_takes_the_flag_and_the_domain(cfg):
+    c = live(cfg)
+    with pytest.raises(publish.NotReady, match="--production"):
+        publish.confirm_production(c, flag=False, dry_run=False)
+    with pytest.raises(publish.NotReady, match="Not confirmed"):
+        publish.confirm_production(c, flag=True, dry_run=False, answer=lambda _: "yes")
+    publish.confirm_production(c, flag=True, dry_run=False, answer=lambda _: "stpeterorthodoxchurch.com")
+    publish.confirm_production(c, flag=True, dry_run=True, answer=lambda _: pytest.fail("a dry run asks nothing"))
+    with pytest.raises(publish.NotReady, match="noindex"):
+        publish.confirm_production(dataclasses.replace(c, noindex=True), flag=True, dry_run=False)
+    with pytest.raises(publish.NotReady, match="not the live site"):
+        publish.confirm_production(cfg, flag=True, dry_run=False)
+    publish.confirm_production(cfg, flag=False, dry_run=False)                      # the beta: no questions
+
+
+def test_production_example_reads_as_the_live_site(tmp_path):
+    p = tmp_path / "site.production.toml"
+    p.write_text((ROOT / "site.production.example.toml").read_text(encoding="utf-8"), encoding="utf-8")
+    c = config.load(p)
+    assert c.url == "https://stpeterorthodoxchurch.com" and not c.noindex and c.publish_production
+    assert c.podcast_data == DATA and c.podcast_path == "/podcasts" and c.out.as_posix().endswith("/work/out/production")
+    assert all(f.startswith(DATA + "/feeds/") for f in c.feeds) and c.live_status == DATA + "/live/status.json"
+    assert "wordpress" not in tomllib.loads((ROOT / "site.example.toml").read_text(encoding="utf-8"))

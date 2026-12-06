@@ -1,0 +1,36 @@
+# The LIVE site's settings. Copy to data/site.production.toml (not in git). Addresses only: nothing secret here.
+# Used only by:  docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site publish --production
+# and only with Fr. Hans's blessing: see docs/go-live.md.
+
+[site]
+url = "https://stpeterorthodoxchurch.com"   # the live address
+timezone = "America/New_York"
+time_format = "12h"                          # how times read on the website: "12h" (9:30 am) or "24h" (09:30)
+noindex = false                              # the live site: search engines welcome
+newsletter_months = 12                       # older issues stay in the admin but leave the website
+content = "/work/content"
+out = "/work/out/production"                 # its own build folder: the beta's is never touched
+parish_content = "/work/parish"              # newsletters and pages: the stpeter-content clone, mounted here (0051)
+
+[sources]                                    # Semantron's public output (decision 0048 in Semantron), read like a podcast app reads it
+feeds = [
+  "https://podcasts.semantron.app/stpeter/feeds/homilies-of-father-hans.xml",
+  "https://podcasts.semantron.app/stpeter/feeds/st-peter-catechumen-classes.xml",
+]
+live_status = "https://podcasts.semantron.app/stpeter/live/status.json"
+live_channel = "https://www.youtube.com/@StPeterFortMyers"
+podcast_data = "https://podcasts.semantron.app/stpeter"   # old /podcasts/ file addresses move here for good (301)
+
+[calendar]                                   # decision 0001: the parish calendar is the source of truth
+ics = "https://calendar.google.com/calendar/ical/lmvofhvvg09vnvd6tqlglbh838%40group.calendar.google.com/public/basic.ics"
+exclude = []                                 # e.g. ["^Choir practice"] to leave events off the website
+days = 35                                    # how far ahead the Calendar page looks
+
+[publish]                                    # the live site on Hostinger (the same login Semantron used)
+host = "stpeterorthodoxchurch.com"
+port = 65002
+user = "HOSTING-LOGIN"                       # from the hosting panel → SSH access (kept out of git)
+dir = "websites/SITE-ID/public_html"         # the website folder shown there
+production = true                            # publishing needs --production and the domain typed
+key = "/work/secrets/ssh/site_ed25519"       # the Site's own key (authorize it in the hosting panel → SSH access)
+known_hosts = "/work/secrets/ssh/known_hosts"

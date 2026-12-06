@@ -1,0 +1,23 @@
+{# A few groups of further reading, each with a line saying what's there; links to pages the site doesn't have
+   are left out. #}
+{% if h.links %}
+<section class="sec alt">
+  <div class="wrap">
+    {% if h.links.kicker %}<p class="kicker">{{ h.links.kicker }}</p>{% endif %}
+    <h2>{{ h.links.heading }}</h2>
+    <div class="groups">
+      {% for group in h.links.groups %}
+      <div>
+        <h3>{{ group.title }}</h3>
+        <p>{{ group.text|inline }}</p>
+        <p class="group-links">
+          {% for l in group['items'] if exists(l.url) %}
+          <a href="{{ l.url|href }}">{{ l.label }}</a>
+          {% endfor %}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

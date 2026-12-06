@@ -1,0 +1,18 @@
+{% if h.questions %}
+<section class="sec" id="questions">
+  <div class="wrap narrow">
+    {% if h.questions.kicker %}<p class="kicker">{{ h.questions.kicker }}</p>{% endif %}
+    <h2>{{ h.questions.heading }}</h2>
+    <div class="faq">
+      {% for q in h.questions['items'] %}
+      <details{% if q.id %} id="{{ q.id }}"{% endif %}>
+        <summary>{{ q.q }}</summary>
+        {% for p in q.a %}
+        <p>{{ p|inline }}</p>
+        {% endfor %}
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

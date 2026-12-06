@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+{% block main %}
+<h1>People</h1>
+<p class="help"><strong>Admins</strong> can do everything, including publishing and adding people. <strong>Editors</strong> write and edit the newsletter, announcements and pages, but can't publish or manage people.</p>
+{% if shown %}
+<div class="flash ok">
+  <p><strong>Give {{ shown.email }} this temporary password:</strong></p>
+  <p><code class="secret">{{ shown.password }}</code></p>
+  <p class="help">It is shown only now. They choose their own the first time they sign in. Send it a different way from the address of this page (a text, not the same email).</p>
+</div>
+{% endif %}
+<table class="people">
+  <thead><tr><th>Person</th><th>Role</th><th></th></tr></thead>
+  <tbody>
+    {% for email, person, role in people %}
+    <tr>
+      <td>{{ person.name or email }}<br><span class="help">{{ email }}{% if person.temporary %} · hasn't chosen a password yet{% endif %}</span></td>
+      <td>
+        <form method="post" class="row">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="email" value="{{ email }}">
+          <select name="role" aria-label="Role for {{ email }}">
+            {% for key, label in roles.items() %}<option value="{{ key }}"{% if key == role %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <button class="btn ghost" name="action" value="role">Change</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" class="row">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="email" value="{{ email }}">
+          <button class="btn ghost" name="action" value="reset">New temporary password</button>
+          {% if email != user %}<button class="btn ghost danger" name="action" value="remove" data-confirm="Remove {{ email }}? They will no longer be able to sign in.">Remove</button>{% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Add someone</h2>
+<form method="post" class="card narrow">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="row">
+    <div class="field grow"><label for="name">Name</label><input id="name" name="name" required></div>
+    <div class="field grow"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+  </div>
+  <div class="field"><label for="role">Role</label>
+    <select id="role" name="role"><option value="editor" selected>Editor</option><option value="admin">Admin</option></select></div>
+  <button class="btn" name="action" value="add">Add, and show a temporary password</button>
+</form>
+{% endblock %}

@@ -1,0 +1,727 @@
+{
+  "site": {
+    "name": "St. Peter the Apostle",
+    "sub": "Orthodox Church · Fort Myers",
+    "full_name": "St. Peter the Apostle Orthodox Church",
+    "foot_name": "St. Peter the Apostle",
+    "foot_sub": "Antiochian Orthodox Church",
+    "mark": "mark.png",
+    "menu": [
+      {
+        "label": "First time?",
+        "url": "@page:what-to-expect",
+        "key": "what-to-expect"
+      },
+      {
+        "label": "Calendar",
+        "url": "@calendar",
+        "key": "calendar"
+      },
+      {
+        "label": "Listen & Watch",
+        "url": "@podcasts",
+        "key": "listen"
+      },
+      {
+        "label": "Newsletter",
+        "url": "@newsletter",
+        "key": "newsletter"
+      },
+      {
+        "label": "About",
+        "url": "@page:about",
+        "key": "about"
+      },
+      {
+        "label": "Contact",
+        "url": "@contact",
+        "key": "contact"
+      },
+      {
+        "label": "Give",
+        "url": "@give",
+        "key": "give",
+        "cta": true
+      }
+    ],
+    "footer_lines": [
+      "7470 Hickory Drive, Fort Myers, FL 33967",
+      "Church office: [(239) 221-7537](tel:+12392217537)",
+      "Email: [info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com)"
+    ],
+    "footer_links": [
+      {
+        "label": "Watch live",
+        "url": "@live"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@StPeterFortMyers"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/StPeterOrthodoxChurch"
+      },
+      {
+        "label": "Antiochian Archdiocese",
+        "url": "https://www.antiochian.org/"
+      }
+    ],
+    "quickbar": [
+      {
+        "label": "Sun 9:30 am",
+        "url": "#visit",
+        "icon": "clock"
+      },
+      {
+        "label": "Directions",
+        "url": "https://www.google.com/maps/dir/?api=1&destination=7470+Hickory+Dr,+Fort+Myers,+FL+33967",
+        "icon": "pin"
+      },
+      {
+        "label": "Write to us",
+        "url": "@contact",
+        "icon": "mail"
+      }
+    ]
+  },
+  "newsletter": {
+    "name": "St. Peter News",
+    "signup": {
+      "label": "Get it by email",
+      "url": ""
+    }
+  },
+  "heads": {
+    "calendar": {
+      "kicker": "Calendar",
+      "heading": "What's coming up.",
+      "lead": "Services and parish events for the coming weeks, straight from the parish calendar.",
+      "description": "Coming services and events at St. Peter the Apostle Orthodox Church, from the parish calendar."
+    },
+    "podcasts": {
+      "kicker": "Listen & watch",
+      "heading": "Hear the parish for yourself.",
+      "lead": "Sunday homilies, the inquirers' class and the services themselves. Listen here, or follow in your podcast app.",
+      "description": "Homilies, classes and services from St. Peter the Apostle Orthodox Church: listen here or in your podcast app."
+    },
+    "live": {
+      "kicker": "Live stream",
+      "heading": "Pray with us from wherever you are.",
+      "description": "Watch services live from St. Peter the Apostle Orthodox Church, and recent services.",
+      "lead": "Services are streamed as they happen, and recent ones stay here to watch."
+    },
+    "newsletter": {
+      "kicker": "Newsletter",
+      "heading": "St. Peter News",
+      "lead": "Each week: the saints we remember, the services ahead, and what's happening in the parish. The past year's issues are here.",
+      "description": "The weekly newsletter of St. Peter the Apostle Orthodox Church: the saint of the day, the week's services and parish news."
+    },
+    "page": {
+      "kicker": "About St. Peter",
+      "url": "@page:about"
+    },
+    "missing": {
+      "kicker": "Page not found",
+      "heading": "That page isn't here.",
+      "lead": "It may have moved when the website was rebuilt. Try the [home page](@home), the [calendar](@calendar), the [newsletter](@newsletter) or [Listen & Watch](@podcasts)."
+    },
+    "contact": {
+      "kicker": "Contact",
+      "heading": "We'd be glad to hear from you.",
+      "lead": "A question, a visit you're planning, a prayer request: Fr. Hans is glad to hear it. Write below, or email info@stpeterorthodoxchurch.com.",
+      "description": "How to reach St. Peter the Apostle Orthodox Church in Fort Myers: email Fr. Hans, the church office, the address and a map."
+    },
+    "give": {
+      "kicker": "Give",
+      "heading": "Support the life of the parish.",
+      "lead": "Thank you. Your gift keeps the doors open, the candles lit and the table set.",
+      "description": "Ways to give to St. Peter the Apostle Orthodox Church in Fort Myers."
+    }
+  },
+  "contact": {
+    "ways": [
+      {
+        "label": "Email",
+        "text": "[info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com)"
+      },
+      {
+        "label": "Church office",
+        "text": "[(239) 221-7537](tel:+12392217537)"
+      },
+      {
+        "label": "By mail",
+        "text": "St. Peter the Apostle Orthodox Church, 7470 Hickory Drive, Fort Myers, FL 33967"
+      }
+    ],
+    "sms": "",
+    "email": "info@stpeterorthodoxchurch.com",
+    "form": {
+      "heading": "Write to Fr. Hans.",
+      "topics": [
+        "A question",
+        "Planning a visit",
+        "A prayer request",
+        "Something else"
+      ],
+      "send_text": "Send as a text",
+      "send_email": "Write the email",
+      "note": "The button opens your email with your note ready to send to info@stpeterorthodoxchurch.com. If nothing opens, write to that address from your own email."
+    }
+  },
+  "give": {
+    "ways": [
+      {
+        "title": "By mail",
+        "lines": [
+          "St. Peter the Apostle Orthodox Church",
+          "7470 Hickory Drive",
+          "Fort Myers, FL 33967"
+        ]
+      }
+    ],
+    "note": "A question about giving? Call the church office at [(239) 221-7537](tel:+12392217537)."
+  },
+  "home": {
+    "title": "St. Peter the Apostle Orthodox Church · Fort Myers, FL",
+    "description": "St. Peter the Apostle Orthodox Church, an Antiochian Orthodox parish in Fort Myers, FL. Sunday Orthros 8:15 am, Divine Liturgy 9:30 am, 7470 Hickory Dr. All are welcome.",
+    "hero": {
+      "image": "sanctuary.jpg",
+      "kicker": "St. Peter the Apostle Orthodox Church",
+      "heading": "Come and see.",
+      "paragraphs": [
+        "An Antiochian Orthodox parish in Fort Myers. Every Sunday we gather for Orthros and the Divine Liturgy, then sit down to a meal together. All are welcome."
+      ],
+      "buttons": [
+        {
+          "label": "Plan your visit",
+          "url": "@page:what-to-expect"
+        },
+        {
+          "label": "Times & directions",
+          "url": "#visit"
+        }
+      ]
+    },
+    "times": {
+      "heading": "Every Sunday",
+      "rows": [
+        {
+          "time": "8:15 am",
+          "name": "Orthros",
+          "note": "morning prayer"
+        },
+        {
+          "time": "9:30 am",
+          "name": "Divine Liturgy"
+        }
+      ],
+      "note": "Saturday Great Vespers 5:30 pm · [Watch live](@live)"
+    },
+    "place": {
+      "heading": "Where",
+      "lines": [
+        "7470 Hickory Drive",
+        "Fort Myers, FL 33967"
+      ],
+      "note": "Just off US-41, where Estero meets Fort Myers · [Directions](https://www.google.com/maps/dir/?api=1&destination=7470+Hickory+Dr,+Fort+Myers,+FL+33967)"
+    },
+    "first": {
+      "heading": "First time?",
+      "lines": [
+        "Come at 9:15.",
+        "Stay for lunch."
+      ],
+      "note": "Questions? [Write to Fr. Hans](@contact)."
+    },
+    "week_heading": "This week at St. Peter",
+    "welcome": {
+      "kicker": "A word of welcome",
+      "image": "narthex.jpg",
+      "image_alt": "Three icons on carved stands inside the entrance, with flowers beneath them",
+      "heading": "Orthodoxy isn't something to figure out from the back row.",
+      "paragraphs": [
+        "An Orthodox church can feel like another world at first: icons, candles and incense, the whole service sung, people standing, bowing and crossing themselves. Nobody expects a visitor to know what to do.",
+        "Our faith isn't a set of rules, and it isn't a one-time decision. It's **coming to know Jesus Christ in His Church** and letting Him change us, slowly, in worship, in prayer, and in the life of a real community. The only way to see that is to come and be part of it, and we'd be glad to have you."
+      ]
+    },
+    "expect": {
+      "kicker": "Sunday morning",
+      "heading": "Step by step.",
+      "intro": "What a Sunday at St. Peter looks like, from the time you arrive to the meal afterward.",
+      "steps": [
+        {
+          "when": "Before you come",
+          "heading": "Just come.",
+          "paragraphs": [
+            "There's no need to call ahead. If you'd like a friendly face to look for, [write to Fr. Hans](@contact) and tell him you're coming. There's no dress code: dress the way you would for something that matters to you. Many people dress modestly, and some women choose to cover their hair, but no one will look twice at what you wear."
+          ]
+        },
+        {
+          "when": "8:15 – 9:30 am",
+          "heading": "Orthros: morning prayer.",
+          "paragraphs": [
+            "The morning begins with Orthros, about an hour of psalms and hymns that leads into the Liturgy. People arrive quietly throughout it. For a first visit, **9:15** is perfect: a few minutes to settle in before the Liturgy begins."
+          ]
+        },
+        {
+          "when": "When you walk in",
+          "heading": "Candles, icons, and a quiet moment.",
+          "paragraphs": [
+            "Inside the entrance you'll see people light a candle and kiss the icons. The candle is a prayer and the kiss a greeting, the way you might kiss a photo of someone you love. You're welcome to light a candle too, or simply take it in. Then find a seat anywhere. Someone will probably say hello."
+          ]
+        },
+        {
+          "when": "9:30 am · about 90 minutes",
+          "heading": "The Divine Liturgy.",
+          "paragraphs": [
+            "This is the heart of Orthodox worship. On most Sundays it is the Liturgy of St. John Chrysostom, Archbishop of Constantinople around the year 400, whose prayers the Church has offered for some sixteen centuries. Almost everything is sung, in English. You'll hear the Psalms, readings from the Epistles and the Gospel, and a homily from Fr. Hans on the day's Scripture. Partway through, everyone says the [Nicene Creed](@page:what-to-expect#creed) together, and later the Lord's Prayer.",
+            "People stand for much of the service and often make the sign of the cross. Join in as you feel comfortable, and sit whenever you need to. The Liturgy engages every sense on purpose, because in it heaven and earth meet."
+          ]
+        },
+        {
+          "when": "Toward the end",
+          "heading": "Holy Communion, and blessed bread for everyone.",
+          "paragraphs": [
+            "Holy Communion is received by Orthodox Christians who have prepared for it through prayer, fasting and confession. It expresses the unity of those who share the whole faith of the Church. It is not a judgment on anyone. Please feel at home staying in your seat.",
+            "At the very end, **everyone**, visitors included, comes forward to kiss the cross Fr. Hans is holding and receive a piece of blessed bread. It's a good moment to say hello to him."
+          ]
+        },
+        {
+          "when": "After the Liturgy",
+          "heading": "Stay for fellowship hour.",
+          "paragraphs": [
+            "At the end of the Liturgy, Fr. Hans asks anyone visiting for the first time to stand, so the parish can welcome you. (If you'd rather not be introduced, you don't have to stand.) Then we all go to the fellowship hall for a meal, and guests are always welcome at the table.",
+            "This is where you really meet the parish. Ask anything you like. Our members come from all over, from Punta Gorda to Naples, and many of them came to Orthodoxy themselves."
+          ]
+        }
+      ]
+    },
+    "questions": {
+      "kicker": "Common questions",
+      "heading": "What first-time visitors ask.",
+      "items": [
+        {
+          "q": "Will anyone notice I'm new?",
+          "a": [
+            "Probably, and in a good way. At the end of the Liturgy Fr. Hans asks first-time visitors to stand so the parish can welcome them. As he always adds: if you don't want to be introduced, you don't have to stand."
+          ]
+        },
+        {
+          "q": "Do I have to do what everyone else is doing?",
+          "a": [
+            "No. Standing, bowing, crossing yourself and kissing icons are how Orthodox Christians pray with their bodies. You're welcome to join in, and just as welcome to watch and pray in your own way."
+          ]
+        },
+        {
+          "q": "Is the service in English?",
+          "a": [
+            "Yes. St. Peter is a parish of the Antiochian Orthodox Christian Archdiocese of North America, and our services are in English."
+          ]
+        },
+        {
+          "q": "Can I bring my children?",
+          "a": [
+            "Please do. Orthodox worship is for the whole family, and the sound of children is part of every Sunday. Step out whenever you need to."
+          ]
+        },
+        {
+          "q": "Why is everything sung? Why the incense and icons?",
+          "a": [
+            "We worship the way the early Church did, and the early Church took its worship from ancient Israel, as God had given it. Icons proclaim that God truly became man and that the saints are alive in Christ. Incense rises like our prayers (Psalm 141:2). It can feel unfamiliar at first; most people find it draws them in."
+          ]
+        },
+        {
+          "q": "How is Orthodoxy different from Catholic or Protestant churches?",
+          "a": [
+            "The Orthodox Church traces itself to Pentecost in Jerusalem. The Western Church separated in 1054 and became the Roman Catholic Church, and the Protestant churches later came out of the Western Church. That's why we sometimes call ourselves pre-denominational. It's a great question to ask Fr. Hans over lunch."
+          ]
+        },
+        {
+          "q": "I've been reading about Orthodoxy. What's the next step?",
+          "a": [
+            "Come to the Liturgy, and keep coming. Then talk with Fr. Hans. He's glad to answer questions and walk with you at whatever pace is right for you.",
+            "When you're ready to learn more, join the **Inquirer & Catechumen Class**, Sundays at 12:15 pm after fellowship hour, taught by Subdeacon Joseph under Fr. Hans's blessing. It runs about 90 minutes, and families are welcome to bring little ones. You can catch up on earlier sessions through the [class recordings](@show:st-peter-catechumen-classes). Becoming Orthodox is a journey, and nobody rushes it."
+          ]
+        },
+        {
+          "id": "creed",
+          "q": "What is the Creed we say together?",
+          "a": [
+            "The Symbol of Faith, said at every Divine Liturgy since the Councils of Nicaea (325) and Constantinople (381):",
+            "I believe in One God, Father Almighty, Maker of heaven and earth and of all things visible and invisible. And in One Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light of Light, true God of true God, begotten, not created, of one essence with the Father, through whom all things were made. For us and for our salvation He came down from heaven and was incarnate by the Holy Spirit and the Virgin Mary and became Man. He was crucified for us under Pontius Pilate, and He suffered and was buried. On the third day He rose according to the Scriptures. He ascended into heaven and is seated at the right hand of the Father. He will come again with glory to judge the living and the dead. His kingdom will have no end. And in the Holy Spirit, the Lord, Giver of Life, who proceeds from the Father, who together with the Father and the Son is worshipped and glorified, who spoke through the prophets. In one, holy, catholic, and apostolic Church. I acknowledge one baptism for the forgiveness of sins. I expect the resurrection of the dead; and the life of the age to come. Amen."
+          ]
+        }
+      ]
+    },
+    "orthodoxy": {
+      "kicker": "What Orthodoxy is about",
+      "heading": "A relationship with Christ, lived in His Church.",
+      "pull": "The faith taught by Jesus Christ to the Apostles, handed down by the Apostles, and kept by the Church for two thousand years.",
+      "paragraphs": [
+        "For an Orthodox Christian, being saved isn't a single moment. It's a way of life. As St. Paul says, we \"work out our salvation.\" Through prayer, Scripture and the Sacraments, the Holy Spirit makes us more and more like Christ. The Church calls this theosis.",
+        "None of this happens alone. It happens in a family, the Church, gathered around Christ's altar every Sunday. That's why the best way to understand Orthodoxy is to come and pray with us."
+      ],
+      "points": [
+        {
+          "title": "Evangelical, but not Protestant.",
+          "text": "We proclaim the Good News of Jesus Christ, as the Church has since long before the Reformation."
+        },
+        {
+          "title": "Orthodox, but not Jewish.",
+          "text": "We're rooted in Israel because Jesus was, in living continuity with the Temple and the early Church."
+        },
+        {
+          "title": "Catholic, but not Roman.",
+          "text": "\"Catholic\" means universal. We are the Church of the East, born at Pentecost in Jerusalem."
+        },
+        {
+          "title": "Pre-denominational.",
+          "text": "The oldest and second-largest Christian communion in the world."
+        }
+      ]
+    },
+    "pastor": {
+      "kicker": "Meet our pastor",
+      "name": "Fr. Hans Jacobse.",
+      "image": "fr-hans-portrait.jpg",
+      "caption": "Fr. Hans Jacobse, pastor since 2008",
+      "paragraphs": [
+        "Fr. Hans has shepherded St. Peter since 2008, when the parish began in a small room at a local Holiday Inn. Today we worship on five acres along US-41. He was ordained in 1990 and is known across the Orthodox world for his work with young men through Antiochian Men (AMEN) and the Brotherhood of St. Paisios. On Sundays he takes the day's Scripture and shows what it reveals about God and about us.",
+        "We call him \"Father\" for the reason St. Paul gave the Corinthians: \"in Christ Jesus I became your father through the Gospel.\" It's a word of respect and affection, not of rank."
+      ],
+      "action": {
+        "label": "Write to Fr. Hans",
+        "url": "@contact"
+      }
+    },
+    "hierarchs": {
+      "kicker": "Our bishops",
+      "intro": "St. Peter is a parish of the Antiochian Orthodox Christian Archdiocese of North America, under the Patriarchate of Antioch.",
+      "people": [
+        {
+          "name": "His Eminence Metropolitan SABA",
+          "title": "Archbishop of New York and Metropolitan of All North America. Elected by the Holy Synod of Antioch in 2023.",
+          "link": {
+            "label": "About Metropolitan Saba",
+            "url": "https://www.antiochian.org/dashboard?name=MetSaba"
+          }
+        },
+        {
+          "name": "His Grace Bishop NICHOLAS",
+          "title": "Bishop of the Diocese of Miami and the Southeast, our diocese, since 2017.",
+          "link": {
+            "label": "About Bishop Nicholas",
+            "url": "https://domse.org/his-grace-bishop-nicholas/"
+          }
+        }
+      ]
+    },
+    "listen": {
+      "kicker": "Before you visit",
+      "heading": "Hear Fr. Hans for yourself.",
+      "text": "Sunday homilies, the inquirers' class, and the services themselves, live and recorded.",
+      "buttons": [
+        {
+          "label": "Listen to the homilies",
+          "url": "@show:homilies-of-father-hans"
+        },
+        {
+          "label": "Watch live",
+          "url": "@live"
+        }
+      ]
+    },
+    "visit": {
+      "kicker": "Plan your visit",
+      "heading": "Find us this Sunday.",
+      "items": [
+        {
+          "label": "Sunday services",
+          "paragraphs": [
+            "**8:15 am** Orthros (morning prayer)",
+            "**9:30 am** Divine Liturgy, followed by a shared meal",
+            "Saturdays: Great Vespers at 5:30 pm. Feast-day and weekday services are on the [calendar](@calendar)."
+          ]
+        },
+        {
+          "label": "Address",
+          "paragraphs": [
+            "St. Peter Orthodox Church",
+            "7470 Hickory Drive, Fort Myers, FL 33967",
+            "Just off Tamiami Trail (US-41), north of Bonita Springs, where Estero meets Fort Myers."
+          ]
+        },
+        {
+          "label": "Questions?",
+          "paragraphs": [
+            "Email Fr. Hans at [info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com), or [write a note](@contact).",
+            "Church office: [(239) 221-7537](tel:+12392217537)"
+          ]
+        }
+      ],
+      "button": {
+        "label": "Get directions",
+        "url": "https://www.google.com/maps/dir/?api=1&destination=7470+Hickory+Dr,+Fort+Myers,+FL+33967"
+      },
+      "map_query": "7470 Hickory Dr, Fort Myers, FL 33967"
+    },
+    "schema": {
+      "@context": "https://schema.org",
+      "@type": "Church",
+      "name": "St. Peter the Apostle Orthodox Church",
+      "description": "Antiochian Orthodox Christian parish serving Fort Myers, Estero, Bonita Springs and Naples.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "7470 Hickory Drive",
+        "addressLocality": "Fort Myers",
+        "addressRegion": "FL",
+        "postalCode": "33967",
+        "addressCountry": "US"
+      },
+      "telephone": "+1-239-221-7537"
+    },
+    "sections": [
+      "week",
+      "cards",
+      "quote",
+      "listen",
+      "visit"
+    ],
+    "photos": {
+      "kicker": "Our church",
+      "heading": "A look inside St. Peter.",
+      "items": [
+        {
+          "image": "nave.jpg",
+          "alt": "The nave, looking toward the altar and the icon screen"
+        },
+        {
+          "image": "censing.jpg",
+          "alt": "The priest censing the church, icons of the feasts on the wall behind him"
+        },
+        {
+          "image": "iconostasis.jpg",
+          "alt": "Icons of St. Peter the Apostle and the Mother of God on the carved icon screen"
+        },
+        {
+          "image": "icon-stands.jpg",
+          "alt": "Icons on carved wooden stands at the entrance"
+        },
+        {
+          "image": "candles.jpg",
+          "alt": "A box of beeswax candles"
+        },
+        {
+          "image": "sign.jpg",
+          "alt": "The sign by the road: Saint Peter the Apostle Orthodox Church"
+        }
+      ]
+    },
+    "cards": {
+      "kicker": "Find your way",
+      "heading": "Where would you like to begin?",
+      "items": [
+        {
+          "kicker": "Your first Sunday",
+          "title": "What to expect",
+          "text": "A Sunday morning step by step, and the questions visitors ask.",
+          "url": "@page:what-to-expect",
+          "go": "Plan your visit",
+          "image": "icon-stands.jpg"
+        },
+        {
+          "kicker": "About",
+          "title": "The faith and the parish",
+          "text": "What Orthodoxy is about, Fr. Hans, and the story of St. Peter.",
+          "url": "@page:about",
+          "go": "About St. Peter",
+          "image": "iconostasis.jpg"
+        },
+        {
+          "kicker": "Listen & watch",
+          "title": "Homilies and services",
+          "text": "Fr. Hans's Sunday homilies, the inquirers' class, and the services live.",
+          "url": "@podcasts",
+          "go": "Listen & watch",
+          "image": "censing.jpg"
+        },
+        {
+          "kicker": "Every week",
+          "title": "St. Peter News",
+          "text": "The saints we remember, the week's services and parish news.",
+          "url": "@newsletter",
+          "go": "Read the newsletter",
+          "image": "candles.jpg"
+        },
+        {
+          "kicker": "Contact",
+          "title": "Get in touch",
+          "text": "Email Fr. Hans, or write him a note.",
+          "url": "@contact",
+          "go": "Contact us",
+          "image": "sign.jpg"
+        },
+        {
+          "kicker": "Give",
+          "title": "Support the parish",
+          "text": "By mail, or call the church office.",
+          "url": "@give",
+          "go": "Ways to give",
+          "image": "church.jpg"
+        }
+      ]
+    },
+    "links": {
+      "kicker": "Go deeper",
+      "heading": "The parish, its prayer and the faith.",
+      "groups": [
+        {
+          "title": "Our parish",
+          "text": "How St. Peter began and a word for those new to Southwest Florida.",
+          "items": [
+            {
+              "label": "Our story",
+              "url": "@page:our-story"
+            },
+            {
+              "label": "New to the area?",
+              "url": "@page:new-to-the-area"
+            }
+          ]
+        },
+        {
+          "title": "Pray with us",
+          "text": "The prayers of every Liturgy, and hymns the Church sings to Christ, the Theotokos and the saints.",
+          "items": [
+            {
+              "label": "The Creed",
+              "url": "@page:the-creed"
+            },
+            {
+              "label": "The Lord's Prayer",
+              "url": "@page:the-lords-prayer"
+            },
+            {
+              "label": "Akathists",
+              "url": "@page:akathists"
+            },
+            {
+              "label": "The Paraklesis",
+              "url": "@page:text-for-the-paraklesis-to-the-theotokos"
+            }
+          ]
+        },
+        {
+          "title": "The faith",
+          "text": "The Sacraments, how the Church is ordered, and the story of one of her oldest icons.",
+          "items": [
+            {
+              "label": "The Sacraments",
+              "url": "@page:sacraments"
+            },
+            {
+              "label": "How the Church is governed",
+              "url": "@page:governing"
+            },
+            {
+              "label": "The Icon Not Made by Hands",
+              "url": "@page:icon-not-made-by-hands"
+            }
+          ]
+        }
+      ]
+    },
+    "story": {
+      "kicker": "Our story",
+      "image": "church.jpg",
+      "image_alt": "The church building among palm trees",
+      "heading": "From a room at the Holiday Inn to five acres on US-41.",
+      "paragraphs": [
+        "St. Peter began in 2008 in a borrowed room at a local Holiday Inn, carrying out everything needed for the Divine Liturgy each Sunday and packing it away again. The parish soon outgrew it and moved to a storefront in Bonita Springs, where for the first time the icons could stay up and the candles and incense could burn freely.",
+        "When the time came for a permanent home, the parish moved into a former Presbyterian church right on US-41, where Fort Myers meets Estero, with five acres around it, and has been making it Orthodox ever since. From the beginning the aim has been the same: a truly open and loving place to worship God, where people of every background can come to know Him and each other. [Read the whole story](@page:our-story)."
+      ]
+    },
+    "quote": {
+      "text": "Lord, to whom shall we go? You have the words of eternal life.",
+      "source": "St. Peter the Apostle · John 6:68"
+    }
+  },
+  "pages": [
+    {
+      "slug": "what-to-expect",
+      "title": "What to expect",
+      "kicker": "Visiting St. Peter",
+      "heading": "What to expect on a Sunday.",
+      "intro": "Sunday Orthros is at 8:15 am and the Divine Liturgy at 9:30 am, with a shared meal afterward. Here is how the morning goes.",
+      "sections": [
+        "welcome",
+        "expect",
+        "questions"
+      ]
+    },
+    {
+      "slug": "about",
+      "title": "About St. Peter",
+      "kicker": "About",
+      "heading": "St. Peter the Apostle Orthodox Church.",
+      "intro": "An Antiochian Orthodox parish serving Fort Myers, Estero, Bonita Springs and Naples since 2008.",
+      "sections": [
+        "orthodoxy",
+        "pastor",
+        "story",
+        "photos",
+        "links"
+      ]
+    }
+  ],
+  "moved": {
+    "our-clergy": "about",
+    "what-we-are": "about"
+  },
+  "shows": {
+    "homilies-of-father-hans": {
+      "listen": [
+        {
+          "label": "Apple Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/homilies-of-father-hans/id1867037828"
+        },
+        {
+          "label": "Spotify",
+          "url": "https://open.spotify.com/show/76LbhzttRdxctxxC3DRMDe"
+        },
+        {
+          "label": "Amazon Music",
+          "url": "https://music.amazon.com/podcasts/48eebfe4-de90-4d7e-b31e-d67888343fdd/homilies-of-father-hans"
+        },
+        {
+          "label": "YouTube",
+          "url": "https://www.youtube.com/playlist?list=PLboX9_eMj_G0"
+        }
+      ],
+      "more": [
+        {
+          "label": "Pocket Casts",
+          "url": "https://pca.st/6e5654tq"
+        },
+        {
+          "label": "iHeartRadio",
+          "url": "https://www.iheart.com/podcast/269-homilies-of-father-hans-348366415/"
+        },
+        {
+          "label": "Podcast Index",
+          "url": "https://podcastindex.org/podcast/8086344"
+        }
+      ]
+    },
+    "st-peter-catechumen-classes": {
+      "listen": [
+        {
+          "label": "YouTube",
+          "url": "https://www.youtube.com/playlist?list=PLMAI8huzRHwU"
+        }
+      ],
+      "more": []
+    }
+  }
+}

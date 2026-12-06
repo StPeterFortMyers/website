@@ -1,0 +1,34 @@
+# Semantron Site settings (decision 0045). Copy to data/site.toml. Addresses only: nothing secret goes here.
+# The paths below are the container's. Without Docker, use content = "../content/stpeter" and out = "../out":
+# a relative path starts from the folder this file is in.
+
+[site]
+url = "https://batt.org/stpeter-beta"        # where the built site lives; every link starts with its path
+timezone = "America/New_York"
+time_format = "12h"                          # how times read on the website: "12h" (9:30 am) or "24h" (09:30)
+noindex = true                               # a beta: keep search engines away
+newsletter_months = 12                       # older issues stay in the admin but leave the website
+content = "/work/content"
+out = "/work/out"
+parish_content = "/work/parish"              # newsletters and pages: the stpeter-content clone, mounted here (0051)
+
+[sources]                                    # Semantron's public output (decision 0048 in Semantron), read like a podcast app reads it
+feeds = [
+  "https://podcasts.semantron.app/stpeter/feeds/homilies-of-father-hans.xml",
+  "https://podcasts.semantron.app/stpeter/feeds/st-peter-catechumen-classes.xml",
+]
+live_status = "https://podcasts.semantron.app/stpeter/live/status.json"
+live_channel = "https://www.youtube.com/@StPeterFortMyers"
+
+[calendar]                                   # decision 0001: the parish calendar is the source of truth
+ics = "https://calendar.google.com/calendar/ical/lmvofhvvg09vnvd6tqlglbh838%40group.calendar.google.com/public/basic.ics"
+exclude = []                                 # e.g. ["^Choir practice"] to leave events off the website
+days = 35                                    # how far ahead the Calendar page looks
+
+[publish]                                    # where `site publish` copies the beta (St. Peter: the batt.org host)
+host = "beta.example.org"                    # the beta's host, port and login (kept out of git)
+port = 22
+user = "BETA-LOGIN"
+dir = "public_html/stpeter-beta"
+key = "/work/secrets/ssh/site_ed25519"       # the Site's own key, never the Publisher's
+known_hosts = "/work/secrets/ssh/known_hosts"

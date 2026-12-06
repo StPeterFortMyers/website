@@ -1,0 +1,177 @@
+// The menu on phones, the next service, photographs opened large, a note to the parish, the audio player,
+// searching a list, copy buttons, the Calendar page's List or Month, and the Live page.
+// Every page reads fine without this file; it only adds these.
+(() => {
+  "use strict";
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  // the menu on phones
+  const menuButton = $(".menu-btn"), menu = $("#menu");
+  if (menuButton && menu) {
+    const show = open => { menu.classList.toggle("open", open); menuButton.setAttribute("aria-expanded", open); };
+    menuButton.addEventListener("click", () => show(!menu.classList.contains("open")));
+    menu.addEventListener("click", event => { if (event.target.closest("a")) show(false); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") show(false); });
+  }
+
+  // what is coming up: the page lists a few; show the first that hasn't begun
+  const next = $$(".next");
+  if (next.length) {
+    const ahead = next.find(link => new Date(link.dataset.at) > Date.now());
+    for (const link of next) link.hidden = link !== ahead;
+  }
+
+  // photographs: a [data-zoom] link opens its picture large; arrows move between them, Esc or a click closes
+  const zooms = $$("[data-zoom]");
+  if (zooms.length) {
+    const box = document.createElement("dialog"), picture = box.appendChild(new Image());
+    box.className = "lightbox";
+    document.body.append(box);
+    let at = 0;
+    const show = index => {
+      at = (index + zooms.length) % zooms.length;
+      picture.src = zooms[at].href;
+      picture.alt = $("img", zooms[at]).alt;
+    };
+    zooms.forEach((link, index) => link.addEventListener("click", event => {
+      event.preventDefault();
+      show(index);
+      box.showModal();
+    }));
+    box.addEventListener("click", () => box.close());
+    box.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight") show(at + 1);
+      if (event.key === "ArrowLeft") show(at - 1);
+    });
+  }
+
+  // a note to the parish: written here, sent from the reader's own messages or mail; this page sends nothing
+  const compose = $(".compose");
+  if (compose) {
+    compose.hidden = false;
+    compose.addEventListener("submit", event => {
+      event.preventDefault();
+      const { name, topic, note } = compose.elements, { sms, email } = compose.dataset;
+      const body = encodeURIComponent(`${note.value.trim()}\n\n${name.value.trim()}`);
+      location.href = event.submitter?.value === "email"
+        ? `mailto:${email}?subject=${encodeURIComponent(topic.value)}&body=${body}`
+        : `sms:${sms}?&body=${encodeURIComponent(topic.value + ": ")}${body}`;
+    });
+  }
+
+  // the audio player: any [data-play] button plays its episode in the bar at the bottom
+  const player = $("#player"), audio = $("#player-audio"), title = $("#player-title");
+  if (player) {
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-play]");
+      if (!button) return;
+      const { play, title: name, show, art, url } = button.dataset;
+      if (audio.getAttribute("src") !== play) audio.src = play;
+      title.textContent = name;
+      title.href = url;
+      player.hidden = false;
+      document.body.classList.add("playing");
+      audio.play().catch(() => {});                // the browser may want a second press; the controls are there
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: show, artwork: art ? [{ src: art }] : [] });
+      }
+    });
+    $("#player-close").addEventListener("click", () => {
+      audio.pause();
+      player.hidden = true;
+      document.body.classList.remove("playing");
+    });
+  }
+
+  // search within a list: <input data-filter="id"> hides the <li data-text> of #id that don't match
+  for (const input of $$("[data-filter]")) {
+    const items = $$(`#${input.dataset.filter} > li`), none = $(`[data-empty="${input.dataset.filter}"]`);
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      let shown = 0;
+      for (const item of items) {
+        item.hidden = !item.dataset.text.includes(query);
+        if (!item.hidden) shown++;
+      }
+      if (none) none.hidden = shown > 0;
+    });
+  }
+
+  // long show notes: four lines, then "Read more"
+  for (const button of $$("[data-unclamp]")) {
+    const notes = document.getElementById(button.dataset.unclamp);
+    notes.classList.add("clamp");
+    if (notes.scrollHeight <= notes.clientHeight + 8) {
+      notes.classList.remove("clamp");
+      continue;
+    }
+    button.hidden = false;
+    button.addEventListener("click", () => { notes.classList.remove("clamp"); button.hidden = true; });
+  }
+
+  // copy an address (a podcast feed, the calendar)
+  // the Calendar page: List or Month, remembered in this browser; a day in the month view opens it in the list
+  const views = $("[data-views]");
+  if (views && $(".views", views)) {
+    const show = (name, remember) => {
+      for (const b of $$("[data-view]", views)) b.setAttribute("aria-pressed", String(b.dataset.view === name));
+      for (const p of $$("[data-panel]", views)) p.hidden = p.dataset.panel !== name;
+      if (remember) { try { localStorage.setItem("calendar-view", name); } catch { /* private browsing: fine */ } }
+    };
+    $(".views", views).hidden = false;
+    let start = "list";
+    try { start = localStorage.getItem("calendar-view") || "list"; } catch { /* fine */ }
+    if (location.hash === "#month") start = "month";
+    show(start === "month" ? "month" : "list", false);
+    for (const b of $$("[data-view]", views)) b.addEventListener("click", () => show(b.dataset.view, true));
+    views.addEventListener("click", event => {
+      const cell = event.target.closest(".cal a.cell");
+      if (!cell) return;
+      event.preventDefault();
+      show("list", false);
+      const day = document.getElementById(cell.getAttribute("href").slice(1));
+      if (day) { day.scrollIntoView({ block: "start" }); day.classList.add("picked"); setTimeout(() => day.classList.remove("picked"), 2000); }
+    });
+  }
+
+  for (const button of $$("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(button.dataset.copy); } catch { return; }
+      const label = button.textContent;
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = label; }, 1800);
+    });
+  }
+
+  // Live: a YouTube player opens only when asked for, so nothing of YouTube's loads before
+  const stage = $("#stage");
+  if (stage) {
+    document.addEventListener("click", event => {
+      const link = event.target.closest("[data-video]");
+      if (!link || !link.dataset.video.startsWith("https://www.youtube-nocookie.com/embed/")) return;
+      event.preventDefault();
+      const frame = document.createElement("iframe");
+      frame.src = link.dataset.video;
+      frame.title = "Live stream";
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      stage.replaceChildren(frame);
+      stage.scrollIntoView({ block: "nearest" });
+    });
+
+    // Follow the Publisher's status each minute, and load the page again when another service is up. It works once
+    // both are on the same address; elsewhere the browser may refuse, and the page keeps what it was built with.
+    if (stage.dataset.status) {
+      setInterval(async () => {
+        if ($("iframe", stage)) return;            // someone is watching: leave it alone
+        try {
+          const response = await fetch(stage.dataset.status, { cache: "no-store" });
+          const id = response.ok && (await response.json()).hero?.video_id;
+          if (!id || id === stage.dataset.current || sessionStorage.getItem("live") === id) return;
+          sessionStorage.setItem("live", id);      // once per service, in case the page isn't rebuilt yet
+          location.reload();
+        } catch { /* not reachable from here */ }
+      }, 60000);
+    }
+  }
+})();

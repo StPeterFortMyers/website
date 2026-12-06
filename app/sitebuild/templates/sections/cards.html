@@ -1,0 +1,20 @@
+{# The ways on into the site. A card with a picture is a photograph with its words over it; one without is plain. #}
+{% if h.cards %}
+<section class="sec">
+  <div class="wrap">
+    {% if h.cards.kicker %}<p class="kicker">{{ h.cards.kicker }}</p>{% endif %}
+    {% if h.cards.heading %}<h2>{{ h.cards.heading }}</h2>{% endif %}
+    <div class="tiles">
+      {% for c in h.cards['items'] if exists(c.url) %}
+      <a class="tile{{ ' pic' if c.image }}" href="{{ c.url|href }}">
+        {% if c.image %}<img src="{{ c.image|pic }}" alt="" width="1200" height="800" loading="lazy">{% endif %}
+        <span class="kicker">{{ c.kicker }}</span>
+        <b>{{ c.title }}</b>
+        <span>{{ c.text }}</span>
+        <span class="more">{{ c.go or 'Read more' }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
