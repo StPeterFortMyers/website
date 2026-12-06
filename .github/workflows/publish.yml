@@ -4,7 +4,8 @@
 #   - when Semantron has published (a new homily, the live status) or a newsletter or page is saved in
 #     stpeter-content: both start it through GitHub's "run workflow" API with dry_run false;
 #   - when main changes (the code, the design, home.json);
-#   - every three hours, to catch calendar changes;
+#   - every 15 minutes, to catch new homilies, the live status and calendar changes until Semantron pings it
+#     (then every few hours is enough);
 #   - by hand: Actions → publish → Run workflow (a dry run unless you untick it).
 # It refuses to publish a build much smaller than the live site (a source that is down), and never deletes files.
 # No outside actions are used: every step is a plain command, so nothing here can change underneath us.
@@ -25,7 +26,7 @@ on:
     branches: [main]
     paths: ["app/**", "content/**", "requirements.txt"]
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "4,19,34,49 * * * *"
 
 concurrency:
   group: publish-live

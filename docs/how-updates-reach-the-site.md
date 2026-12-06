@@ -21,23 +21,20 @@ short "something's new" message. That's all.
 
 ## What happens when a new homily is posted
 
-### Planned (decision 0051, not built yet)
+### Since 2026-12-06 (decision 0051)
 
 1. Semantron puts the new homily in the storeroom: the audio and an updated feed. Podcast apps pick it up there.
-2. Semantron sends GitHub a short message: "new homily is up". It carries no content.
-3. GitHub rebuilds the website from this repository: it reads the storeroom (homilies, live status), the parish
-   calendar (services) and the newsletters and pages, and makes every page in St. Peter's design.
-4. GitHub sends the new pages to the church's web host (Hostinger). A minute or two after the homily is posted, it
-   is on stpeterorthodoxchurch.com with its own page and player.
+2. **GitHub rebuilds the website every 15 minutes** from this repository: it reads the storeroom (homilies, live
+   status), the parish calendar (services) and the newsletters and pages (the private `stpeter-content`), and makes
+   every page in St. Peter's design. It also rebuilds whenever the site's code or a newsletter or page changes.
+3. GitHub sends the new pages to the church's web host (Hostinger). Within about 15 minutes of the homily being
+   posted, it is on stpeterorthodoxchurch.com with its own page and player. The same for the next live stream.
 
-The same happens when Semantron sets up the next live stream. GitHub also rebuilds every few hours, in case a
-message was missed, and whenever a newsletter or a change to the site is saved.
+**Next (not built yet):** Semantron sends GitHub a short "something's new" message after it publishes, so the
+website follows within a minute or two; then the 15-minute schedule can slow to every few hours.
 
-### Today
-
-Steps 1 and 3 work, but on a laptop: the website's container rebuilds every 5 minutes there, and **a person
-publishes** to the web host (`docker compose run --rm site publish`, or `--production` for the live site,
-see `docs/go-live.md`). If nobody publishes, the website keeps showing what it showed last; it never goes down.
+Publishing by hand from the laptop still works (`docs/go-live.md`), and nobody needs to. Setup and what to do when
+something goes wrong: `docs/github-publishing.md`.
 
 ## Why it is built this way
 
