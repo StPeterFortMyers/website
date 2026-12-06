@@ -68,6 +68,11 @@ jobs:
           mkdir -p /work/data /work/out /work/secrets/ssh
           ln -s "$GITHUB_WORKSPACE/content/stpeter" /work/content
           printf '%s\n' "$SITE_TOML" > /work/data/site.production.toml
+          # The logs of a public repository are public: hide the hosting login and folder in them.
+          login=$(sed -n 's/^user *= *"\(.*\)".*/\1/p' /work/data/site.production.toml | head -1)
+          folder=$(sed -n 's/^dir *= *"\(.*\)".*/\1/p' /work/data/site.production.toml | head -1)
+          if [ -n "$login" ]; then echo "::add-mask::$login"; fi
+          if [ -n "$folder" ]; then echo "::add-mask::$folder"; echo "::add-mask::${folder%%/public_html*}"; fi
           (umask 077; printf '%s\n' "$HOSTING_KEY" > /work/secrets/ssh/site_ed25519)
           printf '%s\n' "$HOSTING_KNOWN_HOSTS" > /work/secrets/ssh/known_hosts
           command -v rsync >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q rsync; }
