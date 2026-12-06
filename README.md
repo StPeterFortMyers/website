@@ -86,6 +86,9 @@ PYTHONPATH=app .venv/bin/python -m sitebuild serve   # builds, rebuilds on chang
 - **Look:** `app/sitebuild/static/site.css` (colours, fonts and sizes at the top) and `app/sitebuild/templates/`.
 - **Newsletters and parish pages:** in `stpeter-content`, not here.
 
+## What's next
+Open work after the launch: [`docs/next-steps.md`](docs/next-steps.md).
+
 ## Tests
 ```bash
 python -m pytest -q tests         # needs requirements.txt and pytest
