@@ -86,3 +86,32 @@ def test_production_example_reads_as_the_live_site(tmp_path):
     assert c.podcast_data == DATA and c.podcast_path == "/podcasts" and c.out.as_posix().endswith("/work/out/production")
     assert all(f.startswith(DATA + "/feeds/") for f in c.feeds) and c.live_status == DATA + "/live/status.json"
     assert "wordpress" not in tomllib.loads((ROOT / "site.example.toml").read_text(encoding="utf-8"))
+
+
+def test_unattended_publishing_is_only_for_githubs_workflow_on_main(cfg, monkeypatch):
+    """Decision 0051: GitHub publishes the live site from main without a person typing the domain; nothing else can."""
+    c = live(cfg)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    with pytest.raises(publish.NotReady, match="only for GitHub"):
+        publish.confirm_production(c, flag=True, dry_run=False, unattended=True)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/some-branch")
+    with pytest.raises(publish.NotReady, match="only for GitHub"):
+        publish.confirm_production(c, flag=True, dry_run=False, unattended=True)
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    publish.confirm_production(c, flag=True, dry_run=False, unattended=True,
+                               answer=lambda _: pytest.fail("unattended asks nothing"))
+    with pytest.raises(publish.NotReady):                                      # still needs --production
+        publish.confirm_production(c, flag=False, dry_run=False, unattended=True)
+
+
+def test_a_much_smaller_build_is_not_published():
+    """A source that is down must never empty the live site."""
+    assert "104 pages" in publish.check_size(104, 104)
+    assert publish.check_size(100, 104)                                        # a few fewer: fine
+    with pytest.raises(publish.NotReady, match="much smaller"):
+        publish.check_size(60, 104)                                            # the podcasts missing, say
+    assert publish.check_size(60, 104, force=True)
+    with pytest.raises(publish.NotReady, match="sitemap"):
+        publish.check_size(104, None)
+    assert publish.pages_in("<urlset><url><loc>a</loc></url><url><loc>b</loc></url></urlset>") == 2

@@ -56,6 +56,13 @@ PYTHONPATH=app .venv/bin/python -m sitebuild admin        # the admin side, on 1
 
 `python -m sitebuild --help` lists every command.
 
+## The live site
+stpeterorthodoxchurch.com has been this site since 2026-12-05 (decision 0050). GitHub builds and publishes it from
+`main`, the newsletters and pages in the private `stpeter-content` repository, and Semantron's data (decision 0051;
+setup and what to do when something goes wrong: [`docs/github-publishing.md`](docs/github-publishing.md)). Publishing
+by hand from the laptop still works: `docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site
+publish --production`.
+
 ## Publish the beta (a person runs this)
 
 The beta goes to `https://batt.org/stpeter-beta/` with the Site's **own** SSH key (never the Publisher's):
