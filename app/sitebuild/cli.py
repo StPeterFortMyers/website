@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     publishing = commands.add_parser("publish")
     publishing.add_argument("--dry-run", action="store_true")
     publishing.add_argument("--production", action="store_true")
+    publishing.add_argument("--unattended", action="store_true", help="GitHub's publishing workflow on main only")
+    publishing.add_argument("--force", action="store_true", help="publish even if much smaller than the live site")
     admin = commands.add_parser("admin")
     admin.add_argument("--host", default="127.0.0.1")
     admin.add_argument("--port", type=int, default=8000)
@@ -56,7 +58,8 @@ def main(argv: list[str] | None = None) -> int:
             case "serve":
                 return _serve(cfg, args.host, args.port, args.minutes)
             case "publish":
-                return publish.run(cfg, args.dry_run, production=args.production)
+                return publish.run(cfg, args.dry_run, production=args.production, unattended=args.unattended,
+                                   force=args.force)
             case "admin":
                 return _admin(cfg, args.host, args.port)
             case "add-user":

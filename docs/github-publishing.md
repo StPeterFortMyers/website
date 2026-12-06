@@ -1,0 +1,76 @@
+# GitHub publishes the website: setup (decision 0051)
+
+`.github/workflows/publish.yml` builds the site from this repository, `StPeterFortMyers/stpeter-content`,
+podcasts.semantron.app and the parish calendar, and publishes it to Hostinger. This page sets it up once. Commands
+run on the laptop in `~/dev/website`; a co-owner runs them. Never paste a private key into a chat or an issue.
+
+## 1. Protections
+```bash
+R=StPeterFortMyers/website
+# The key may only be used by a run from main:
+gh api -X PUT repos/$R/environments/production --input - <<'EOF'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+gh api -X POST repos/$R/environments/production/deployment-branch-policies -f name=main -f type=branch
+# main changes only through a pull request; no force-push, no deleting it:
+gh api -X POST repos/$R/rulesets --input - <<'EOF'
+{"name": "main", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "non_fast_forward"},
+           {"type": "pull_request", "parameters": {"required_approving_review_count": 0,
+             "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false,
+             "require_last_push_approval": false, "required_review_thread_resolution": false}}]}
+EOF
+```
+In the browser: the organization's **Settings → Authentication security → Require two-factor authentication**.
+
+## 2. The Hostinger key that only GitHub uses
+```bash
+ssh-keygen -t ed25519 -N '' -C website-github -f ~/website-github-key
+cat ~/website-github-key.pub     # add this line in the hosting panel → Advanced → Remote access → Add SSH/SFTP key,
+                                 # named website-github
+gh secret set HOSTING_SSH_KEY --env production -R $R < ~/website-github-key
+grep 65002 secrets/ssh/known_hosts | gh secret set HOSTING_KNOWN_HOSTS --env production -R $R
+gh secret set SITE_PRODUCTION_TOML --env production -R $R < data/site.production.toml
+shred -u ~/website-github-key    # GitHub has it now; the laptop keeps its own key for publishing by hand
+```
+The settings file holds addresses and the hosting login, no passwords; it is a secret only so it stays out of the
+public repository. If you change `data/site.production.toml`, set it again.
+
+## 3. Read-only access to the newsletters and pages
+```bash
+ssh-keygen -t ed25519 -N '' -C website-build -f ~/content-deploy-key
+gh repo deploy-key add ~/content-deploy-key.pub -R StPeterFortMyers/stpeter-content --title "website build (read-only)"
+gh secret set CONTENT_DEPLOY_KEY --env production -R $R < ~/content-deploy-key
+shred -u ~/content-deploy-key ~/content-deploy-key.pub
+```
+
+## 4. Try it
+```bash
+gh workflow run publish.yml -R $R -f dry_run=true -f reason="first test"
+sleep 5; gh run watch -R $R "$(gh run list -R $R -w publish -L 1 --json databaseId -q '.[0].databaseId')"
+```
+A dry run signs in to Hostinger, builds and lists what it would copy; it copies nothing. Then, with Fr. Hans's
+blessing (given 2026-12-06), the first real run: the same with `-f dry_run=false`. Check the site as in
+`docs/go-live.md` B5.
+
+## 5. Saving a newsletter starts a build
+In `stpeter-content`, `.github/workflows/ping-website.yml` asks this workflow to run on every change to `main`. It
+needs a token that can only start workflows here:
+1. GitHub → your picture → **Settings → Developer settings → Fine-grained tokens → Generate new token**.
+2. Resource owner **StPeterFortMyers**; **Only select repositories → website**; permission **Actions: Read and
+   write** (nothing else); expiry one year. Name it `stpeter-content ping`.
+3. `gh secret set WEBSITE_DISPATCH_TOKEN -R StPeterFortMyers/stpeter-content` and paste it.
+
+Semantron's ping (a new homily, the live status) is the same kind of token, made separately and kept in the
+Publisher; that comes with its own Semantron decision and release.
+
+## When something goes wrong
+- **A run says the build is much smaller than the live site:** a source (the feeds, the calendar) was down. Nothing
+  was copied; the next run tries again. If the smaller site is right (pages were retired on purpose), run it by hand
+  once with `--force`, from the laptop: `docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site
+  publish --production --force`.
+- **To stop automatic publishing at once:** Actions → publish → **Disable workflow**, or delete the `website-github`
+  key in the hosting panel. Publishing by hand from the laptop keeps working.
+- **Later, stronger:** give GitHub a Hostinger login that reaches only the website folder, so its key can never touch
+  the rest of the hosting account (0051 point 4).

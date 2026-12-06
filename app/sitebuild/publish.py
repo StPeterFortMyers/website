@@ -1,11 +1,15 @@
 """Copy the built site to its folder on the web host: rsync over SSH with the Site's own key, the server's key
 checked against known_hosts, into the configured folder only. Files there are added and replaced, never deleted.
-A person runs this; nothing here runs on a timer. The live site (publish.production = true) also needs
---production and its domain typed: it changes only with Fr. Hans's blessing."""
+The live site (publish.production = true) also needs --production and either its domain typed by a person, or
+--unattended from GitHub's publishing workflow on main (decision 0051, blessed by Fr. Hans on 2026-12-06). Either
+way a build noticeably smaller than the live site is refused, so a source that is down never empties the site."""
 from __future__ import annotations
 
+import os
+import re
 import shlex
 import subprocess
+import urllib.request
 from typing import Callable
 
 from . import build
@@ -13,6 +17,7 @@ from .config import Config
 
 MAIN_FOLDERS = {"", "public_html", "www", "htdocs"}      # a website's own folder: only the live site's settings
 PODCASTS = "podcasts"                                     # the podcast's folder: never
+SHRINK = 0.95                                            # a build with fewer than 95% of the live site's pages waits
 
 
 class NotReady(Exception):
@@ -50,9 +55,11 @@ def rsync(cfg: Config, dry_run: bool) -> list[str]:
     return [*args, f"{cfg.site.as_posix()}/", f"{cfg.publish_user}@{cfg.publish_host}:{cfg.publish_dir}/"]
 
 
-def confirm_production(cfg: Config, flag: bool, dry_run: bool, answer: Callable[[str], str] = input) -> None:
+def confirm_production(cfg: Config, flag: bool, dry_run: bool, answer: Callable[[str], str] = input,
+                       unattended: bool = False) -> None:
     """The live site changes only with Fr. Hans's blessing: a person asks for it twice, with --production and by
-    typing its domain. A dry run asks nothing. Raises NotReady when it must not go ahead."""
+    typing its domain; or GitHub's workflow on main asks with --unattended (decision 0051). A dry run asks nothing.
+    Raises NotReady when it must not go ahead."""
     if not cfg.publish_production:
         if flag:
             raise NotReady("--production was given, but these settings are not the live site's.")
@@ -65,6 +72,10 @@ def confirm_production(cfg: Config, flag: bool, dry_run: bool, answer: Callable[
                        "away.")
     if dry_run:
         return
+    if unattended:
+        if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main":
+            raise NotReady("--unattended is only for GitHub's publishing workflow on main. A person types the domain.")
+        return
     domain = cfg.url.split("://", 1)[-1].strip("/")
     print(f"This replaces the live website at {cfg.url} with this build.\n"
           "Do this only with Fr. Hans's blessing, and after reading docs/go-live.md.")
@@ -72,14 +83,44 @@ def confirm_production(cfg: Config, flag: bool, dry_run: bool, answer: Callable[
         raise NotReady("Not confirmed. Nothing was copied.")
 
 
-def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, production: bool = False) -> int:
+def pages_in(sitemap: str) -> int:
+    return len(re.findall(r"<loc>", sitemap or ""))
+
+
+def check_size(new: int, live: int | None, force: bool = False) -> str:
+    """Refuses (NotReady) a build much smaller than the live site; returns what it compared."""
+    if live is None:
+        if force:
+            return "the live site's sitemap couldn't be read; going ahead because --force was given"
+        raise NotReady("Couldn't read the live site's sitemap.xml to compare sizes. Nothing was copied "
+                       "(--force goes ahead anyway).")
+    said = f"{new} pages in this build, {live} on the live site"
+    if live and new < live * SHRINK and not force:
+        raise NotReady(f"This build is much smaller than the live site ({said}): a source may be down. "
+                       "Nothing was copied; the next run tries again (--force publishes it anyway).")
+    return said
+
+
+def _live_pages(cfg: Config) -> int | None:
+    try:
+        with urllib.request.urlopen(f"{cfg.url}/sitemap.xml", timeout=20) as reply:
+            return pages_in(reply.read().decode("utf-8", "replace"))
+    except (OSError, ValueError):
+        return None
+
+
+def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, production: bool = False,
+        unattended: bool = False, force: bool = False) -> int:
     """Builds, then copies, telling `say` what happens. Returns 0 when it worked; NotReady when it can't start."""
     copy = rsync(cfg, dry_run)                   # refuse before building, not after
-    confirm_production(cfg, production, dry_run)
+    confirm_production(cfg, production, dry_run, unattended=unattended)
     result = build.run(cfg)                      # publish exactly what the words and code say now
     say(f"Built {result['pages']} pages.")
     for problem in result["problems"]:
         say(f"  problem: {problem}")
+    if cfg.publish_production:
+        say("Size check: " + check_size(pages_in((cfg.site / "sitemap.xml").read_text(encoding="utf-8")),
+                                        _live_pages(cfg), force))
     remote = f"{cfg.publish_user}@{cfg.publish_host}"
     if not dry_run:                              # rsync makes only the last folder of the path
         made = _run([*ssh(cfg), remote, f"mkdir -p -- {shlex.quote(cfg.publish_dir)}"])
