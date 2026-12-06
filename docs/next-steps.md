@@ -9,16 +9,15 @@ in the pull request that finishes it, with the date. Newest decisions win over t
 - [ ] **Remove the Publisher's old destinations** (Semantron → Settings → Web host): the one that published into
       Hostinger's `podcasts/` folder, and the old beta podcast folder. Uploading to the first would overwrite the live
       site's `/podcasts/` folder and its redirects. Deleting a destination removes no files.
-- [ ] **Downloads** (Semantron):
+- [ ] **Downloads** (Semantron), all but one part done:
   - [x] Hostinger's export from 2026-12-05 07:51 onward converted and imported (2,107 lines, 31 audio requests).
   - [ ] Hostinger's export for 2026-12-03 to 2026-12-05 morning (the export stops at 10,000 lines; filter to
         `/podcasts/`), converted to `/stpeter/` addresses and imported with `import-log`.
-  - [ ] The podcast host writes no access log for podcasts.semantron.app: support case opened 2026-12-06. When it
-        does, set that path in the Publisher (Web host → podcasts.semantron.app → Access logs), and import any older
-        log they send. Until then "Read 0 log lines" in Activity and no new downloads counted.
-- [ ] **Watch the first automatic updates.** After the next homily: the Publisher's Activity shows "Told the parish
-      website to rebuild", a publish run with reason "Semantron: …" appears in Actions, and the homily is on the
-      site a minute or two later. Same when a live stream ends and the next is scheduled.
+  - [x] The podcast host logs podcasts.semantron.app since 2026-12-06 (support case): the Publisher reads
+        `~/access-logs/podcasts.semantron.app-ssl_log` (and the http log) on every sync. The host's copy of the
+        earlier log (2026-12-04 to 06 03:44) imported: 4,667 lines, 100 audio requests.
+- [x] **The first automatic updates** (2026-12-06): Semantron's pings started four publish runs that day (the live
+      status around Orthros, the stream ending and the next one set up, the homily), each on the site within minutes.
 - [ ] **Scheduled runs.** GitHub can take a while to start a new repository's scheduled runs: check that runs with
       event `schedule` appear every 15 minutes.
 
