@@ -4,15 +4,18 @@ What is still open after the launch (2026-12-05) and the move to GitHub publishi
 in the pull request that finishes it, with the date. Newest decisions win over this list.
 
 ## Soon
-- [ ] **Two-factor sign-in for the organization.** GitHub → StPeterFortMyers → Settings → Authentication security →
-      Require two-factor authentication. First make sure Fr. Hans, Paul and David each have it on their own account:
-      members without it are removed when it is switched on.
+- [x] **Two-factor sign-in for the organization** (required since 2026-12-06). Anyone added later must turn it on
+      for their own account first.
 - [ ] **Remove the Publisher's old destinations** (Semantron → Settings → Web host): the one that published into
       Hostinger's `podcasts/` folder, and the old beta podcast folder. Uploading to the first would overwrite the live
       site's `/podcasts/` folder and its redirects. Deleting a destination removes no files.
-- [ ] **Downloads from 2026-12-04 to 2026-12-06** (Semantron): turn on archiving of the podcast host's raw access
-      logs, import the log for those days into the Publisher, and set the Publisher's log path for
-      podcasts.semantron.app, so downloads are counted again ("Read 0 log lines" in Activity until then).
+- [ ] **Downloads** (Semantron):
+  - [x] Hostinger's export from 2026-12-05 07:51 onward converted and imported (2,107 lines, 31 audio requests).
+  - [ ] Hostinger's export for 2026-12-03 to 2026-12-05 morning (the export stops at 10,000 lines; filter to
+        `/podcasts/`), converted to `/stpeter/` addresses and imported with `import-log`.
+  - [ ] The podcast host writes no access log for podcasts.semantron.app: support case opened 2026-12-06. When it
+        does, set that path in the Publisher (Web host → podcasts.semantron.app → Access logs), and import any older
+        log they send. Until then "Read 0 log lines" in Activity and no new downloads counted.
 - [ ] **Watch the first automatic updates.** After the next homily: the Publisher's Activity shows "Told the parish
       website to rebuild", a publish run with reason "Semantron: …" appears in Actions, and the homily is on the
       site a minute or two later. Same when a live stream ends and the next is scheduled.
