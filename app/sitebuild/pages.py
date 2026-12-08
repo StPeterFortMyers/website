@@ -148,7 +148,7 @@ class Pages:
                             apps=apps, schema=episode_schema(show, episode, f"{show_page}{episode.slug}/", show_page,
                                                              parish), transcript=site.transcript(episode), newer=show.episodes[i - 1] if i else None,
                             older=show.episodes[i + 1] if i + 1 < len(show.episodes) else None))
-        yield "podcasts/live/index.html", page("live.html", "/podcasts/live/", "listen", live=site.live, week=site.week,
+        yield "podcasts/live/index.html", page("live.html", "/podcasts/live/", "live", live=site.live, week=site.week,
                                                status_url=site.cfg.live_status, channel=site.cfg.live_channel)
 
         if site.issues:

@@ -77,19 +77,19 @@ address { font-style: normal; }
 .top-in { display: flex; align-items: center; gap: 1.5rem; min-height: 72px; }
 .brand { display: flex; align-items: center; gap: .75rem; margin-right: auto; color: var(--ivory); text-decoration: none; }
 .brand img { width: auto; height: 46px; }
-.brand b { display: block; font-size: 1.4rem; font-weight: 400; line-height: 1.1; }
-.brand small { display: block; margin-top: .25em; color: var(--gold-light); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; }
+.brand b { display: block; font-size: 1.4rem; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+.brand small { display: block; margin-top: .25em; color: var(--gold-light); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 .menu { display: flex; align-items: center; gap: .2rem; }
-.menu a { padding: .5em .7em; color: var(--ivory); font-size: var(--small); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.menu a { padding: .5em .55em; color: var(--ivory); font-size: var(--small); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .menu a:not(.cta) { background: linear-gradient(var(--gold-light), var(--gold-light)) no-repeat 50% 100% / 0 2px; transition: background-size .25s, color .2s; }
 .menu a:hover, .menu a[aria-current] { color: var(--gold-light); }
-.menu a:not(.cta):hover, .menu a[aria-current] { background-size: calc(100% - 1.4em) 2px; }
+.menu a:not(.cta):hover, .menu a[aria-current] { background-size: calc(100% - 1.1em) 2px; }
 .menu .cta { margin-left: .5rem; padding-inline: 1.1em; border: 1px solid var(--gold-light); border-radius: 999px; color: var(--gold-light); }
 .menu .cta { transition: background .2s, color .2s; }
 .menu .cta:hover, .menu .cta[aria-current] { background: var(--gilt); color: var(--navy); }
 .menu-btn { display: none; min-height: 44px; padding: .5em 1.2em; border: 1px solid rgba(227, 197, 127, .6); border-radius: 999px; background: none;
   color: var(--ivory); font: 600 var(--small) var(--sans); cursor: pointer; }
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .menu-btn { display: block; }
   .menu { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; padding: .5rem var(--gutter) 1.2rem;
     border-bottom: 1px solid var(--gold); background: var(--navy); box-shadow: 0 24px 40px -20px #000; }
