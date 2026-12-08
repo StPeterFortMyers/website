@@ -10,13 +10,14 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 - His own words come first, then the plan, then what was done, with the pull request that did it.
 - Statuses: **To do**, **In progress**, **Needs a decision** (a question for Fr. Hans or Jason, written under the item),
   **Waiting** (on someone outside the website), **Done**.
-- The report for Fr. Hans is made from this file once every item is done or settled.
+- The report for Fr. Hans is made from this file once every item is done or settled. Reports sent so far:
+  [report 1, 2026-12-08](reports/punch-list-v1-report-1.md).
 
 | Item | In short | Status |
 |---|---|---|
 | A1 | The About page's look everywhere: cream background, white boxes, brown band on the left | Done |
 | B1 | "FL" after Fort Myers in the header, checked on phones | Done |
-| C1 | A new home page picture, not as tall | Lower banner done; waiting for Fr. Hans\'s picture |
+| C1 | A new home page picture, not as tall | Lower banner done; waiting for a photo (Christine's, or one Fr. Hans picks from hers) |
 | C2 | The three info boxes above the fold | Done |
 | C3 | White info boxes (they are foreground); gold border on top kept | Done |
 | C4 | "This week at St. Peter" right under the picture | Done |
@@ -27,18 +28,18 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | Done |
 | D1 | Bigger day boxes in the month view of the calendar | Done |
 | D2 | White background on the calendar; hover kept | Done |
-| D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | To do (a page and a PDF) |
+| D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | Waiting: Fr. Hans to put the services in the calendar and say when; then to do (a page and a PDF) |
 | E1 | The live stream easy to find (it is two levels down today) | Done |
-| E2 | Listen & Watch more intuitive; the YouTube page better organized | YouTube: Jason, outside the website; the page itself under E1 |
+| E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
 | F1 | Newsletter search finds words in the issues, not only titles | Done |
-| F2 | Each newsletter in a white box? | Needs a decision |
+| F2 | Each newsletter in a white box? | Waiting: Fr. Hans to choose A (lines) or B (white boxes) |
 | F3 | A more descriptive title than "Every issue" | Done |
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
-| H1 | Contact: a form on the page instead of opening the visitor's email program | To do (the Church Studio receives it) |
-| I1 | Give: Ron is working it out with the new office program | Waiting |
-| J1 | A favicon that stands out in a browser tab | Done; Fr. Hans to see |
+| H1 | Contact: a form on the page instead of opening the visitor's email program | To do next (the Church Studio receives it); decision records first |
+| I1 | Give: Ron is working it out with the new office program | Waiting (Ron and Jason): giving service chosen; how to put it on the site being researched |
+| J1 | A favicon that stands out in a browser tab | Done; asked Fr. Hans to look at it in a tab |
 
 ---
 
@@ -72,6 +73,8 @@ boxes, left brown margin in boxes."*
 - **Plan:** a lower banner, so the info boxes come above the fold (C2), with a new picture.
 - **Decided:** Fr. Hans sends the picture. The lower banner comes with the home page changes; the picture goes in
   when it arrives.
+- **2026-12-08 (report 1):** waiting for a good photo from Christine. Jason asked Fr. Hans whether one she has already
+  taken would do.
 - **Done (2026-12-08, website #15):** the banner is lower: about 540 px at most instead of 760, so the page starts with the welcome and
   the times. Fr. Hans's new picture goes in when it comes (it is one line in `home.json`).
 
@@ -146,6 +149,8 @@ soon. The boxes will be packed."*
 a display page of Lenten and Holy Week services."*
 - **Plan:** a "Great Lent and Holy Week" page made from the parish calendar (so it is never typed twice). It is printable,
   so it doubles as the download, and has a notice on the home page and the calendar from the start of Lent.
+- **2026-12-08 (report 1):** asked Fr. Hans to put the Lenten and Holy Week services in the calendar and to say when the
+  page should appear (suggested: the Sunday before Lent).
 - **Decided:** both, a page and a PDF to download, made from the calendar. Still open: when it appears (the Sunday
   before Lent?). It needs the services in the calendar first.
 - **Done:** —
@@ -173,6 +178,9 @@ page better."*
   3. Classes and talks.
 
   Each has its newest recording first and the rest a click away.
+- **2026-12-08 (report 1):** Jason has tidied the YouTube channel to make it less busy and asked Fr. Hans for feedback.
+  Jason is reviewing how other Orthodox priests and ministries organize their channels and will bring Fr. Hans an
+  analysis to guide the choice.
 - **Decided:** the YouTube channel itself is Jason's to organize, in YouTube, outside the website. The Listen &
   Watch page is reworked with E1.
 - **Done:** —
@@ -198,7 +206,8 @@ for consistency."*
 **F2.** *"Do we put each newsletter in white box? Not sure."*
 - **Plan:** show the list both ways (each issue as a white box with the brown band, and as plain lines) for Fr. Hans to
   choose.
-- **Needs a decision:** Fr. Hans, after seeing both.
+- **Needs a decision:** Fr. Hans, after seeing both. Sent in report 1 (2026-12-08) as screenshot 7: A, plain lines as
+  today; B, each issue in a white box with the brown band.
 - **Done:** —
 
 **F3.** *"'Every issue' title needs something a bit more descriptive."*
@@ -238,6 +247,9 @@ for consistency."*
 
 **I1.** *"Ron will work this out with the new office program."*
 - **Waiting:** on Ron. When the new program has an online giving link, it goes on the Give page.
+- **2026-12-08 (report 1):** Ron has identified "Ziffy" (as Jason wrote it; spelling to confirm) as the transaction
+  service that works best, with no fees. Jason is researching how to put it on the website and will work with Ron.
+  Anything that changes how the site works (an outside service on the Give page) starts as a decision record.
 
 ## J. Favicon
 
@@ -246,4 +258,31 @@ something."*
 - **Done (2026-12-08):** the St. Peter icon was replaced by a bold white cross on the site's blue. The cross is the same
   shape as the Church Studio's icon. It covers browser tabs, bookmarks, phones' home screens and `/favicon.ico`
   (website #11, #12).
-- **To confirm:** Fr. Hans to see it in a tab. If he'd rather have a blue cross on white, it is a small change.
+- **To confirm:** Fr. Hans to see it in a tab (asked in report 1, 2026-12-08). If he'd rather have a blue cross on white, it is a small change.
+
+---
+
+## Where the work stands (2026-12-08, for whoever picks it up next)
+
+Done and live: A1, B1, C2–C9, D1, D2, E1, E3, F1, F3, G1, J1 (website #11–#20). Wording of C8, C9 and F3 approved
+by Jason.
+
+Next, in order:
+1. **H1, the contact form.** Write the decision records first and get Jason's go-ahead before building:
+   - website `docs/decisions/0054` (the form posts to the Church Studio; Cloudflare Turnstile; no form service);
+   - a Church Studio decision (a public endpoint that accepts messages, rate-limited, emails them to
+     info@stpeterorthodoxchurch.com through the Studio's mail account, keeps no copy beyond the log).
+   The email address stays on the Contact page.
+2. **F2**, when Fr. Hans chooses: B is a few lines of CSS (`.issues li` as a box with `--box-band`, as in the
+   screenshot); A is no change.
+3. **C1**, when the photo comes: make it a JPEG wide enough for the banner (about 2400 px), metadata removed,
+   under 1 MiB; put it in `content/stpeter/assets/` and point `home.json` → `hero.image` at it.
+4. **D3**, once the services are in the calendar and Fr. Hans says when: a "Great Lent and Holy Week" page built from
+   the calendar, printable, plus a PDF; a notice on the home page and the calendar from the chosen date.
+5. **I1**: a decision record for the giving service before it goes on the Give page.
+6. A second report to Fr. Hans when these are settled (`docs/reports/`).
+
+Notes:
+- Tests in a sandbox without `nh3` show 4 known failures; GitHub's checks are the real ones.
+- The publish guard refused twice on 2026-12-08 when a source answered with a web page; #16 makes the log say what
+  came back. If it happens again, the log names it.
