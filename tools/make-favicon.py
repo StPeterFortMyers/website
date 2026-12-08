@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Make the website's favicon: a white Orthodox cross on the site's blue (Fr. Hans, 2026-12-08).
+"""Make the website's favicon: the Church Studio's cross, white on the site's blue (Fr. Hans and Jason, 2026-12-08).
 
-The cross has three bars: the title board above, the arms, and the footrest below, which rises to the viewer's left.
-One drawing (the shapes below, on a 64-unit square) gives every file, so they always match:
+The same cross as the Studio's own icon (white on gold), so the website and the Studio look like one family; here on
+the website's blue. One drawing (the shape below, on a 64-unit square) gives every file, so they always match:
 
     content/stpeter/assets/favicon.svg           modern browsers, sharp at any size
     content/stpeter/assets/favicon-48.png        browsers that don't take SVG icons
@@ -19,13 +19,10 @@ OUT = Path(__file__).resolve().parents[1] / "content" / "stpeter" / "assets"
 TOP, BOTTOM = "#2a62bd", "#102a56"          # the site's --blue-bright and --blue-deep (site.css)
 WHITE = "#ffffff"
 RADIUS = 14                                 # the rounded square's corners, of 64
-# The cross, as polygons on a 64 x 64 square (x right, y down).
-CROSS = [
-    [(28.5, 6), (35.5, 6), (35.5, 58), (28.5, 58)],          # the upright
-    [(22, 12.5), (42, 12.5), (42, 18), (22, 18)],             # the title board
-    [(12, 22.5), (52, 22.5), (52, 29), (12, 29)],             # the arms
-    [(19, 39.5), (45, 46.5), (45, 52), (19, 45)],             # the footrest: higher at the viewer's left
-]
+# The Studio's cross (its path on a 32-unit square, set in its icon at translate(5 5) scale(.6875)), on 64 units.
+STUDIO_CROSS = [(9, 3), (23, 3), (20, 8), (20, 12), (24, 12), (29, 9), (29, 23), (24, 20), (20, 20), (20, 24), (23, 29),
+                (9, 29), (12, 24), (12, 20), (8, 20), (3, 23), (3, 9), (8, 12), (12, 12), (12, 8)]
+CROSS = [[(round((5 + x * .6875) * 2, 3), round((5 + y * .6875) * 2, 3)) for x, y in STUDIO_CROSS]]
 
 
 def svg() -> str:

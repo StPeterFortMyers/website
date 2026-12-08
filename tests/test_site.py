@@ -398,21 +398,19 @@ def test_cloudflare_counts_only_the_live_site_and_only_with_a_token(cfg, tmp_pat
     assert "cloudflareinsights" not in page(cfg, "index.html") and "alert(1)" not in page(cfg, "index.html")
 
 
-def test_the_favicon_is_a_white_orthodox_cross_on_the_sites_blue(cfg):
-    """Fr. Hans, 2026-12-08: a cross, not the icon of St. Peter. Every page names the SVG, a PNG for older browsers and
-    the phones' icon; /favicon.ico is at the root, where browsers look by themselves."""
+def test_the_favicon_is_the_studios_cross_white_on_the_sites_blue(cfg):
+    """Fr. Hans, 2026-12-08: a cross, not the icon of St. Peter; the Church Studio's cross, on the website's blue. Every
+    page names the SVG, a PNG for older browsers and the phones' icon; /favicon.ico is at the root."""
     build.run(cfg, NOW)
     for path in ("index.html", "calendar/index.html", "404.html"):
         html = page(cfg, path)
-        assert 'rel="icon" href="' in html and "/assets/favicon.svg?v=" in html and 'type="image/svg+xml"' in html
+        assert "/assets/favicon.svg?v=" in html and 'type="image/svg+xml"' in html
         assert "/assets/favicon-48.png?v=" in html and 'rel="apple-touch-icon"' in html
         assert 'rel="icon" href="' + cfg.root + '/assets/mark.png' not in html          # the icon stays in the header only
     site = cfg.out / "site"
     for name in ("assets/favicon.svg", "assets/favicon-48.png", "assets/apple-touch-icon.png", "favicon.ico"):
         assert (site / name).is_file() and (site / name).stat().st_size < 64 * 1024, name
     svg = (site / "assets" / "favicon.svg").read_text()
-    assert "#2a62bd" in svg and "#102a56" in svg and svg.count("<polygon") == 4 and "<script" not in svg
-    # the footrest rises to the viewer's left: its left end is higher (smaller y) than its right
-    foot = re.findall(r'<polygon points="([^"]+)"', svg)[3].split()
-    (x1, y1), (x2, y2) = (map(float, foot[0].split(","))), (map(float, foot[1].split(",")))
-    assert x1 < x2 and y1 < y2
+    assert "#2a62bd" in svg and "#102a56" in svg and svg.count("<polygon") == 1 and "<script" not in svg
+    points = re.findall(r'<polygon points="([^"]+)"', svg)[0].split()
+    assert len(points) == 20 and points[0] == "22.375,14.125"                      # the Studio's cross, point for point
