@@ -23,6 +23,10 @@
 <link rel="stylesheet" href="{{ root }}/assets/site.css?v={{ v }}">
 <script defer src="{{ root }}/assets/site.js?v={{ v }}"></script>
 {% block head %}{% endblock %}
+{% if beacon and not preview %}
+{# Cloudflare Web Analytics (decision 0053): cookieless, aggregate counts of visits; nothing is stored on the reader's device. #}
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ beacon }}"}'></script>
+{% endif %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

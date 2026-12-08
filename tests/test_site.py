@@ -368,3 +368,31 @@ def test_an_empty_parish_content_folder_stops_the_build(cfg, tmp_path):
     import dataclasses
     with pytest.raises(SystemExit, match="no newsletters"):
         build.run(dataclasses.replace(cfg, parish=tmp_path / "missing"))
+
+
+def test_cloudflare_counts_only_the_live_site_and_only_with_a_token(cfg, tmp_path):
+    """Decision 0053: the beacon is on every page of the indexed site once home.json has a site token; never on
+    the beta (noindex), never with an empty or malformed token, and no cookie or other script comes with it."""
+    build.run(cfg, NOW)
+    plain = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    assert re.fullmatch(r"[0-9a-f]{32}", plain["site"]["analytics"]["cloudflare"])   # the live token is set
+    assert "cloudflareinsights" not in page(cfg, "index.html")                # but the beta is never counted
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    token = "0123456789abcdef0123456789abcdef"
+    words["site"]["analytics"] = {"cloudflare": token}
+    own = tmp_path / "own"
+    shutil.copytree(CONTENT, own)
+    (own / "home.json").write_text(json.dumps(words), encoding="utf-8")
+    cfg.content = own
+    build.run(cfg, NOW)
+    assert "cloudflareinsights" not in page(cfg, "index.html")                # the beta is never counted
+    cfg.url, cfg.noindex = "https://example.org", False
+    build.run(cfg, NOW)
+    for path in ("index.html", "calendar/index.html", "contact/index.html", "404.html"):
+        html = page(cfg, path)
+        assert html.count("static.cloudflareinsights.com/beacon.min.js") == 1
+        assert f'data-cf-beacon=\'{{"token": "{token}"}}\'' in html
+    words["site"]["analytics"] = {"cloudflare": '"><script>alert(1)</script>'}
+    (own / "home.json").write_text(json.dumps(words), encoding="utf-8")
+    build.run(cfg, NOW)
+    assert "cloudflareinsights" not in page(cfg, "index.html") and "alert(1)" not in page(cfg, "index.html")
