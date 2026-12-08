@@ -6,6 +6,7 @@
     "foot_name": "St. Peter the Apostle",
     "foot_sub": "Antiochian Orthodox Church",
     "mark": "mark.png",
+    "analytics": {"cloudflare": ""},
     "menu": [
       {
         "label": "First time?",

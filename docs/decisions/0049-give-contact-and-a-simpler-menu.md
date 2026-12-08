@@ -27,6 +27,8 @@ the home page. Pages kept from before had dead links, pictures on the old server
    open large.
 7. **Motion is CSS only**, small, and off for readers who ask for less. No library, no tracking, nothing downloaded
    from elsewhere; the site's script is under 3 KB compressed and every page reads without it.
+   *Amended by 0053:* Cloudflare's cookieless counting script is the one thing loaded from elsewhere, and only once its
+   token is set.
 
 ## Notes
 - **Needs the parish's word before publishing:** the PayPal link (taken from the previous website's donate page);

@@ -13,3 +13,5 @@ Why the website is the way it is: one short record per decision, newest last. Co
 | 0049 | [Give, Contact, PDFs, and a simpler menu](0049-give-contact-and-a-simpler-menu.md) | Proposed | 2026-12-05 |
 | 0050 | [The new website replaces WordPress at stpeterorthodoxchurch.com](0050-the-new-website-replaces-wordpress-at-the-parish-address.md) | Accepted | 2026-12-05 |
 | 0051 | [GitHub builds and publishes the website; Father writes the newsletter with Claude; the admin retires](0051-github-builds-and-publishes-the-website.md) | Accepted | 2026-12-06 |
+| 0052 | [A Newsletter Studio prepares the newsletter](0052-a-newsletter-studio-prepares-the-newsletter.md) | Proposed | 2026-12-06 |
+| 0053 | [Cloudflare Web Analytics counts visits](0053-cloudflare-web-analytics-counts-visits.md) | Proposed | 2026-12-08 |

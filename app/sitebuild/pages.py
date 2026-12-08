@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import calendar
 import hashlib
+import re
 from itertools import groupby
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -100,7 +101,11 @@ class Pages:
             shortdate=lambda v: dates.short(d) if (d := as_date(v)) else "",
             isodate=lambda v: d.isoformat() if (d := as_date(v)) else "")
         chrome = content.get("site", {})
-        env.globals.update(
+        # Cloudflare Web Analytics (decision 0053): only the live, indexed site counts, and only with a well-formed
+        # site token in home.json (site.analytics.cloudflare). Empty means no script on any page.
+        token = str((chrome.get("analytics") or {}).get("cloudflare") or "").strip()
+        beacon = token if re.fullmatch(r"[0-9a-f]{32}", token) and not cfg.noindex else ""
+        env.globals.update(beacon=beacon,
             root=cfg.root, site_url=cfg.url, noindex=cfg.noindex, version=__version__, v=asset_version(),
             today=site.today, exists=links.exists, heads=content.get("heads", {}),
             newsletter=content.get("newsletter", {}), mark=picture(chrome.get("mark")),
