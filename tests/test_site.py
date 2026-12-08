@@ -374,7 +374,9 @@ def test_cloudflare_counts_only_the_live_site_and_only_with_a_token(cfg, tmp_pat
     """Decision 0053: the beacon is on every page of the indexed site once home.json has a site token; never on
     the beta (noindex), never with an empty or malformed token, and no cookie or other script comes with it."""
     build.run(cfg, NOW)
-    assert "cloudflareinsights" not in page(cfg, "index.html")                # the token is empty in git
+    plain = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    assert re.fullmatch(r"[0-9a-f]{32}", plain["site"]["analytics"]["cloudflare"])   # the live token is set
+    assert "cloudflareinsights" not in page(cfg, "index.html")                # but the beta is never counted
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
     token = "0123456789abcdef0123456789abcdef"
     words["site"]["analytics"] = {"cloudflare": token}

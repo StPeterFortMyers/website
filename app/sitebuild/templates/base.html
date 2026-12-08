@@ -25,7 +25,7 @@
 {% block head %}{% endblock %}
 {% if beacon and not preview %}
 {# Cloudflare Web Analytics (decision 0053): cookieless, aggregate counts of visits; nothing is stored on the reader's device. #}
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ beacon }}"}'></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ beacon }}"}'></script>
 {% endif %}
 </head>
 <body>

@@ -21,7 +21,7 @@ add one script from elsewhere, so it is decided here rather than slipped in.
 2. **One line in every page's head, only when it should count.** `home.json` → `site.analytics.cloudflare` holds
    the site token Cloudflare gives (32 hexadecimal characters; it is public by nature, as it is in every page).
    Empty, or not a well-formed token, means no script at all. The beta and previews (noindex) are never counted.
-   The script is `defer`, so pages read and work without it, and readers who block it are simply not counted.
+   The script loads as a module (deferred), so pages read and work without it, and readers who block it are simply not counted.
 3. **This amends 0049, point 7** to: no library, no tracking of people, nothing downloaded from elsewhere *except
    Cloudflare's cookieless counting script*; the site's own script stays under 3 KB compressed.
 4. **The Church Studio reads the numbers** through Cloudflare's Analytics API with a read-only token kept in the
