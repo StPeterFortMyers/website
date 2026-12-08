@@ -188,12 +188,15 @@ address { font-style: normal; }
 .cal { width: 100%; margin: 0 0 1rem; border-collapse: collapse; table-layout: fixed; }
 .cal th { padding: .6rem .25rem .4rem; color: var(--gold-ink); font: 700 .6875rem/1 var(--sans); letter-spacing: .12em;
   text-align: left; text-transform: uppercase; }
-.cal td { height: 7.5rem; padding: 0; border: 1px solid var(--rule); vertical-align: top; background: #fff; }
+/* The month view takes the page's full width, and a day grows with what it holds (punch list D1: Lent and Holy Week
+   fill the days). */
+[data-views]:has([data-panel="month"]:not([hidden])) > .wrap { max-width: 1140px; }
+.cal td { height: 9rem; padding: 0; border: 1px solid var(--rule); vertical-align: top; background: #fff; }
 .cal td.out { border-color: transparent; background: none; }
 .cal td.past, .cal td.beyond { background: rgba(10, 26, 56, .035); }
 .cal td.past .cell, .cal td.beyond .cell { opacity: .55; }
-.cal .cell { display: flex; flex-direction: column; gap: .2rem; height: 100%; padding: .4rem .45rem; color: var(--ink);
-  text-decoration: none; overflow: hidden; }
+.cal .cell { display: flex; flex-direction: column; gap: .25rem; height: 100%; min-height: 9rem; padding: .45rem .55rem .6rem; color: var(--ink);
+  text-decoration: none; }
 .cal a.cell:hover { background: rgba(227, 197, 127, .18); }
 .cal a.cell:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .cal .n { font: 400 1.15rem/1 var(--serif); }
@@ -202,8 +205,8 @@ address { font-style: normal; }
   border-radius: 50%; background: var(--band); color: var(--ivory); }
 .cal .cf { color: var(--muted); font: italic .75rem/1.25 var(--serif); display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
-.cal .cs { font-size: .75rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; }
+.cal .cs { font-size: .8125rem; line-height: 1.3; }
+.cal .cs + .cs { padding-top: .2rem; border-top: 1px dotted var(--rule); }
 .cal .cs b { color: var(--gold-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cal .sunday .cs { font-weight: 600; }
 .cal .dots { display: none; gap: 3px; }
@@ -212,7 +215,7 @@ address { font-style: normal; }
 @media (max-width: 720px) {
   .cal th { padding-inline: 0; text-align: center; letter-spacing: .04em; }
   .cal td { height: 3.6rem; }
-  .cal .cell { align-items: center; padding: .35rem .1rem; }
+  .cal .cell { align-items: center; min-height: 0; padding: .35rem .1rem; }
   .cal .cf, .cal .cs { display: none; }
   .cal .dots { display: flex; }
   .cal .today .n { margin: -.15rem 0 0; }
