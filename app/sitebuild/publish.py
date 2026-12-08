@@ -9,10 +9,12 @@ import os
 import re
 import shlex
 import subprocess
+import urllib.error
 import urllib.request
 from typing import Callable
 
 from . import build
+from .fetch import USER_AGENT
 from .config import Config
 
 MAIN_FOLDERS = {"", "public_html", "www", "htdocs"}      # a website's own folder: only the live site's settings
@@ -87,13 +89,13 @@ def pages_in(sitemap: str) -> int:
     return len(re.findall(r"<loc>", sitemap or ""))
 
 
-def check_size(new: int, live: int | None, force: bool = False) -> str:
+def check_size(new: int, live: int | None, force: bool = False, why: str = "") -> str:
     """Refuses (NotReady) a build much smaller than the live site; returns what it compared."""
     if live is None:
         if force:
             return "the live site's sitemap couldn't be read; going ahead because --force was given"
-        raise NotReady("Couldn't read the live site's sitemap.xml to compare sizes. Nothing was copied "
-                       "(--force goes ahead anyway).")
+        raise NotReady("Couldn't read the live site's sitemap.xml to compare sizes"
+                       + (f" ({why})" if why else "") + ". Nothing was copied (--force goes ahead anyway).")
     said = f"{new} pages in this build, {live} on the live site"
     if live and new < live * SHRINK and not force:
         raise NotReady(f"This build is much smaller than the live site ({said}): a source may be down. "
@@ -101,12 +103,27 @@ def check_size(new: int, live: int | None, force: bool = False) -> str:
     return said
 
 
+LAST_SITEMAP_PROBLEM = ""                         # why the live sitemap couldn't be read, for the message
+
+
 def _live_pages(cfg: Config) -> int | None:
+    """Pages in the live site's sitemap, or None (with LAST_SITEMAP_PROBLEM saying why)."""
+    global LAST_SITEMAP_PROBLEM
+    request = urllib.request.Request(f"{cfg.url}/sitemap.xml", headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(f"{cfg.url}/sitemap.xml", timeout=20) as reply:
-            return pages_in(reply.read().decode("utf-8", "replace"))
-    except (OSError, ValueError):
+        with urllib.request.urlopen(request, timeout=20) as reply:  # noqa: S310 - the site's own https address
+            text = reply.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        LAST_SITEMAP_PROBLEM = f"the site answered {exc.code} {exc.reason}"
         return None
+    except (OSError, ValueError) as exc:
+        LAST_SITEMAP_PROBLEM = f"{type(exc).__name__}: {getattr(exc, 'reason', exc)}"
+        return None
+    if "<urlset" not in text:                    # a block or challenge page instead of the sitemap
+        LAST_SITEMAP_PROBLEM = "a web page came back instead of the sitemap"
+        return None
+    LAST_SITEMAP_PROBLEM = ""
+    return pages_in(text)
 
 
 def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, production: bool = False,
@@ -119,8 +136,9 @@ def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, producti
     for problem in result["problems"]:
         say(f"  problem: {problem}")
     if cfg.publish_production:
+        live = _live_pages(cfg)
         say("Size check: " + check_size(pages_in((cfg.site / "sitemap.xml").read_text(encoding="utf-8")),
-                                        _live_pages(cfg), force))
+                                        live, force, LAST_SITEMAP_PROBLEM))
     remote = f"{cfg.publish_user}@{cfg.publish_host}"
     if not dry_run:                              # rsync makes only the last folder of the path
         made = _run([*ssh(cfg), remote, f"mkdir -p -- {shlex.quote(cfg.publish_dir)}"])

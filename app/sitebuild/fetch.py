@@ -7,7 +7,9 @@ a hiccup at a source never empties the website.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +27,7 @@ class Fetcher:
         self.cache = cache
         self.timeout = timeout
         self.problems: list[str] = []            # what couldn't be read, for the build report
+        self.came_back: dict[str, tuple[int, str, bytes]] = {}   # url → status, content type, first bytes
 
     def get(self, url: str, max_age: float) -> bytes | None:
         """The body of url, from the cache when fresh enough. None if it was never fetched and can't be now."""
@@ -48,6 +51,7 @@ class Fetcher:
             request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310 - scheme checked above
                 body = response.read(MAX_BYTES + 1)
+                self.came_back[url] = (response.status, response.headers.get("Content-Type", ""), body[:4096])
             if len(body) > MAX_BYTES:
                 raise ValueError("larger than 64 MB")
         except (urllib.error.URLError, OSError, ValueError) as exc:
@@ -73,5 +77,19 @@ class Fetcher:
         except ValueError:
             return self._problem(url, "not JSON")
 
-    def _problem(self, url: str, what) -> None:
-        self.problems.append(f"{url}: {what}")
+    def problem(self, url: str, what) -> None:
+        """Notes that url couldn't be used, saying what came back when it wasn't what was asked for."""
+        self.problems.append(f"{url}: {what}{self.what_came_back(url)}")
+
+    _problem = problem
+
+    def what_came_back(self, url: str) -> str:
+        """", but a web page came back (…)" when a feed or JSON address answered with HTML, such as a block or
+        challenge page in front of the source; otherwise nothing."""
+        status, kind, head = self.came_back.get(url, (0, "", b""))
+        text = head.decode("utf-8", "replace").lstrip().lower()
+        if "html" not in kind.lower() and not text.startswith(("<!doctype html", "<html")):
+            return ""
+        title = re.search(r"<title[^>]*>(.*?)</title>", head.decode("utf-8", "replace"), re.S | re.I)
+        said = f"status {status}" + (f", titled “{' '.join(html.unescape(title.group(1)).split())[:80]}”" if title else "")
+        return f"; a web page came back instead ({said}): something in front of the source may be blocking the build"

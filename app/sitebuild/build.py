@@ -83,7 +83,7 @@ class Site:
                 if body:
                     self.shows.append(podcasts.parse(body, url))
             except (ValueError, SyntaxError) as exc:     # ET.ParseError is a SyntaxError
-                fetcher.problems.append(f"{url}: {exc}")
+                fetcher.problem(url, exc)
 
         self.pages = {p["slug"]: p for p in self.store.all("pages")
                       if p.get("status") != "draft" and self._free(p.get("slug"))}
