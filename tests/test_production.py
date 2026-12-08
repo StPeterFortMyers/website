@@ -115,3 +115,23 @@ def test_a_much_smaller_build_is_not_published():
     with pytest.raises(publish.NotReady, match="sitemap"):
         publish.check_size(104, None)
     assert publish.pages_in("<urlset><url><loc>a</loc></url><url><loc>b</loc></url></urlset>") == 2
+
+
+def test_when_the_live_sitemap_cant_be_read_the_message_says_why():
+    with pytest.raises(publish.NotReady, match=r"\(the site answered 403 Forbidden\)"):
+        publish.check_size(104, None, why="the site answered 403 Forbidden")
+
+
+def test_a_web_page_instead_of_a_feed_is_named_in_the_problem():
+    """A block or challenge page in front of a source answers 200 with HTML; the build report should say so."""
+    from sitebuild.fetch import Fetcher
+    f = Fetcher(cache=None)
+    url = "https://podcasts.example/feeds/homilies.xml"
+    f.came_back[url] = (200, "text/html; charset=UTF-8",
+                        b"<!DOCTYPE html><html><head><title>Just a\n moment...</title></head><body></body></html>")
+    f.problem(url, "mismatched tag: line 93, column 2")
+    assert f.problems == [f"{url}: mismatched tag: line 93, column 2; a web page came back instead (status 200, "
+                          "titled “Just a moment...”): something in front of the source may be blocking the build"]
+    f.came_back["https://x.example/f.xml"] = (200, "application/rss+xml", b"<rss>")
+    f.problem("https://x.example/f.xml", "not an RSS feed")
+    assert f.problems[-1] == "https://x.example/f.xml: not an RSS feed"
