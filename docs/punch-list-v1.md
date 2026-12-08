@@ -25,7 +25,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | C7 | Second box titled "The faith and parish", so the three titles line up | Done |
 | C8 | "Every week" box: a one-line description, so the boxes line up | Done |
 | C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | Done; Fr. Hans to approve the words |
-| D1 | Bigger day boxes in the month view of the calendar | To do |
+| D1 | Bigger day boxes in the month view of the calendar | Done |
 | D2 | White background on the calendar; hover kept | Done |
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | To do (a page and a PDF) |
 | E1 | The live stream easy to find (it is two levels down today) | To do |
@@ -129,7 +129,13 @@ soon. The boxes will be packed."*
   - each service shows its time and a short title on one line.
 
   Tested with a packed Holy Week.
-- **Done:** —
+- **Done (2026-12-08, website #17):**
+  - the month view now uses the page's full width (1140 px instead of 820), so each day is about 40% wider;
+  - days are taller (at least 9 rem instead of 7.5) and grow with what they hold;
+  - every service shows in full, where before only two lines of each could show; services are separated by a fine line;
+  - tested with six services on one day (a Holy Friday).
+
+  On phones the month stays a small grid with a dot per service, and a tap opens the day in the list.
 
 **D2.** *"White background, hover OK."*
 - **Plan:** white day boxes (A1); the hover kept.
