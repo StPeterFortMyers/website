@@ -275,8 +275,8 @@ Next, in order:
    The email address stays on the Contact page.
 2. **F2**, when Fr. Hans chooses: B is a few lines of CSS (`.issues li` as a box with `--box-band`, as in the
    screenshot); A is no change.
-3. **C1**, when the photo comes: resize it (at most 1600 px wide is too small for the banner; keep under 1 MiB),
-   put it in `content/stpeter/assets/` and point `home.json` → `hero.image` at it.
+3. **C1**, when the photo comes: make it a JPEG wide enough for the banner (about 2400 px), metadata removed,
+   under 1 MiB; put it in `content/stpeter/assets/` and point `home.json` → `hero.image` at it.
 4. **D3**, once the services are in the calendar and Fr. Hans says when: a "Great Lent and Holy Week" page built from
    the calendar, printable, plus a PDF; a notice on the home page and the calendar from the chosen date.
 5. **I1**: a decision record for the giving service before it goes on the Give page.
