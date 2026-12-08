@@ -424,3 +424,15 @@ def test_the_live_stream_is_in_the_menu_on_every_page(cfg):
         assert f'href="{cfg.root}/podcasts/live/"' in nav and ">Watch live</a>" in nav, path
     nav = page(cfg, "podcasts/live/index.html").split('<nav class="menu"', 1)[1].split("</nav>", 1)[0]
     assert f'href="{cfg.root}/podcasts/live/" aria-current="page">Watch live' in nav
+
+
+def test_the_newsletter_search_reads_every_word_of_every_issue(cfg):
+    """Fr. Hans's punch list F1: the search found only titles and the first lines; now the page fetches every issue's
+    words (newsletter/search.json) when someone types."""
+    import json
+    build.run(cfg, NOW)
+    listing = page(cfg, "newsletter/index.html")
+    assert f'data-index="{cfg.root}/newsletter/search.json"' in listing and 'data-slug="' in listing
+    words = json.loads((cfg.out / "site" / "newsletter" / "search.json").read_text(encoding="utf-8"))
+    assert words and all(f'data-slug="{slug}"' in listing for slug in words)
+    assert "All issues of St. Peter News" in listing

@@ -84,17 +84,41 @@
     });
   }
 
-  // search within a list: <input data-filter="id"> hides the <li data-text> of #id that don't match
+  // search within a list: <input data-filter="id"> hides the <li data-text> of #id that don't match. Every word typed
+  // must be found, in any order. With data-index, the words of each item (by its data-slug) are fetched the first time
+  // someone types, and the place a word was found is shown under the item.
+  const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").toLowerCase();
+  const foldEach = s => s.split("").map(c => { const f = fold(c); return f.length === 1 ? f : c; }).join("");   // same length, for showing where
   for (const input of $$("[data-filter]")) {
     const items = $$(`#${input.dataset.filter} > li`), none = $(`[data-empty="${input.dataset.filter}"]`);
-    input.addEventListener("input", () => {
-      const query = input.value.trim().toLowerCase();
+    let index = null, asked = false;
+    const show = () => {
+      const words = fold(input.value).split(/\s+/).filter(Boolean);
       let shown = 0;
       for (const item of items) {
-        item.hidden = !item.dataset.text.includes(query);
+        const full = index?.[item.dataset.slug], text = full ? foldEach(full) : item.dataset.text;
+        item.hidden = !words.every(w => text.includes(w));
         if (!item.hidden) shown++;
+        const hit = $(".hit", item);
+        if (!hit) continue;
+        hit.hidden = true;
+        if (item.hidden || !words.length || !full) continue;
+        const at = text.indexOf(words[0]);
+        const from = at > 70 ? full.indexOf(" ", at - 70) + 1 : 0;                         // whole words either side
+        const end = full.indexOf(" ", at + words[0].length + 90), to = end < 0 ? full.length : end;
+        if (at < 0) continue;
+        hit.replaceChildren((from ? "…" : "") + full.slice(from, at), Object.assign(document.createElement("mark"),
+          { textContent: full.slice(at, at + words[0].length) }), full.slice(at + words[0].length, to) + (to < full.length ? "…" : ""));
+        hit.hidden = false;
       }
       if (none) none.hidden = shown > 0;
+    };
+    input.addEventListener("input", () => {
+      show();
+      if (input.dataset.index && !asked) {
+        asked = true;
+        fetch(input.dataset.index).then(r => r.ok ? r.json() : null).then(found => { index = found; show(); }).catch(() => {});
+      }
     });
   }
 
