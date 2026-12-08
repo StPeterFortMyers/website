@@ -14,29 +14,29 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 
 | Item | In short | Status |
 |---|---|---|
-| A1 | The About page's look everywhere: cream background, white boxes, brown band on the left | To do |
+| A1 | The About page's look everywhere: cream background, white boxes, brown band on the left | Done |
 | B1 | "FL" after Fort Myers in the header, checked on phones | To do |
-| C1 | A new home page picture, not as tall | Needs a decision |
+| C1 | A new home page picture, not as tall | Waiting (Fr. Hans sends the picture); lower banner to do |
 | C2 | The three info boxes above the fold | To do |
-| C3 | White info boxes (they are foreground); gold border on top kept | To do |
+| C3 | White info boxes (they are foreground); gold border on top kept | Done |
 | C4 | "This week at St. Peter" right under the picture | To do |
-| C5 | White background on the week's calendar; hover kept | To do |
-| C6 | No growing-picture effect on the "Where would you like to begin?" boxes | To do |
+| C5 | White background on the week's calendar; hover kept | Done |
+| C6 | No growing-picture effect on the "Where would you like to begin?" boxes | Done |
 | C7 | Second box titled "The faith and parish", so the three titles line up | To do |
 | C8 | "Every week" box: a one-line description, so the boxes line up | To do |
 | C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | To do |
 | D1 | Bigger day boxes in the month view of the calendar | To do |
-| D2 | White background on the calendar; hover kept | To do |
-| D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | Needs a decision |
+| D2 | White background on the calendar; hover kept | Done |
+| D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | To do (a page and a PDF) |
 | E1 | The live stream easy to find (it is two levels down today) | To do |
-| E2 | Listen & Watch more intuitive; the YouTube page better organized | Needs a decision |
-| E3 | Boxes: brown band on the left only, not brown on all sides | To do |
+| E2 | Listen & Watch more intuitive; the YouTube page better organized | YouTube: Jason, outside the website; the page itself under E1 |
+| E3 | Boxes: brown band on the left only, not brown on all sides | Done |
 | F1 | Newsletter search finds words in the issues, not only titles | To do |
 | F2 | Each newsletter in a white box? | Needs a decision |
 | F3 | A more descriptive title than "Every issue" | To do |
-| G1 | About: no movement in the pictures | To do |
+| G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
-| H1 | Contact: a form on the page instead of opening the visitor's email program | Needs a decision |
+| H1 | Contact: a form on the page instead of opening the visitor's email program | To do (the Church Studio receives it) |
 | I1 | Give: Ron is working it out with the new office program | Waiting |
 | J1 | A favicon that stands out in a browser tab | Done; Fr. Hans to see |
 
@@ -53,7 +53,9 @@ boxes, left brown margin in boxes."*
 
   Set once in `site.css`, so every page follows, then check each page on a computer and a phone. Covers C3, C5, D2, E3
   and F2 too.
-- **Done:** —
+- **Done (2026-12-08, website #14):** one rule in `site.css` (`--box`, `--box-band`): a white box with the brown band on the left and no
+  other border. The About page's boxes, the home page's week, the Calendar's list, the Listen & Watch boxes, the Give
+  and Contact boxes and every box without a picture now use it. Checked on every page, computer and phone.
 
 ## B. Header
 
@@ -66,8 +68,8 @@ boxes, left brown margin in boxes."*
 
 **C1.** *"Replace home page background image, reduce height."*
 - **Plan:** a lower banner, so the info boxes come above the fold (C2), with a new picture.
-- **Needs a decision:** which picture? The site's own photographs are: the church outside, the nave, the
-  iconostasis, the sanctuary, the narthex, candles, censing, the icon stands and the sign. Or Fr. Hans sends one.
+- **Decided:** Fr. Hans sends the picture. The lower banner comes with the home page changes; the picture goes in
+  when it arrives.
 - **Done:** —
 
 **C2.** *"Move three info boxes to above the fold."*
@@ -77,7 +79,7 @@ boxes, left brown margin in boxes."*
 
 **C3.** *"Should info box background be white since it is a foreground box? Border on top is OK I think."*
 - **Plan:** yes: white boxes (A1), keeping the gold border on top as Fr. Hans likes it.
-- **Done:** —
+- **Done (2026-12-08, website #14):** the three boxes are flat white (the cream shading is gone), with the gold border on top and their shadow.
 
 **C4.** *"This week at St. Peter" — "Move up below image (info boxes will be moved up)"*
 - **Plan:** the week's services come straight after the banner and the info boxes.
@@ -85,12 +87,12 @@ boxes, left brown margin in boxes."*
 
 **C5.** *"White background on calendar, hover color good."*
 - **Plan:** the week's list on a white box; the hover color kept.
-- **Done:** —
+- **Done (2026-12-08, website #14):** the week is a white box with the brown band on the left; the hover is unchanged.
 
 **C6.** *"Where would you like to begin?" — "I don't think we need the expanding picture effect since the mouse change
 indicates a live link."*
 - **Plan:** remove the zoom on hover from these boxes. The box still lifts its border color and the pointer shows a link.
-- **Done:** —
+- **Done (2026-12-08, website #14):** the pictures no longer grow, and the boxes no longer rise on hover; the pointer still shows the link.
 
 **C7.** *"Can we change second box to 'The faith and parish' in order to have the text in all three boxes line up
 horizontally?"*
@@ -122,14 +124,15 @@ soon. The boxes will be packed."*
 
 **D2.** *"White background, hover OK."*
 - **Plan:** white day boxes (A1); the hover kept.
-- **Done:** —
+- **Done (2026-12-08, website #14):** the month's day boxes were already white; the list view is now a white box with the brown band.
+  The hover is unchanged.
 
 **D3.** *"We will need a link to a downloadable page featuring Holy Week services at the beginning of lent, or maybe even
 a display page of Lenten and Holy Week services."*
 - **Plan:** a "Great Lent and Holy Week" page made from the parish calendar (so it is never typed twice). It is printable,
   so it doubles as the download, and has a notice on the home page and the calendar from the start of Lent.
-- **Needs a decision:** a page (recommended, and printable), a PDF to download, or both? When it should appear (the
-  Sunday before Lent?). It needs the services in the calendar first.
+- **Decided:** both, a page and a PDF to download, made from the calendar. Still open: when it appears (the Sunday
+  before Lent?). It needs the services in the calendar first.
 - **Done:** —
 
 ## E. Listen and Watch
@@ -149,15 +152,14 @@ page better."*
   3. Classes and talks.
 
   Each has its newest recording first and the rest a click away.
-- **Needs a decision:** "the YouTube page" means the parish's YouTube channel itself (organized in YouTube, with
-  playlists and sections), or the website's pages for the recordings? If the channel, Jason can set up playlists and the
-  website can then link to each.
+- **Decided:** the YouTube channel itself is Jason's to organize, in YouTube, outside the website. The Listen &
+  Watch page is reworked with E1.
 - **Done:** —
 
 **E3.** *"White background in boxes good. Borders have brown on all sides. Better to have the brown band on the left
 for consistency."*
 - **Plan:** the brown band on the left only (A1).
-- **Done:** —
+- **Done (2026-12-08, website #14):** the Listen & Watch boxes have the brown band on the left and no border on the other sides.
 
 ## F. Newsletter
 
@@ -182,7 +184,8 @@ for consistency."*
 **G1.** *"Layout great. Remove the movement in images."*
 - **Plan:** no zoom or movement on the About page's pictures (the "A look inside St. Peter" photographs), and none
   anywhere else (C6).
-- **Done:** —
+- **Done (2026-12-08, website #14):** no zoom on the About page's photographs or the home page's boxes, and the home page's picture no longer
+  drifts.
 
 **G2.** *"We will figure out 'Go deeper' later."*
 - **Waiting:** on Fr. Hans. Nothing changes for now.
@@ -191,7 +194,8 @@ for consistency."*
 
 **H1.** *"Anyway to add a mail form instead of it opening up the user's client?"*
 - **Plan:** a form on the Contact page (name, email, message) that sends to info@stpeterorthodoxchurch.com.
-- **Needs a decision (Jason):** the website is static files, so a form needs something to receive it. The choices:
+- **Decided (Jason):** option 1, the Church Studio receives it. The website is static files, so a form needs
+  something to receive it. The choices were:
   1. **The Church Studio** receives it and emails it through its mail account, with Cloudflare Turnstile against spam.
      No new company, but the Studio must be reachable.
   2. **A small PHP script on the web host** (Hostinger runs PHP). Simple, but it puts code and a mail login on the host.
