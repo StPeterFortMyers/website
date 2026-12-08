@@ -28,7 +28,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | D1 | Bigger day boxes in the month view of the calendar | Done |
 | D2 | White background on the calendar; hover kept | Done |
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | To do (a page and a PDF) |
-| E1 | The live stream easy to find (it is two levels down today) | To do |
+| E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | YouTube: Jason, outside the website; the page itself under E1 |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
 | F1 | Newsletter search finds words in the issues, not only titles | To do |
@@ -157,7 +157,13 @@ a display page of Lenten and Holy Week services."*
   - "Watch live" in the top menu (or the menu's Listen & Watch going straight to it during services);
   - a "Live now" banner on every page while a service is streaming;
   - the live stream first on the Listen & Watch page.
-- **Done:** —
+- **Done (2026-12-08, website #18):**
+  - "Watch live" is now in the top menu on every page (and in the phone menu), one click from anywhere; it is lit when
+    you are on the live page.
+  - While a service is streaming, the existing red "Live now" button in the header takes its place.
+  - The live stream was already the first box on Listen & Watch.
+  - To make room, the menu's items sit a little closer together; on screens narrower than 1180 px the menu folds into
+    the Menu button (it did below 1080 px before).
 
 **E2.** *"This still needs some work. I think it has to be more intuitive. … I also think we need to organize the YouTube
 page better."*

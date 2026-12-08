@@ -414,3 +414,13 @@ def test_the_favicon_is_the_studios_cross_white_on_the_sites_blue(cfg):
     assert "#2a62bd" in svg and "#102a56" in svg and svg.count("<polygon") == 1 and "<script" not in svg
     points = re.findall(r'<polygon points="([^"]+)"', svg)[0].split()
     assert len(points) == 20 and points[0] == "22.375,14.125"                      # the Studio's cross, point for point
+
+
+def test_the_live_stream_is_in_the_menu_on_every_page(cfg):
+    """Fr. Hans's punch list E1: the live stream one click from anywhere, and lit in the menu on its own page."""
+    build.run(cfg, NOW)
+    for path in ("index.html", "calendar/index.html", "about/index.html"):
+        nav = page(cfg, path).split('<nav class="menu"', 1)[1].split("</nav>", 1)[0]
+        assert f'href="{cfg.root}/podcasts/live/"' in nav and ">Watch live</a>" in nav, path
+    nav = page(cfg, "podcasts/live/index.html").split('<nav class="menu"', 1)[1].split("</nav>", 1)[0]
+    assert f'href="{cfg.root}/podcasts/live/" aria-current="page">Watch live' in nav

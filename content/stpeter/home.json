@@ -24,6 +24,11 @@
         "key": "listen"
       },
       {
+        "label": "Watch live",
+        "url": "@live",
+        "key": "live"
+      },
+      {
         "label": "Newsletter",
         "url": "@newsletter",
         "key": "newsletter"
