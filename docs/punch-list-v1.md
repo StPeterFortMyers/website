@@ -24,7 +24,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | C6 | No growing-picture effect on the "Where would you like to begin?" boxes | Done |
 | C7 | Second box titled "The faith and parish", so the three titles line up | Done |
 | C8 | "Every week" box: a one-line description, so the boxes line up | Done |
-| C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | Done; Fr. Hans to approve the words |
+| C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | Done |
 | D1 | Bigger day boxes in the month view of the calendar | Done |
 | D2 | White background on the calendar; hover kept | Done |
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | To do (a page and a PDF) |
@@ -33,7 +33,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
 | F1 | Newsletter search finds words in the issues, not only titles | Done |
 | F2 | Each newsletter in a white box? | Needs a decision |
-| F3 | A more descriptive title than "Every issue" | Done; Fr. Hans to approve the words |
+| F3 | A more descriptive title than "Every issue" | Done |
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
 | H1 | Contact: a form on the page instead of opening the visitor's email program | To do (the Church Studio receives it) |
@@ -109,15 +109,15 @@ horizontally?"*
 **C8.** *"In 'Every week' can we reduce description to one line to make horizontals line up?"*
 - **Plan:** shorten the St. Peter News box's line (today: "The saints we remember, the week's services and parish
   news.") to one line, e.g. "The week's saints, services and news." Fr. Hans to approve the words.
-- **Done (2026-12-08, website #15):** the line is now "The week's saints, services and news." With the boxes sharing their lines
+- **Done (2026-12-08, website #15):** the line is now "The week's saints, services and news." (approved, Jason,
+  2026-12-08) With the boxes sharing their lines
   (C7), the row lines up even where the line wraps on a narrower screen.
 
 **C9.** *"Hear Fr. Hans for yourself" — "Can we change this so it is not so 'Fr. Hans centric'? Maybe latest homilies
 from Fr Hans or something like that."*
 - **Plan:** heading "Latest homilies from Fr. Hans", with the line under it about the parish's recordings rather than
   Fr. Hans himself. Fr. Hans to approve the words.
-- **Done (2026-12-08, website #15):** the heading is now "The latest homilies from Fr. Hans." (Fr. Hans's own suggestion). Fr. Hans to
-  approve, or to choose other words.
+- **Done (2026-12-08, website #15):** the heading is now "The latest homilies from Fr. Hans." (Fr. Hans's own suggestion). Approved (Jason, 2026-12-08).
 
 ## D. Calendar page
 
@@ -204,8 +204,8 @@ for consistency."*
 **F3.** *"'Every issue' title needs something a bit more descriptive."*
 - **Plan:** e.g. "All issues of St. Peter News, newest first" or "The newsletter archive". Fr. Hans to choose the words.
 - **Done (2026-12-08, website #19):** the list is now headed "All issues of St. Peter News" (with the number of
-  issues beside it), and the search box says "Search every issue". Fr. Hans to approve, or to choose other words; they
-  are one line in `home.json` (`heads.newsletter.list_heading`).
+  issues beside it), and the search box says "Search every issue". Approved (Jason, 2026-12-08). The words are one
+  line in `home.json` (`heads.newsletter.list_heading`).
 
 ## G. About
 
