@@ -17,9 +17,10 @@
 <link rel="canonical" href="{{ site_url }}{{ path }}">
 <meta property="og:url" content="{{ site_url }}{{ path }}">
 
-{% if mark %}
-<link rel="icon" href="{{ mark }}">
-{% endif %}
+{# The favicon: a white Orthodox cross on the site's blue (Fr. Hans, 2026-12-08; tools/make-favicon.py) #}
+<link rel="icon" href="{{ root }}/assets/favicon.svg?v={{ v }}" type="image/svg+xml">
+<link rel="icon" href="{{ root }}/assets/favicon-48.png?v={{ v }}" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="{{ root }}/assets/apple-touch-icon.png?v={{ v }}">
 <link rel="stylesheet" href="{{ root }}/assets/site.css?v={{ v }}">
 <script defer src="{{ root }}/assets/site.js?v={{ v }}"></script>
 {% block head %}{% endblock %}

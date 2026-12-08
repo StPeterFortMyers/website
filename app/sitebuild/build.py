@@ -152,6 +152,8 @@ def _add_files(site: Site, staging: Path, paths: list[str], report: dict) -> Non
     shutil.copytree(pages.STATIC, staging / "assets")
     if (cfg.content / "assets").is_dir():
         shutil.copytree(cfg.content / "assets", staging / "assets", dirs_exist_ok=True)
+    if (staging / "assets" / "favicon.ico").is_file():          # browsers ask for /favicon.ico by themselves
+        shutil.copy2(staging / "assets" / "favicon.ico", staging / "favicon.ico")
     if cfg.media.is_dir():
         shutil.copytree(cfg.media, staging / "media", ignore=shutil.ignore_patterns(".*"),
                         copy_function=_link_or_copy)
