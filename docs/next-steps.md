@@ -3,6 +3,8 @@
 What is still open after the launch (2026-12-05) and the move to GitHub publishing (2026-12-06). Tick an item off
 in the pull request that finishes it, with the date. Newest decisions win over this list.
 
+- **Fr. Hans's punch list v.1 (2026-12-08):** [punch-list-v1.md](punch-list-v1.md), every item with its plan and status.
+
 ## Soon
 - [x] **Two-factor sign-in for the organization** (required since 2026-12-06). Anyone added later must turn it on
       for their own account first.
