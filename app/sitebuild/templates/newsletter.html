@@ -12,15 +12,16 @@
 <section class="sec">
   <div class="wrap">
     <div class="sec-row">
-      <h2>Every issue <span class="count">{{ issues|length }}</span></h2>
-      <input class="search" type="search" placeholder="Search the newsletter" aria-label="Search the newsletter" data-filter="issues">
+      <h2>{{ head.list_heading or 'Every issue' }} <span class="count">{{ issues|length }}</span></h2>
+      <input class="search" type="search" placeholder="Search every issue" aria-label="Search every issue of the newsletter" data-filter="issues" data-index="{{ root }}/newsletter/search.json">
     </div>
     <ol class="issues" id="issues">
       {% for issue, body in issues %}
-      <li data-text="{{ (issue.title ~ ' ' ~ body|excerpt(600))|lower }}">
+      <li data-text="{{ (issue.title ~ ' ' ~ body|excerpt(600))|lower }}" data-slug="{{ issue.slug }}">
         <p class="meta"><time datetime="{{ issue.date|isodate }}">{{ issue.date|longdate }}</time></p>
         <h3><a href="{{ root }}/{{ issue.slug }}/">{{ issue.title }}</a></h3>
         <p>{{ body|excerpt(200) }}</p>
+        <p class="hit" hidden></p>
       </li>
       {% endfor %}
     </ol>

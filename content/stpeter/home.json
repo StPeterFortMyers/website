@@ -120,6 +120,7 @@
     "newsletter": {
       "kicker": "Newsletter",
       "heading": "St. Peter News",
+      "list_heading": "All issues of St. Peter News",
       "lead": "Each week: the saints we remember, the services ahead, and what's happening in the parish. The past year's issues are here.",
       "description": "The weekly newsletter of St. Peter the Apostle Orthodox Church: the saint of the day, the week's services and parish news."
     },

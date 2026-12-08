@@ -360,6 +360,8 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .eps li, .issues li { padding: 1.4rem 0; border-bottom: 1px solid var(--rule); }
 .eps h3, .issues h3 { margin: .1em 0 .3em; }
 .eps p, .issues p { margin: 0; }
+.issues .hit { margin-top: .5rem; padding-left: .8rem; border-left: 2px solid var(--gold); color: var(--muted); font-size: var(--small); }
+.issues .hit mark { background: rgba(227, 197, 127, .45); color: var(--ink); }
 .play { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--gilt); box-shadow: var(--shadow); color: var(--navy); cursor: pointer; }
 .play { transition: transform .15s; }
 .play:hover { transform: scale(1.08); }

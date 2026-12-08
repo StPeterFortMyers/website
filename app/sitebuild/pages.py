@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import calendar
 import hashlib
+import json
 import re
 from itertools import groupby
 from datetime import date, datetime, timedelta
@@ -155,6 +156,11 @@ class Pages:
             bodies = [self.body(issue) for issue in site.issues]
             yield "newsletter/index.html", page("newsletter.html", "/newsletter/", "newsletter",
                                                 issues=list(zip(site.issues, bodies)))
+            # Every word of every issue, read by the newsletter page's search the first time someone types (punch
+            # list F1); kept apart so the page itself stays light.
+            yield "newsletter/search.json", json.dumps(
+                {issue["slug"]: f"{issue.get('title', '')} {sanitize.text(body)}" for issue, body in zip(site.issues, bodies)},
+                ensure_ascii=False, separators=(",", ":"))
             for i, issue in enumerate(site.issues):
                 yield f"{issue['slug']}/index.html", self.article(
                     issue, "newsletter", bodies[i], newer=site.issues[i - 1] if i else None,

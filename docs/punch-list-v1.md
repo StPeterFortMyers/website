@@ -31,9 +31,9 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | YouTube: Jason, outside the website; the page itself under E1 |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
-| F1 | Newsletter search finds words in the issues, not only titles | To do |
+| F1 | Newsletter search finds words in the issues, not only titles | Done |
 | F2 | Each newsletter in a white box? | Needs a decision |
-| F3 | A more descriptive title than "Every issue" | To do |
+| F3 | A more descriptive title than "Every issue" | Done; Fr. Hans to approve the words |
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
 | H1 | Contact: a form on the page instead of opening the visitor's email program | To do (the Church Studio receives it) |
@@ -188,7 +188,12 @@ for consistency."*
 - **Plan:** search the words of every issue (titles, the saint, news, announcements), with the matching words shown
   under each result. It works in the visitor's browser from a small index made when the site is built: no outside
   service.
-- **Done:** —
+- **Done (2026-12-08, website #19):** the search reads every word of every issue, not only the title and the
+  first lines.
+  - Type several words and it finds the issues that have all of them, in any order, with or without accents.
+  - Under each issue found it shows the sentence where the word is, with the word highlighted.
+  - The words come from a small file the page fetches the first time someone types (about 100 KB), so the page
+    itself stays as light as before. No outside service.
 
 **F2.** *"Do we put each newsletter in white box? Not sure."*
 - **Plan:** show the list both ways (each issue as a white box with the brown band, and as plain lines) for Fr. Hans to
@@ -198,7 +203,9 @@ for consistency."*
 
 **F3.** *"'Every issue' title needs something a bit more descriptive."*
 - **Plan:** e.g. "All issues of St. Peter News, newest first" or "The newsletter archive". Fr. Hans to choose the words.
-- **Done:** —
+- **Done (2026-12-08, website #19):** the list is now headed "All issues of St. Peter News" (with the number of
+  issues beside it), and the search box says "Search every issue". Fr. Hans to approve, or to choose other words; they
+  are one line in `home.json` (`heads.newsletter.list_heading`).
 
 ## G. About
 
