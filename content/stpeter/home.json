@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "St. Peter the Apostle",
-    "sub": "Orthodox Church · Fort Myers",
+    "sub": "Orthodox Church · Fort Myers, FL",
     "full_name": "St. Peter the Apostle Orthodox Church",
     "foot_name": "St. Peter the Apostle",
     "foot_sub": "Antiochian Orthodox Church",
@@ -420,7 +420,7 @@
     },
     "listen": {
       "kicker": "Before you visit",
-      "heading": "Hear Fr. Hans for yourself.",
+      "heading": "The latest homilies from Fr. Hans.",
       "text": "Sunday homilies, the inquirers' class, and the services themselves, live and recorded.",
       "buttons": [
         {
@@ -533,7 +533,7 @@
         },
         {
           "kicker": "About",
-          "title": "The faith and the parish",
+          "title": "The faith and parish",
           "text": "What Orthodoxy is about, Fr. Hans, and the story of St. Peter.",
           "url": "@page:about",
           "go": "About St. Peter",
@@ -550,7 +550,7 @@
         {
           "kicker": "Every week",
           "title": "St. Peter News",
-          "text": "The saints we remember, the week's services and parish news.",
+          "text": "The week's saints, services and news.",
           "url": "@newsletter",
           "go": "Read the newsletter",
           "image": "candles.jpg"

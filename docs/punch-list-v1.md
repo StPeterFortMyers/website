@@ -15,16 +15,16 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | Item | In short | Status |
 |---|---|---|
 | A1 | The About page's look everywhere: cream background, white boxes, brown band on the left | Done |
-| B1 | "FL" after Fort Myers in the header, checked on phones | To do |
-| C1 | A new home page picture, not as tall | Waiting (Fr. Hans sends the picture); lower banner to do |
-| C2 | The three info boxes above the fold | To do |
+| B1 | "FL" after Fort Myers in the header, checked on phones | Done |
+| C1 | A new home page picture, not as tall | Lower banner done; waiting for Fr. Hans\'s picture |
+| C2 | The three info boxes above the fold | Done |
 | C3 | White info boxes (they are foreground); gold border on top kept | Done |
-| C4 | "This week at St. Peter" right under the picture | To do |
+| C4 | "This week at St. Peter" right under the picture | Done |
 | C5 | White background on the week's calendar; hover kept | Done |
 | C6 | No growing-picture effect on the "Where would you like to begin?" boxes | Done |
-| C7 | Second box titled "The faith and parish", so the three titles line up | To do |
-| C8 | "Every week" box: a one-line description, so the boxes line up | To do |
-| C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | To do |
+| C7 | Second box titled "The faith and parish", so the three titles line up | Done |
+| C8 | "Every week" box: a one-line description, so the boxes line up | Done |
+| C9 | "Hear Fr. Hans for yourself": less centered on Fr. Hans, e.g. "Latest homilies from Fr. Hans" | Done; Fr. Hans to approve the words |
 | D1 | Bigger day boxes in the month view of the calendar | To do |
 | D2 | White background on the calendar; hover kept | Done |
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | To do (a page and a PDF) |
@@ -62,7 +62,9 @@ boxes, left brown margin in boxes."*
 **B1.** *"Add FL after Ft Myers. Have to check this on mobile however. There might not be enough room."*
 - **Plan:** the line under the name becomes "Orthodox Church · Fort Myers, FL" (`home.json` → `site.sub`). Check at
   phone widths (320, 375 and 390 px). If it doesn't fit, shorten it on small screens only.
-- **Done:** —
+- **Done (2026-12-08, website #15):** the header reads "Orthodox Church · Fort Myers, FL". Checked at every phone width from 320 to 430 px:
+  it fits beside the Menu button down to 357 px (the button is a little narrower on small phones); on the very smallest
+  phones (356 px and under, which already happened before) only the name shows.
 
 ## C. Home page
 
@@ -70,12 +72,14 @@ boxes, left brown margin in boxes."*
 - **Plan:** a lower banner, so the info boxes come above the fold (C2), with a new picture.
 - **Decided:** Fr. Hans sends the picture. The lower banner comes with the home page changes; the picture goes in
   when it arrives.
-- **Done:** —
+- **Done (2026-12-08, website #15):** the banner is lower: about 540 px at most instead of 760, so the page starts with the welcome and
+  the times. Fr. Hans's new picture goes in when it comes (it is one line in `home.json`).
 
 **C2.** *"Move three info boxes to above the fold."*
 - **Plan:** follows from C1. Every Sunday, Where and First time? are visible without scrolling on a laptop (about
   800 px high) and as high as possible on a phone.
-- **Done:** —
+- **Done (2026-12-08, website #15):** on a laptop screen (1440 × 800) the three boxes are now whole above the fold. On a phone the
+  Sunday times box is in the first screen.
 
 **C3.** *"Should info box background be white since it is a foreground box? Border on top is OK I think."*
 - **Plan:** yes: white boxes (A1), keeping the gold border on top as Fr. Hans likes it.
@@ -83,7 +87,8 @@ boxes, left brown margin in boxes."*
 
 **C4.** *"This week at St. Peter" — "Move up below image (info boxes will be moved up)"*
 - **Plan:** the week's services come straight after the banner and the info boxes.
-- **Done:** —
+- **Done (2026-12-08, website #15):** with the lower banner, the week's services follow straight after the three boxes, about 700 px
+  higher on the page than before.
 
 **C5.** *"White background on calendar, hover color good."*
 - **Plan:** the week's list on a white box; the hover color kept.
@@ -97,18 +102,22 @@ indicates a live link."*
 **C7.** *"Can we change second box to 'The faith and parish' in order to have the text in all three boxes line up
 horizontally?"*
 - **Plan:** retitle it "The faith and parish", and check that the three titles and their texts line up across each row.
-- **Done:** —
+- **Done (2026-12-08, website #15):** retitled "The faith and parish". Also, so the boxes line up whatever their words, the boxes in a row
+  now share their lines: the labels, the titles, the texts and the links each line up across the row, even when one
+  box's text is longer.
 
 **C8.** *"In 'Every week' can we reduce description to one line to make horizontals line up?"*
 - **Plan:** shorten the St. Peter News box's line (today: "The saints we remember, the week's services and parish
   news.") to one line, e.g. "The week's saints, services and news." Fr. Hans to approve the words.
-- **Done:** —
+- **Done (2026-12-08, website #15):** the line is now "The week's saints, services and news." With the boxes sharing their lines
+  (C7), the row lines up even where the line wraps on a narrower screen.
 
 **C9.** *"Hear Fr. Hans for yourself" — "Can we change this so it is not so 'Fr. Hans centric'? Maybe latest homilies
 from Fr Hans or something like that."*
 - **Plan:** heading "Latest homilies from Fr. Hans", with the line under it about the parish's recordings rather than
   Fr. Hans himself. Fr. Hans to approve the words.
-- **Done:** —
+- **Done (2026-12-08, website #15):** the heading is now "The latest homilies from Fr. Hans." (Fr. Hans's own suggestion). Fr. Hans to
+  approve, or to choose other words.
 
 ## D. Calendar page
 

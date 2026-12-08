@@ -103,7 +103,7 @@ address { font-style: normal; }
 .band { padding: clamp(3rem, 8vw, 5.5rem) 0 clamp(2.5rem, 6vw, 4rem); border-bottom: 3px solid var(--gold);
   background: radial-gradient(60% 120% at 88% 0%, rgba(227, 197, 127, .17), transparent 60%), var(--band); }
 .band h1 { max-width: 18em; }
-.hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(82vh, 760px); padding: 5rem 0 9.5rem; overflow: hidden;
+.hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(58vh, 540px); padding: 3.5rem 0 7.5rem; overflow: hidden;
   border-bottom: 3px solid var(--gold); }
 .hero-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
@@ -234,6 +234,14 @@ address { font-style: normal; }
 .tile.pic:hover::before { opacity: .88; }
 .tile.pic b { font-size: 1.7rem; }
 .tile.pic .more { margin-top: 0; padding-top: .3rem; }
+/* Picture boxes side by side line up their words row by row (punch list C7, C8): each box shares the row's lines, a
+   space for the picture, then the label, title, text and link, whatever the length of each box's text. */
+@supports (grid-template-rows: subgrid) {
+  .tiles:has(.pic) { grid-auto-rows: minmax(7.5rem, auto) auto auto 1fr auto; row-gap: 0; }
+  .tile.pic { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: .5rem; min-height: 0; margin-bottom: 1.2rem; }
+  .tile.pic > .kicker { grid-row: 2; } .tile.pic > b { grid-row: 3; } .tile.pic > span:not(.kicker, .more) { grid-row: 4; }
+  .tile.pic > .more { grid-row: 5; }
+}
 
 /* a line of Scripture */
 .quote { text-align: center; }
@@ -410,10 +418,11 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .brand b { font-size: clamp(1rem, .1rem + 4.4vw, 1.4rem); text-wrap: balance; }   /* the full name fits beside Menu */
   .brand small { font-size: .625rem; letter-spacing: .04em; white-space: nowrap; }
 }
-@media (max-width: 380px) {
+@media (max-width: 400px) {
   .brand small { font-size: .5625rem; letter-spacing: .02em; }
+  .menu-btn { padding-inline: .9em; }               /* room for "Fort Myers, FL" beside it (punch list B1) */
 }
-@media (max-width: 340px) {
+@media (max-width: 356px) {
   .brand small { display: none; }                  /* the smallest phones: the name alone */
   .art { max-width: 160px; }
 }
