@@ -33,7 +33,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
 | F1 | Newsletter search finds words in the issues, not only titles | Done |
-| F2 | Each newsletter in a white box? | Waiting: Fr. Hans to choose A (lines) or B (white boxes) |
+| F2 | Each newsletter in a white box? | Done (B, white boxes) |
 | F3 | A more descriptive title than "Every issue" | Done |
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
@@ -208,7 +208,10 @@ for consistency."*
   choose.
 - **Needs a decision:** Fr. Hans, after seeing both. Sent in report 1 (2026-12-08) as screenshot 7: A, plain lines as
   today; B, each issue in a white box with the brown band.
-- **Done:** —
+- **Decided:** B (Jason, 2026-12-08).
+- **Done (2026-12-08, website #22):** every issue on the Newsletter page is now a white box with the brown band on
+  the left, like the boxes on every other page, with a little space between them. Search works as before: the
+  sentence that matches shows inside the issue's box. Checked on a computer and a phone.
 
 **F3.** *"'Every issue' title needs something a bit more descriptive."*
 - **Plan:** e.g. "All issues of St. Peter News, newest first" or "The newsletter archive". Fr. Hans to choose the words.
@@ -264,7 +267,7 @@ something."*
 
 ## Where the work stands (2026-12-08, for whoever picks it up next)
 
-Done and live: A1, B1, C2–C9, D1, D2, E1, E3, F1, F3, G1, J1 (website #11–#20). Wording of C8, C9 and F3 approved
+Done and live: A1, B1, C2–C9, D1, D2, E1, E3, F1, F2, F3, G1, J1 (website #11–#20, #22). Wording of C8, C9 and F3 approved
 by Jason.
 
 Next, in order:
@@ -273,8 +276,7 @@ Next, in order:
    - a Church Studio decision (a public endpoint that accepts messages, rate-limited, emails them to
      info@stpeterorthodoxchurch.com through the Studio's mail account, keeps no copy beyond the log).
    The email address stays on the Contact page.
-2. **F2**, when Fr. Hans chooses: B is a few lines of CSS (`.issues li` as a box with `--box-band`, as in the
-   screenshot); A is no change.
+2. ~~**F2**~~: done (B, website #22).
 3. **C1**, when the photo comes: make it a JPEG wide enough for the banner (about 2400 px), metadata removed,
    under 1 MiB; put it in `content/stpeter/assets/` and point `home.json` → `hero.image` at it.
 4. **D3**, once the services are in the calendar and Fr. Hans says when: a "Great Lent and Holy Week" page built from

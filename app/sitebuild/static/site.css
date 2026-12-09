@@ -357,7 +357,9 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .follow-menu button { justify-self: start; padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
 .follow-menu p { margin: 0; color: #5d6679; font-size: .875rem; line-height: 1.45; }
 .eps li { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; }
-.eps li, .issues li { padding: 1.4rem 0; border-bottom: 1px solid var(--rule); }
+.eps li { padding: 1.4rem 0; border-bottom: 1px solid var(--rule); }
+.issues { display: grid; gap: .9rem; }   /* each issue a white box with the brown band (punch list F2, B) */
+.issues li { padding: 1.2rem 1.4rem; border-left: var(--box-band); border-radius: var(--box-radius); background: var(--box); box-shadow: var(--shadow); }
 .eps h3, .issues h3 { margin: .1em 0 .3em; }
 .eps p, .issues p { margin: 0; }
 .issues .hit { margin-top: .5rem; padding-left: .8rem; border-left: 2px solid var(--gold); color: var(--muted); font-size: var(--small); }
