@@ -19,18 +19,17 @@ Semantron now puts them in the JSON copy of each feed (`feeds/<show>.json`), whi
 2. **On an episode's page**, under the show notes:
    - **its files** under the show's heading ("Class notes"): each a download link with its title, kind and size.
      The files stay on podcasts.semantron.app and are never copied here;
-   - **its video**: a **Watch this class on YouTube** button. For a YouTube video the player opens in the page only
-     when pressed (youtube-nocookie, as on the Live page), so nothing of YouTube's loads before; any other web
-     address is a plain link.
+   - **its video**, as on the old class pages: under **Watch on YouTube**, a plain link to this class's video and
+     one to the show's playlist. Nothing of YouTube's is shown or loaded on the page (Jason, 2026-12-09).
 3. **On the show's page:** a **Watch on YouTube** link to the show's playlist, when Semantron gives one.
 4. **Any show** gets them when its switches are on in Semantron, not only the class.
 5. **When the JSON copy can't be read** or has none of these, the pages are built as now, without them. It never
    stops a publish.
-6. Only `https` addresses are used; nothing new loads from another site before the visitor presses something.
+6. Only `https` addresses are used; nothing new loads from another site.
 
 ## Notes
-- **Words to approve (Fr. Hans):** the button "Watch this class on YouTube" (for the homilies: "Watch on YouTube"),
-  and the playlist link "Watch on YouTube: all classes".
+- **Words to approve (Fr. Hans):** the heading "Watch on YouTube" with the links "This class" and "All classes" (for
+  other shows: "This episode", "All episodes"), and the show page's "Watch on YouTube: all classes".
 - **Built in** `app/sitebuild/podcasts.py` (the episode id from the RSS, and reading the JSON extras),
   `build.py` (fetching the JSON beside each feed), `templates/episode.html` and `show.html`, with tests in
   `tests/`. Styled with the site's existing box and button rules (decision 0048, punch list A1).

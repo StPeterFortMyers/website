@@ -447,10 +447,11 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     assert "Class-4-notes.pdf" in ep and "Class 4 notes" in ep and "PDF · 240 KB" in ep
     assert "A short prayer rule" in ep and "Word · 1.3 MB" in ep
     assert "javascript:" not in ep and "Not a file" not in ep
-    # the video: nothing of YouTube's loads until pressed; the button says what it is
-    assert 'data-video="https://www.youtube-nocookie.com/embed/AbCdEf12345?autoplay=1&amp;rel=0&amp;playsinline=1"' in ep
-    assert 'href="https://www.youtube.com/watch?v=AbCdEf12345"' in ep and "Watch this class on YouTube" in ep
-    assert "<iframe" not in ep and "ZZZZZZZZZZZ" not in ep
+    # the video and the playlist: plain links to YouTube, nothing of YouTube's loaded on the page
+    assert "<h2>Watch on YouTube</h2>" in ep and 'href="https://www.youtube.com/watch?v=AbCdEf12345"' in ep
+    assert "This class" in ep and "All classes" in ep and "PLclassesOnly" in ep
+    assert "youtube-nocookie" not in ep and "<iframe" not in ep and "data-video" not in ep and "ZZZZZZZZZZZ" not in ep
+    assert ep.index("Watch on YouTube") < ep.index("Class notes")          # as on the old class pages
     # the show page: the playlist, once, and never a javascript: address
     show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
     assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in show and "javascript:" not in show
@@ -478,6 +479,4 @@ def test_the_json_copy_is_matched_by_id_and_bad_data_is_skipped():
     assert podcasts.add_extras(show, {"items": [{"id": "c4", "_semantron": {"video": "http://insecure.example/v"}}]}) == 0
     ep = show.episodes[0]
     assert ep.guid == "c4" and ep.video == "" and ep.files == []
-    assert podcasts.youtube_id("https://youtu.be/AbCdEf12345?t=30") == "AbCdEf12345"
-    assert podcasts.youtube_id("https://evil.example/watch?v=AbCdEf12345") == ""
     assert podcasts.size(245760) == "240 KB" and podcasts.size(0) == ""

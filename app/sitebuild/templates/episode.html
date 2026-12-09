@@ -21,20 +21,19 @@
   {% endcall %}
   <section class="sec">
     <div class="wrap narrow">
-      {% if ep.video %}{% set vid = ep.video|youtube %}
-      {% if vid %}
-      {# Decision 0054: nothing of YouTube's loads until the visitor presses the button (as on the Live page). #}
-      <div class="stage" id="stage">
-        <a class="poster" href="https://www.youtube.com/watch?v={{ vid }}" data-video="https://www.youtube-nocookie.com/embed/{{ vid }}?autoplay=1&amp;rel=0&amp;playsinline=1" data-title="{{ ep.title }}" rel="noopener">
-          <span class="poster-title">{{ ep.title }}</span>
-          <span class="btn gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch this {{ show.noun }} on YouTube</span>
-        </a>
-      </div>
-      {% else %}
-      <p class="actions"><a class="btn ghost" href="{{ ep.video }}" rel="noopener">Watch this {{ show.noun }}</a></p>
-      {% endif %}
-      {% endif %}
       <div class="prose">{{ ep.html|rich }}</div>
+      {% if ep.video or show.watch %}
+      {# Decision 0054: plain links to YouTube, as on the old class pages; nothing of YouTube's loads here. #}
+      <div class="files">
+        <h2>Watch on {{ show.watch[0].label if show.watch else 'YouTube' }}</h2>
+        <ul class="recent">
+          {% if ep.video %}<li><a href="{{ ep.video }}" rel="noopener">This {{ show.noun }}<span class="meta">{{ ep.title }}</span></a></li>{% endif %}
+          {% for w in show.watch %}
+          <li><a href="{{ w.url }}" rel="noopener">All {{ 'classes' if show.noun == 'class' else 'episodes' }}<span class="meta">The playlist on {{ w.label }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
       {% if ep.files %}
       <div class="files">
         <h2>{{ show.files_heading or 'Downloads' }}</h2>
