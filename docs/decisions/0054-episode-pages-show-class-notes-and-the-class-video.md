@@ -1,8 +1,8 @@
 # 0054. Episode pages show class notes and the class video
 
-- **Status:** Proposed
+- **Status:** Accepted (Jason, 2026-12-09)
 - **Date:** 2026-12-09
-- **Depends on:** Semantron decision 0051 (the JSON feed carries class notes and episode videos), installed.
+- **Depends on:** Semantron decision 0051 (the JSON feed carries class notes and episode videos; Publisher 4.21.0), installed.
 
 ## Context
 Before this website, each catechumen class's page (built by Semantron) offered the class notes to download and a
