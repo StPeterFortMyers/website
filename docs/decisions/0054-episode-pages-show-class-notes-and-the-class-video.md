@@ -1,0 +1,39 @@
+# 0054. Episode pages show class notes and the class video
+
+- **Status:** Proposed
+- **Date:** 2026-12-09
+- **Depends on:** Semantron decision 0051 (the JSON feed carries class notes and episode videos), installed.
+
+## Context
+Before this website, each catechumen class's page (built by Semantron) offered the class notes to download and a
+link to the class's video on YouTube. They were never in the podcast's RSS feed, on purpose: podcast apps don't use
+them. This website reads the RSS feed (0048, 0051), so since it went live the class pages have had neither. Catechumens
+following the class from home need both.
+
+Semantron now puts them in the JSON copy of each feed (`feeds/<show>.json`), which it publishes for parish websites.
+
+## Decision
+1. **The episodes still come from the RSS feed**, exactly as now. The build also reads the JSON copy beside each
+   feed (the same address ending `.json`), only for these extras: the episode's files and video, the heading for
+   the files, and the show's playlist. Episodes are matched by their id (the RSS `guid` is the JSON `id`).
+2. **On an episode's page**, under the show notes:
+   - **its files** under the show's heading ("Class notes"): each a download link with its title, kind and size.
+     The files stay on podcasts.semantron.app and are never copied here;
+   - **its video**: a **Watch this class on YouTube** button. For a YouTube video the player opens in the page only
+     when pressed (youtube-nocookie, as on the Live page), so nothing of YouTube's loads before; any other web
+     address is a plain link.
+3. **On the show's page:** a **Watch on YouTube** link to the show's playlist, when Semantron gives one.
+4. **Any show** gets them when its switches are on in Semantron, not only the class.
+5. **When the JSON copy can't be read** or has none of these, the pages are built as now, without them. It never
+   stops a publish.
+6. Only `https` addresses are used; nothing new loads from another site before the visitor presses something.
+
+## Notes
+- **Words to approve (Fr. Hans):** the button "Watch this class on YouTube" (for the homilies: "Watch on YouTube"),
+  and the playlist link "Watch on YouTube: all classes".
+- **Built in** `app/sitebuild/podcasts.py` (the episode id from the RSS, and reading the JSON extras),
+  `build.py` (fetching the JSON beside each feed), `templates/episode.html` and `show.html`, with tests in
+  `tests/`. Styled with the site's existing box and button rules (decision 0048, punch list A1).
+- **Before building:** check in the Publisher that past classes still have their files and video links. Any that
+  are missing are re-added there, not here.
+- The held drafts for the contact form and the DNS move will take the next numbers.
