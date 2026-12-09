@@ -436,3 +436,48 @@ def test_the_newsletter_search_reads_every_word_of_every_issue(cfg):
     words = json.loads((cfg.out / "site" / "newsletter" / "search.json").read_text(encoding="utf-8"))
     assert words and all(f'data-slug="{slug}"' in listing for slug in words)
     assert "All issues of St. Peter News" in listing
+
+
+def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
+    """Decision 0054: the JSON copy beside the feed adds the class notes and the class video; only https is used."""
+    result = build.run(cfg, NOW)
+    assert not result["problems"]                     # the homilies have no JSON copy here: not a problem
+    ep = page(cfg, "podcasts/st-peter-catechumen-classes/04-praying-with-attention/index.html")
+    assert "<h2>Class notes</h2>" in ep
+    assert "Class-4-notes.pdf" in ep and "Class 4 notes" in ep and "PDF · 240 KB" in ep
+    assert "A short prayer rule" in ep and "Word · 1.3 MB" in ep
+    assert "javascript:" not in ep and "Not a file" not in ep
+    # the video: nothing of YouTube's loads until pressed; the button says what it is
+    assert 'data-video="https://www.youtube-nocookie.com/embed/AbCdEf12345?autoplay=1&amp;rel=0&amp;playsinline=1"' in ep
+    assert 'href="https://www.youtube.com/watch?v=AbCdEf12345"' in ep and "Watch this class on YouTube" in ep
+    assert "<iframe" not in ep and "ZZZZZZZZZZZ" not in ep
+    # the show page: the playlist, once, and never a javascript: address
+    show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
+    assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in show and "javascript:" not in show
+    # the homilies have no JSON copy: their pages are as before
+    homily = page(cfg, "podcasts/homilies-of-father-hans/index.html")
+    assert "Watch on YouTube: all" not in homily
+
+
+def test_a_playlist_already_in_follow_links_is_not_repeated(cfg, tmp_path):
+    content = tmp_path / "content"
+    shutil.copytree(CONTENT, content)
+    home = json.loads((content / "home.json").read_text(encoding="utf-8"))
+    home.setdefault("shows", {})["st-peter-catechumen-classes"] = {
+        "listen": [{"label": "YouTube", "url": "https://www.youtube.com/playlist?list=PLclassesOnly"}], "more": []}
+    (content / "home.json").write_text(json.dumps(home), encoding="utf-8")
+    cfg.content = content
+    build.run(cfg, NOW)
+    show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
+    assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" not in show
+
+
+def test_the_json_copy_is_matched_by_id_and_bad_data_is_skipped():
+    show = podcasts.parse((FX / "catechumen.xml").read_bytes())
+    assert podcasts.add_extras(show, None) == 0 and podcasts.add_extras(show, {"items": "nonsense"}) == 0
+    assert podcasts.add_extras(show, {"items": [{"id": "c4", "_semantron": {"video": "http://insecure.example/v"}}]}) == 0
+    ep = show.episodes[0]
+    assert ep.guid == "c4" and ep.video == "" and ep.files == []
+    assert podcasts.youtube_id("https://youtu.be/AbCdEf12345?t=30") == "AbCdEf12345"
+    assert podcasts.youtube_id("https://evil.example/watch?v=AbCdEf12345") == ""
+    assert podcasts.size(245760) == "240 KB" and podcasts.size(0) == ""

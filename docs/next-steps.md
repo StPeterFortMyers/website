@@ -6,6 +6,11 @@ in the pull request that finishes it, with the date. Newest decisions win over t
 - **Fr. Hans's punch list v.1 (2026-12-08):** [punch-list-v1.md](punch-list-v1.md), every item with its plan and status.
 
 ## Soon
+- [ ] **Class notes and class videos (decision 0054).** The site shows them as soon as Semantron's JSON feeds carry
+      them: install **Publisher 4.21.0** (Semantron decision 0051), let it write the feeds once, then open a past
+      catechumen class on the website: **Class notes** under the description and **Watch this class on YouTube**
+      above it. A class without them: check its files and video address in the Publisher (Files and Watch on
+      switched on for the show).
 - [x] **Two-factor sign-in for the organization** (required since 2026-12-06). Anyone added later must turn it on
       for their own account first.
 - [ ] **Remove the Publisher's old destinations** (Semantron → Settings → Web host): the one that published into

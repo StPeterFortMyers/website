@@ -23,6 +23,10 @@
       <p class="actions">{{ play(show, show.episodes[0], "Play the latest", "btn gold") }}</p>
       {% endif %}
       {{ follow(show, apps) }}
+      {% set listed = ((apps.listen or []) + (apps.more or []))|map(attribute='url')|list %}
+      {% for w in show.watch if w.url not in listed %}
+      <p class="actions"><a class="btn ghost" href="{{ w.url }}" rel="noopener">Watch on {{ w.label }}: all {{ 'classes' if show.noun == 'class' else 'episodes' }}</a></p>
+      {% endfor %}
     </div>
     {% if show.image %}<img class="cover" src="{{ show.image }}" alt="{{ show.title }} cover art" width="280" height="280">{% endif %}
   </div>
