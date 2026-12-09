@@ -168,7 +168,7 @@
     });
   }
 
-  // Live and episode pages: a YouTube player opens only when asked for, so nothing of YouTube's loads before
+  // Live: a YouTube player opens only when asked for, so nothing of YouTube's loads before
   const stage = $("#stage");
   if (stage) {
     document.addEventListener("click", event => {
@@ -177,7 +177,7 @@
       event.preventDefault();
       const frame = document.createElement("iframe");
       frame.src = link.dataset.video;
-      frame.title = link.dataset.title || "Live stream";
+      frame.title = "Live stream";
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       stage.replaceChildren(frame);
       stage.scrollIntoView({ block: "nearest" });

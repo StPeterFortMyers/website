@@ -184,16 +184,6 @@ def _extension(url: str) -> str:
     return name.rsplit(".", 1)[-1].upper() if "." in name else "File"
 
 
-_YOUTUBE = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|live/|shorts/|embed/)|youtu\.be/)"
-                      r"([A-Za-z0-9_-]{6,20})(?:[?&#/].*)?$")
-
-
-def youtube_id(url: str) -> str:
-    """The video id of a YouTube address, or "" for anything else."""
-    found = _YOUTUBE.match(url or "")
-    return found[1] if found else ""
-
-
 def size(n: int) -> str:
     """A file's size for people: 240 KB, 1.3 MB."""
     if not n:
