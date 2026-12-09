@@ -97,6 +97,7 @@ class Pages:
 
         env.filters.update(
             inline=links.inline, href=links.url, day=dates.day, pic=picture, excerpt=sanitize.text, duration=podcasts.duration,
+            filesize=podcasts.size, youtube=podcasts.youtube_id,
             rich=lambda v: Markup(links.media(sanitize.html(v))),
             longdate=lambda v: dates.long(d) if (d := as_date(v)) else "",
             shortdate=lambda v: dates.short(d) if (d := as_date(v)) else "",

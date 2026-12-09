@@ -84,6 +84,13 @@ class Site:
                     self.shows.append(podcasts.parse(body, url))
             except (ValueError, SyntaxError) as exc:     # ET.ParseError is a SyntaxError
                 fetcher.problem(url, exc)
+                continue
+            if body and url.endswith(".xml"):
+                # Decision 0054: the JSON copy beside the feed adds each episode's files (class notes) and video.
+                # Optional: a show without one, or a JSON copy that can't be read, is built as before, unreported.
+                said = len(fetcher.problems)
+                podcasts.add_extras(self.shows[-1], fetcher.json(url[:-4] + ".json", max_age=300))
+                del fetcher.problems[said:]
 
         self.pages = {p["slug"]: p for p in self.store.all("pages")
                       if p.get("status") != "draft" and self._free(p.get("slug"))}

@@ -1,0 +1,35 @@
+{
+ "version": "https://jsonfeed.org/version/1.1",
+ "title": "St. Peter Catechumen Classes",
+ "feed_url": "https://podcasts.semantron.app/stpeter/feeds/st-peter-catechumen-classes.json",
+ "_semantron": {
+  "schema": "semantron-podcast/1",
+  "slug": "st-peter-catechumen-classes",
+  "rss": "https://podcasts.semantron.app/stpeter/feeds/st-peter-catechumen-classes.xml",
+  "files_heading": "Class notes",
+  "watch": [
+   {"label": "YouTube", "url": "https://www.youtube.com/playlist?list=PLclassesOnly"},
+   {"label": "Bad", "url": "javascript:alert(1)"}
+  ]
+ },
+ "items": [
+  {
+   "id": "c4",
+   "url": "https://stpeterorthodoxchurch.com/podcasts/st-peter-catechumen-classes/04-praying-with-attention/",
+   "title": "04 - Praying with Attention",
+   "content_html": "<p>How do you pray when your mind keeps wandering?</p>",
+   "attachments": [{"url": "https://podcasts.semantron.app/stpeter/episodes/st-peter-catechumen-classes/class.mp3", "mime_type": "audio/mpeg"}],
+   "_semantron": {
+    "slug": "04-praying-with-attention",
+    "transcripts": [],
+    "files": [
+     {"url": "https://podcasts.semantron.app/stpeter/files/st-peter-catechumen-classes/Class-4-notes.pdf", "title": "Class 4 notes", "mime_type": "application/pdf", "size_in_bytes": 245760},
+     {"url": "https://podcasts.semantron.app/stpeter/files/st-peter-catechumen-classes/Prayer-rule.docx", "title": "A short prayer rule", "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "size_in_bytes": 1363149},
+     {"url": "javascript:alert(1)", "title": "Not a file", "mime_type": "application/pdf", "size_in_bytes": 1}
+    ],
+    "video": "https://www.youtube.com/watch?v=AbCdEf12345"
+   }
+  },
+  {"id": "not-in-the-rss", "_semantron": {"slug": "x", "transcripts": [], "video": "https://www.youtube.com/watch?v=ZZZZZZZZZZZ"}}
+ ]
+}

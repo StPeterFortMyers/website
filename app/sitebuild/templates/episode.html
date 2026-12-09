@@ -21,7 +21,30 @@
   {% endcall %}
   <section class="sec">
     <div class="wrap narrow">
+      {% if ep.video %}{% set vid = ep.video|youtube %}
+      {% if vid %}
+      {# Decision 0054: nothing of YouTube's loads until the visitor presses the button (as on the Live page). #}
+      <div class="stage" id="stage">
+        <a class="poster" href="https://www.youtube.com/watch?v={{ vid }}" data-video="https://www.youtube-nocookie.com/embed/{{ vid }}?autoplay=1&amp;rel=0&amp;playsinline=1" data-title="{{ ep.title }}" rel="noopener">
+          <span class="poster-title">{{ ep.title }}</span>
+          <span class="btn gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch this {{ show.noun }} on YouTube</span>
+        </a>
+      </div>
+      {% else %}
+      <p class="actions"><a class="btn ghost" href="{{ ep.video }}" rel="noopener">Watch this {{ show.noun }}</a></p>
+      {% endif %}
+      {% endif %}
       <div class="prose">{{ ep.html|rich }}</div>
+      {% if ep.files %}
+      <div class="files">
+        <h2>{{ show.files_heading or 'Downloads' }}</h2>
+        <ul class="recent">
+          {% for f in ep.files %}
+          <li><a href="{{ f.url }}" rel="noopener">{{ f.title }}<span class="meta">{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}</span></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
       {% if transcript %}
       <details class="transcript">
         <summary>Read the transcript</summary>

@@ -26,6 +26,9 @@ class Episode:
     keywords: str
     transcript: str                             # a WebVTT address, or ""
     image: str
+    guid: str = ""                              # the RSS guid; the JSON copy's item id
+    files: list[dict] = field(default_factory=list)   # from the JSON copy (decision 0054): url, title, kind, size
+    video: str = ""                             # from the JSON copy: the episode's video
 
 
 @dataclass
@@ -38,6 +41,13 @@ class Show:
     feed_url: str
     author: str = ""
     episodes: list[Episode] = field(default_factory=list)
+    files_heading: str = ""                     # from the JSON copy: e.g. "Class notes"
+    watch: list[dict] = field(default_factory=list)   # from the JSON copy: the show's playlist, label and url
+
+    @property
+    def noun(self) -> str:
+        """What one episode is called in buttons: "class" for the classes, else "episode"."""
+        return "class" if "class" in self.title.lower() else "episode"
 
 
 def parse(xml: bytes, feed_url: str = "") -> Show:
@@ -69,7 +79,8 @@ def parse(xml: bytes, feed_url: str = "") -> Show:
             title=title, slug=slug, link=link, date=when, audio=audio, duration=_seconds(_text(item, "itunes:duration")),
             number=_text(item, "itunes:episode") or _text(item, "podcast:episode"),
             html=_text(item, "content:encoded") or _text(item, "description"),
-            keywords=_text(item, "itunes:keywords"), transcript=vtt, image=_web(_attr(item, "itunes:image", "href"))))
+            keywords=_text(item, "itunes:keywords"), transcript=vtt, image=_web(_attr(item, "itunes:image", "href")),
+            guid=_text(item, "guid")))
     show.episodes.sort(key=lambda e: e.date, reverse=True)
     return show
 
@@ -130,3 +141,63 @@ def paragraphs(vtt: str, target: int = 650) -> list[str]:
     if current:
         out.append(current)
     return out
+
+
+KINDS = {"application/pdf": "PDF", "application/epub+zip": "EPUB", "application/msword": "Word",
+         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "Word",
+         "application/vnd.oasis.opendocument.text": "OpenDocument", "application/rtf": "RTF"}
+
+
+def add_extras(show: Show, data: object) -> int:
+    """The JSON copy of the feed (Semantron's podcast-json.v1): the page-only extras of decision 0054, the episodes'
+    files and videos and the show's files heading and playlist. Matched by id; only https addresses are kept.
+    Returns how many episodes gained something. Anything unexpected is skipped, never fatal."""
+    if not isinstance(data, dict):
+        return 0
+    ext = data.get("_semantron") if isinstance(data.get("_semantron"), dict) else {}
+    show.files_heading = str(ext.get("files_heading") or "").strip()
+    show.watch = [{"label": str(w.get("label") or "YouTube").strip(), "url": w["url"]}
+                  for w in ext.get("watch") or [] if isinstance(w, dict) and _https(w.get("url"))]
+    by_id = {e.guid: e for e in show.episodes if e.guid}
+    gained = 0
+    for item in data.get("items") or []:
+        if not isinstance(item, dict) or str(item.get("id") or "") not in by_id:
+            continue
+        ep, extra = by_id[str(item["id"])], item.get("_semantron") or {}
+        if not isinstance(extra, dict):
+            continue
+        ep.files = [{"url": f["url"], "title": str(f.get("title") or "").strip() or "Download",
+                     "kind": KINDS.get(str(f.get("mime_type") or ""), _extension(f["url"])),
+                     "size": f.get("size_in_bytes") if isinstance(f.get("size_in_bytes"), int) else 0}
+                    for f in extra.get("files") or [] if isinstance(f, dict) and _https(f.get("url"))]
+        ep.video = extra["video"] if _https(extra.get("video")) else ""
+        gained += bool(ep.files or ep.video)
+    return gained
+
+
+def _https(url: object) -> bool:
+    return isinstance(url, str) and url.startswith("https://") and len(url) > len("https://")
+
+
+def _extension(url: str) -> str:
+    name = urlsplit(url).path.rsplit("/", 1)[-1]
+    return name.rsplit(".", 1)[-1].upper() if "." in name else "File"
+
+
+_YOUTUBE = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|live/|shorts/|embed/)|youtu\.be/)"
+                      r"([A-Za-z0-9_-]{6,20})(?:[?&#/].*)?$")
+
+
+def youtube_id(url: str) -> str:
+    """The video id of a YouTube address, or "" for anything else."""
+    found = _YOUTUBE.match(url or "")
+    return found[1] if found else ""
+
+
+def size(n: int) -> str:
+    """A file's size for people: 240 KB, 1.3 MB."""
+    if not n:
+        return ""
+    if n < 1024 * 1024:
+        return f"{max(1, round(n / 1024))} KB"
+    return f"{n / 1024 / 1024:.1f} MB"
