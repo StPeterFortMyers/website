@@ -383,6 +383,7 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .reading { background: #fff; border-radius: 6px; box-shadow: var(--shadow); padding: clamp(24px, 4.5vw, 52px); }
 .reading .extra { background: #fff; box-shadow: none; border: 1px solid var(--rule); border-left: var(--box-band); }
 .reading .search { background: #fff; }
+.reading.narrow { max-width: 940px; }                     /* episode pages: a little wider than other narrow pages */
 @media (max-width: 640px) { .reading { margin-inline: 10px; } }
 
 /* an episode's video, playlist and downloads (decision 0054): the site's box, one row per link */
