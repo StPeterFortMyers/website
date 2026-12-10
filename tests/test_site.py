@@ -443,15 +443,15 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     result = build.run(cfg, NOW)
     assert not result["problems"]                     # the homilies have no JSON copy here: not a problem
     ep = page(cfg, "podcasts/st-peter-catechumen-classes/04-praying-with-attention/index.html")
-    assert "<h2>Class notes</h2>" in ep
+    assert '<h2 class="kicker">Downloads</h2>' in ep
     assert "Class-4-notes.pdf" in ep and "Class 4 notes" in ep and "PDF · 240 KB" in ep
     assert "A short prayer rule" in ep and "Word · 1.3 MB" in ep
     assert "javascript:" not in ep and "Not a file" not in ep
     # the video and the playlist: plain links to YouTube, nothing of YouTube's loaded on the page
-    assert "<h2>Watch on YouTube</h2>" in ep and 'href="https://www.youtube.com/watch?v=AbCdEf12345"' in ep
+    assert '<h2 class="kicker">Watch on YouTube</h2>' in ep and 'href="https://www.youtube.com/watch?v=AbCdEf12345"' in ep
     assert "This class" in ep and "All classes" in ep and "PLclassesOnly" in ep
     assert "youtube-nocookie" not in ep and "<iframe" not in ep and "data-video" not in ep and "ZZZZZZZZZZZ" not in ep
-    assert ep.index("Watch on YouTube") < ep.index("Class notes")          # as on the old class pages
+    assert ep.index("Watch on YouTube") < ep.index("Downloads")            # as on the old class pages
     # the show page: the playlist, once, and never a javascript: address
     show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
     assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in show and "javascript:" not in show

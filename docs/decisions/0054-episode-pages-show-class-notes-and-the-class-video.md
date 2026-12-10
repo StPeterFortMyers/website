@@ -17,10 +17,12 @@ Semantron now puts them in the JSON copy of each feed (`feeds/<show>.json`), whi
    feed (the same address ending `.json`), only for these extras: the episode's files and video, the heading for
    the files, and the show's playlist. Episodes are matched by their id (the RSS `guid` is the JSON `id`).
 2. **On an episode's page**, under the show notes:
-   - **its files** under the show's heading ("Class notes"): each a download link with its title, kind and size.
+   - **its files** (the class notes) under **Downloads**: each a download link with its title, kind and size.
      The files stay on podcasts.semantron.app and are never copied here;
    - **its video**, as on the old class pages: under **Watch on YouTube**, a plain link to this class's video and
      one to the show's playlist. Nothing of YouTube's is shown or loaded on the page (Jason, 2026-12-09).
+   - The two sit side by side in the site's boxes (one above the other on a phone), each link with its own small
+     icon.
 3. **On the show's page:** a **Watch on YouTube** link to the show's playlist, when Semantron gives one.
 4. **Any show** gets them when its switches are on in Semantron, not only the class.
 5. **When the JSON copy can't be read** or has none of these, the pages are built as now, without them. It never
@@ -28,7 +30,7 @@ Semantron now puts them in the JSON copy of each feed (`feeds/<show>.json`), whi
 6. Only `https` addresses are used; nothing new loads from another site.
 
 ## Notes
-- **Words to approve (Fr. Hans):** the heading "Watch on YouTube" with the links "This class" and "All classes" (for
+- **Words to approve (Fr. Hans):** the headings "Watch on YouTube" and "Downloads", the links "This class" and "All classes" (for
   other shows: "This episode", "All episodes"), and the show page's "Watch on YouTube: all classes".
 - **Built in** `app/sitebuild/podcasts.py` (the episode id from the RSS, and reading the JSON extras),
   `build.py` (fetching the JSON beside each feed), `templates/episode.html` and `show.html`, with tests in

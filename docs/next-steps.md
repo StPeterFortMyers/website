@@ -9,7 +9,7 @@ in the pull request that finishes it, with the date. Newest decisions win over t
 - [ ] **Class notes and class videos (decision 0054).** The site shows them as soon as Semantron's JSON feeds carry
       them: install **Publisher 4.21.0** (Semantron decision 0051), let it write the feeds once, then open a past
       catechumen class on the website: under the description, **Watch on YouTube** (this class, all classes) and
-      **Class notes**. A class without them: check its files and video address in the Publisher (Files and Watch on
+      **Downloads** (the class notes). A class without them: check its files and video address in the Publisher (Files and Watch on
       switched on for the show).
 - [x] **Two-factor sign-in for the organization** (required since 2026-12-06). Anyone added later must turn it on
       for their own account first.

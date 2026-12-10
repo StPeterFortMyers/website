@@ -379,9 +379,24 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .on-air .badge { background: var(--gilt); color: var(--navy); }
 .recent li { border-bottom: 1px solid var(--rule); }
 .recent a { display: block; padding: .8em 0; text-decoration: none; }
-.files { margin-top: 2.5rem; }                          /* an episode's files, e.g. class notes (decision 0054) */
-.files .meta { display: block; margin: .2em 0 0; }
-.prose + .files, .files + .files { margin-top: 2rem; }
+/* an episode's video, playlist and downloads (decision 0054): the site's box, one row per link */
+.extras { display: grid; gap: 1.25rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.extra { padding: 1.25rem 1.4rem .5rem; background: var(--box); border-left: var(--box-band);
+  border-radius: var(--box-radius); box-shadow: var(--shadow); }
+.extra .kicker { margin-bottom: .5em; }
+.links { margin: 0; padding: 0; list-style: none; }
+.links li + li { border-top: 1px solid var(--rule); }
+.links a { display: flex; align-items: center; gap: .9rem; padding: .8em 0; color: var(--ink); text-decoration: none; }
+.links b { display: block; color: var(--link); font-weight: 600; }
+.links a:hover b { text-decoration: underline; text-underline-offset: .18em; }
+.links .meta { display: block; font-size: .875rem; }
+.links a > span { flex: 1; min-width: 0; }
+.links svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.links .ico { width: 2.25rem; height: 2.25rem; padding: .45rem; border-radius: 50%; background: var(--sand);
+  color: var(--gold-ink); box-sizing: border-box; }
+.links .ico.solid path { fill: currentColor; stroke: none; }
+.links .go { width: 1.1rem; height: 1.1rem; color: var(--muted); transition: transform .15s; }
+.links a:hover .go { color: var(--gold-ink); transform: translateY(-1px); }
 
 /* ---------- footer, the phone's quick bar, the audio player ---------- */
 .foot { padding: 3.5rem 0 3rem; border-top: 3px solid var(--gold); font-size: var(--small); }
