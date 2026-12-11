@@ -448,8 +448,13 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     assert "A short prayer rule" in ep and "Word · 1.3 MB" in ep
     assert "javascript:" not in ep and "Not a file" not in ep
     # the video and the playlist: plain links to YouTube, nothing of YouTube's loaded on the page
-    assert '<h2 class="kicker">Watch on YouTube</h2>' in ep and 'href="https://www.youtube.com/watch?v=AbCdEf12345"' in ep
-    assert "This class" in ep and "All classes" in ep and "PLclassesOnly" in ep
+    # the class's own video is a gold Watch button beside Listen at the top; the playlist stays at the bottom
+    actions = ep.split('<p class="actions">', 1)[1].split("</p>", 1)[0]
+    assert ">Listen</button>" in actions and ">Play<" not in ep
+    assert '<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" rel="noopener">Watch</a>' in actions
+    assert actions.index("Listen") < actions.index("Watch")
+    assert ep.count("AbCdEf12345") == 1 and "This class" not in ep
+    assert '<h2 class="kicker">Watch on YouTube</h2>' in ep and "All classes" in ep and "PLclassesOnly" in ep
     assert "youtube-nocookie" not in ep and "<iframe" not in ep and "data-video" not in ep and "ZZZZZZZZZZZ" not in ep
     assert ep.index("Watch on YouTube") < ep.index("Downloads")            # as on the old class pages
     # the show page: the playlist, once, and never a javascript: address

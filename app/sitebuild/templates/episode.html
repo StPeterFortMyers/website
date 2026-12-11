@@ -14,7 +14,8 @@
   {% call band(show.title, ep.title, kicker_url=show_url) %}
   <p class="meta">{% if ep.number %}Episode {{ ep.number }} · {% endif %}<time datetime="{{ ep.date|isodate }}">{{ ep.date|longdate }}</time>{% if ep.duration %} · {{ ep.duration|duration }}{% endif %}</p>
   <p class="actions">
-    {{ play(show, ep, class="btn gold") }}
+    {{ play(show, ep, label="Listen", class="btn gold") }}
+    {% if ep.video %}<a class="btn gold" href="{{ ep.video }}" rel="noopener">Watch</a>{% endif %}
     <a class="btn ghost" href="{{ ep.audio }}" download>Download</a>
   </p>
   {{ follow(show, apps) }}
@@ -22,16 +23,14 @@
   <section class="sec">
     <div class="wrap reading">
       <div class="prose">{{ ep.html|rich }}</div>
-      {% if ep.video or show.watch or ep.files %}
-      {# Decision 0054: plain links to YouTube and to the files, as on the old class pages; nothing of YouTube's loads here. #}
+      {% if show.watch or ep.files %}
+      {# Decision 0054: plain links to YouTube and to the files, as on the old class pages; nothing of YouTube's loads here.
+         This episode's own video is the Watch button beside Listen at the top; the playlist stays down here. #}
       <div class="extras">
-        {% if ep.video or show.watch %}
+        {% if show.watch %}
         <section class="extra">
           <h2 class="kicker">Watch on {{ show.watch[0].label if show.watch else 'YouTube' }}</h2>
           <ul class="links">
-            {% if ep.video %}
-            <li><a href="{{ ep.video }}" rel="noopener"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z"/></svg><span><b>This {{ show.noun }}</b><span class="meta">{{ ep.title }}</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
-            {% endif %}
             {% for w in show.watch %}
             <li><a href="{{ w.url }}" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 11h10M5 15h6M15 13.5v6l4.5-3z"/></svg><span><b>All {{ 'classes' if show.noun == 'class' else 'episodes' }}</b><span class="meta">The playlist</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
             {% endfor %}
