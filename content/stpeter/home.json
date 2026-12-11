@@ -194,6 +194,7 @@
     "description": "St. Peter the Apostle Orthodox Church, an Antiochian Orthodox parish in Fort Myers, FL. Sunday Orthros 8:15 am, Divine Liturgy 9:30 am, 7470 Hickory Dr. All are welcome.",
     "hero": {
       "image": "sanctuary.jpg",
+      "image_alt": "Inside St. Peter: the carved icon screen with the Mother of God above it, and Christ painted on the ceiling",
       "kicker": "St. Peter the Apostle Orthodox Church",
       "heading": "Come and see.",
       "paragraphs": [
@@ -535,7 +536,8 @@
           "text": "A Sunday morning step by step, and the questions visitors ask.",
           "url": "@page:what-to-expect",
           "go": "Plan your visit",
-          "image": "icon-stands.jpg"
+          "image": "icon-stands.jpg",
+          "image_alt": "Icons on carved wooden stands at the entrance"
         },
         {
           "kicker": "About",
@@ -543,7 +545,8 @@
           "text": "What Orthodoxy is about, Fr. Hans, and the story of St. Peter.",
           "url": "@page:about",
           "go": "About St. Peter",
-          "image": "iconostasis.jpg"
+          "image": "iconostasis.jpg",
+          "image_alt": "Icons of St. Peter the Apostle and the Mother of God on the carved icon screen"
         },
         {
           "kicker": "Listen & watch",
@@ -551,7 +554,8 @@
           "text": "Fr. Hans's Sunday homilies, the inquirers' class, and the services live.",
           "url": "@podcasts",
           "go": "Listen & watch",
-          "image": "censing.jpg"
+          "image": "censing.jpg",
+          "image_alt": "The priest censing the church, icons of the feasts on the wall behind him"
         },
         {
           "kicker": "Every week",
@@ -559,7 +563,8 @@
           "text": "The week's saints, services and news.",
           "url": "@newsletter",
           "go": "Read the newsletter",
-          "image": "candles.jpg"
+          "image": "candles.jpg",
+          "image_alt": "A box of beeswax candles"
         },
         {
           "kicker": "Contact",
@@ -567,7 +572,8 @@
           "text": "Email Fr. Hans, or write him a note.",
           "url": "@contact",
           "go": "Contact us",
-          "image": "sign.jpg"
+          "image": "sign.jpg",
+          "image_alt": "The sign by the road: Saint Peter the Apostle Orthodox Church"
         },
         {
           "kicker": "Give",
@@ -575,7 +581,8 @@
           "text": "By mail, or call the church office.",
           "url": "@give",
           "go": "Ways to give",
-          "image": "church.jpg"
+          "image": "church.jpg",
+          "image_alt": "The church building among palm trees"
         }
       ]
     },

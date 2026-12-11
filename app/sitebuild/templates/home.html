@@ -7,7 +7,7 @@
 {% endblock %}
 {% block main %}
 <section class="hero" aria-label="Welcome">
-  {% if h.hero.image %}<img class="hero-photo" src="{{ h.hero.image|pic }}" alt="" fetchpriority="high">{% endif %}
+  {% if h.hero.image %}<img class="hero-photo" src="{{ h.hero.image|pic }}" alt="{{ h.hero.image_alt or '' }}" fetchpriority="high">{% endif %}
   <div class="wrap hero-in">
     {% if h.hero.kicker %}<p class="kicker">{{ h.hero.kicker }}</p>{% endif %}
     <h1>{{ h.hero.heading }}</h1>
