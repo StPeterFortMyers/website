@@ -263,6 +263,31 @@ something."*
   (website #11, #12).
 - **To confirm:** Fr. Hans to see it in a tab (asked in report 1, 2026-12-08). If he'd rather have a blue cross on white, it is a small change.
 
+## K. Search (SEO audit, 2026-12-11)
+
+*Jason asked for an SEO audit of stpeterorthodoxchurch.com; these are its on-site fixes.*
+
+**K1.** Fill out the home page's `Church` structured data.
+- **Done (2026-12-11):** `url`, `logo`, `image`, `email` and `sameAs` (Facebook, YouTube) (website #30). Service
+  times and `geo` were left out: no end times or coordinates have been given.
+
+**K2.** One name for the parish everywhere.
+- **Done (2026-12-11):** the address block on the home and Contact pages says "St. Peter the Apostle Orthodox Church"
+  (website #31).
+
+**K3.** A home page description short enough that Google shows all of it.
+- **Waiting:** on Jason's OK of the wording (website #32).
+
+**K4.** Alt text for the home page's hero and card photos.
+- **Waiting:** on Jason's OK of the hero's wording (website #33).
+
+**K5.** Large link previews on X/Twitter.
+- **Done (2026-12-11):** `twitter:card` on every page (website #34).
+
+**Off the site** (for whoever keeps those accounts): FaithStreet still lists the parish as "St. Peter the Apostle
+Mission"; Apple Podcasts calls the show "St Peters Orthodox Church"; the Google Business Profile should carry the
+same name, hours and website.
+
 ---
 
 ## Where the work stands (2026-12-08, for whoever picks it up next)
