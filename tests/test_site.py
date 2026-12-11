@@ -446,7 +446,7 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     # Decision 0054 as changed 2026-12-11: everything is a button at the top; no boxes at the bottom
     actions = ep.split('<p class="actions">', 1)[1].split("</p>", 1)[0]
     assert ">Listen</button>" in actions and ">Play<" not in ep
-    assert '<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" rel="noopener">Watch</a>' in actions
+    assert '<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" target="_blank" rel="noopener">Watch</a>' in actions   # a new tab
     assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
     assert "Class-4-notes.pdf" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
     assert '>A short prayer rule<svg class="dl"' in actions and 'title="Word · 1.3 MB"' in actions
