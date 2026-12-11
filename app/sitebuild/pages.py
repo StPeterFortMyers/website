@@ -98,6 +98,8 @@ class Pages:
         env.filters.update(
             inline=links.inline, href=links.url, day=dates.day, pic=picture, excerpt=sanitize.text, duration=podcasts.duration,
             filesize=podcasts.size,
+            # Semantron decision 0055: ?download=1 asks its host to have the browser save the file, not open it
+            saved=lambda url: f"{url}{'&' if '?' in url else '?'}download=1" if url else "",
             rich=lambda v: Markup(links.media(sanitize.html(v))),
             longdate=lambda v: dates.long(d) if (d := as_date(v)) else "",
             shortdate=lambda v: dates.short(d) if (d := as_date(v)) else "",

@@ -451,7 +451,9 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     assert f'<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" data-watch="{embed}"' in actions
     assert '<div class="screen" id="screen" hidden>' in ep and "Open on YouTube" in ep
     assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
-    assert "Class-4-notes.pdf" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
+    # Semantron 0055: the MP3 and the files ask to be saved (?download=1); Listen plays the plain address
+    assert actions.count("?download=1") + actions.count("&amp;download=1") == 3
+    assert "Class-4-notes.pdf?download=1" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
     assert '>A short prayer rule<svg class="dl"' in actions and 'title="Word · 1.3 MB"' in actions
     order = [actions.index(w) for w in ("Listen", "Watch", ">MP3<", "Class 4 notes", "A short prayer rule")]
     assert order == sorted(order)

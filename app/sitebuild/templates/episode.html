@@ -18,10 +18,10 @@
     {# Decision 0057: Watch plays the video in the page; without the script (or for a video not on YouTube) it is a link #}
     {% if ep.embed %}<a class="btn gold" href="{{ ep.video }}" data-watch="{{ ep.embed }}" aria-controls="screen" rel="noopener">Watch</a>
     {% elif ep.video %}<a class="btn gold" href="{{ ep.video }}" target="_blank" rel="noopener">Watch</a>{% endif %}
-    <a class="btn ghost" href="{{ ep.audio }}" download title="Download the audio">MP3<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
-    {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the MP3; the arrow marks a download #}
+    <a class="btn ghost" href="{{ ep.audio|saved }}" download title="Download the audio">MP3<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
+    {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the MP3; the arrow marks a download; ?download=1 asks Semantron to have it saved, not opened (its decision 0055) #}
     {% for f in ep.files %}
-    <a class="btn ghost" href="{{ f.url }}" rel="noopener" title="{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}">{{ f.title }}<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
+    <a class="btn ghost" href="{{ f.url|saved }}" download rel="noopener" title="{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}">{{ f.title }}<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
     {% endfor %}
   </p>
   {{ follow(show, apps) }}
