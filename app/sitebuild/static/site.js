@@ -1,5 +1,5 @@
 // The menu on phones, the next service, photographs opened large, a note to the parish, the audio player,
-// searching a list, copy buttons, the Calendar page's List or Month, and the Live page.
+// searching a list, copy buttons, the Calendar page's List or Month, the Live page and an episode's video.
 // Every page reads fine without this file; it only adds these.
 (() => {
   "use strict";
@@ -197,5 +197,31 @@
         } catch { /* not reachable from here */ }
       }, 60000);
     }
+  }
+
+  // An episode's video (decision 0057): Watch opens YouTube's player in the page, only when pressed, as on the Live
+  // page. Listen and Watch don't play over each other: Watch pauses the audio, Listen pauses the video.
+  const screen = $("#screen");
+  if (screen) {
+    const origin = "https://www.youtube-nocookie.com";
+    const tell = func => $("iframe", screen)?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), origin);
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-play]")) { tell("pauseVideo"); return; }
+      const link = event.target.closest("[data-watch]");
+      if (!link || !link.dataset.watch.startsWith(origin + "/embed/")) return;
+      event.preventDefault();
+      $("#player-audio")?.pause();
+      if ($("iframe", screen)) tell("playVideo");
+      else {
+        const frame = document.createElement("iframe");
+        frame.src = link.dataset.watch;
+        frame.title = link.closest("article")?.querySelector("h1")?.textContent.trim() || "Video";
+        frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        frame.allowFullscreen = true;
+        $(".stage", screen).replaceChildren(frame);
+      }
+      screen.hidden = false;
+      screen.scrollIntoView({ block: "start" });         // just under the menu (the page's scroll-padding)
+    });
   }
 })();

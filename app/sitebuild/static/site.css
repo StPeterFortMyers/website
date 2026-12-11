@@ -374,6 +374,9 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   background: radial-gradient(70% 90% at 50% 0%, rgba(227, 197, 127, .18), transparent 65%), var(--band); }
 .stage > * { width: 100%; aspect-ratio: 16 / 9; }           /* a poster with much to say may grow taller */
 .stage iframe { display: block; border: 0; }
+.screen { margin-bottom: 2rem; }                              /* an episode's video, once Watch is pressed (0057) */
+.screen .stage { margin-bottom: .6rem; }
+.screen .meta { margin: 0; font-size: var(--small); text-align: right; }
 .poster { display: grid; place-content: center; justify-items: center; gap: 1.2rem; margin: 0; padding: 1.5rem; color: var(--ivory); text-align: center; text-decoration: none; }
 .poster-title { max-width: 22em; font-size: clamp(1.4rem, 1rem + 2vw, 2.4rem); line-height: 1.2; }
 .badge { margin: 0; padding: .4em 1.1em; border: 1px solid rgba(227, 197, 127, .5); border-radius: 999px; }

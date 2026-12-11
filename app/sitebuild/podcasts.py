@@ -9,6 +9,9 @@ from datetime import datetime
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 
+# a YouTube video's address: watch?v=, youtu.be/, /live/ or /shorts/; group 1 is its id
+_YOUTUBE = re.compile(r"https://(?:(?:www|m)\.youtube\.com/(?:watch\?(?:[^#]*&)?v=|live/|shorts/)|youtu\.be/)"
+                      r"([A-Za-z0-9_-]{6,20})(?![A-Za-z0-9_-])")
 NS = {"itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd", "content": "http://purl.org/rss/1.0/modules/content/",
       "podcast": "https://podcastindex.org/namespace/1.0", "atom": "http://www.w3.org/2005/Atom"}
 
@@ -29,6 +32,14 @@ class Episode:
     guid: str = ""                              # the RSS guid; the JSON copy's item id
     files: list[dict] = field(default_factory=list)   # from the JSON copy (decision 0054): url, title, kind, size
     video: str = ""                             # from the JSON copy: the episode's video
+
+    @property
+    def embed(self) -> str:
+        """The video's YouTube player (decision 0057), or "" when the video isn't on YouTube. youtube-nocookie, as on
+        the Live page: nothing of YouTube's loads until the visitor presses Watch. enablejsapi lets Listen pause it."""
+        found = _YOUTUBE.match(self.video)
+        return (f"https://www.youtube-nocookie.com/embed/{found[1]}?autoplay=1&rel=0&playsinline=1&enablejsapi=1"
+                if found else "")
 
 
 @dataclass
