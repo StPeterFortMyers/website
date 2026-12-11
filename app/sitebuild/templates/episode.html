@@ -15,7 +15,9 @@
   <p class="meta">{% if ep.number %}Episode {{ ep.number }} · {% endif %}<time datetime="{{ ep.date|isodate }}">{{ ep.date|longdate }}</time>{% if ep.duration %} · {{ ep.duration|duration }}{% endif %}</p>
   <p class="actions">
     {{ play(show, ep, label="Listen", class="btn gold") }}
-    {% if ep.video %}<a class="btn gold" href="{{ ep.video }}" rel="noopener">Watch</a>{% endif %}
+    {# Decision 0057: Watch plays the video in the page; without the script (or for a video not on YouTube) it is a link #}
+    {% if ep.embed %}<a class="btn gold" href="{{ ep.video }}" data-watch="{{ ep.embed }}" aria-controls="screen" rel="noopener">Watch</a>
+    {% elif ep.video %}<a class="btn gold" href="{{ ep.video }}" target="_blank" rel="noopener">Watch</a>{% endif %}
     <a class="btn ghost" href="{{ ep.audio }}" download title="Download the audio">MP3<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
     {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the MP3; the arrow marks a download #}
     {% for f in ep.files %}
@@ -31,6 +33,13 @@
   {% endcall %}
   <section class="sec">
     <div class="wrap reading">
+      {% if ep.embed %}
+      {# the player opens here only when Watch is pressed: nothing of YouTube's loads before (decision 0057) #}
+      <div class="screen" id="screen" hidden>
+        <div class="stage"></div>
+        <p class="meta"><a href="{{ ep.video }}" target="_blank" rel="noopener">Open on YouTube</a></p>
+      </div>
+      {% endif %}
       <div class="prose">{{ ep.html|rich }}</div>
       {% if transcript %}
       <details class="transcript">

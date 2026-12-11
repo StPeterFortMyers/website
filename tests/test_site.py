@@ -446,19 +446,22 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     # Decision 0054 as changed 2026-12-11: everything is a button at the top; no boxes at the bottom
     actions = ep.split('<p class="actions">', 1)[1].split("</p>", 1)[0]
     assert ">Listen</button>" in actions and ">Play<" not in ep
-    assert '<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" rel="noopener">Watch</a>' in actions
+    # decision 0057: Watch opens the player in the page when pressed; without the script it is still the link
+    embed = "https://www.youtube-nocookie.com/embed/AbCdEf12345?autoplay=1&amp;rel=0&amp;playsinline=1&amp;enablejsapi=1"
+    assert f'<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" data-watch="{embed}"' in actions
+    assert '<div class="screen" id="screen" hidden>' in ep and "Open on YouTube" in ep
     assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
     assert "Class-4-notes.pdf" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
     assert '>A short prayer rule<svg class="dl"' in actions and 'title="Word · 1.3 MB"' in actions
     order = [actions.index(w) for w in ("Listen", "Watch", ">MP3<", "Class 4 notes", "A short prayer rule")]
     assert order == sorted(order)
     assert "javascript:" not in ep and "Not a file" not in ep
-    assert ep.count("AbCdEf12345") == 1 and "This class" not in ep
+    assert ep.count("AbCdEf12345") == 3 and "This class" not in ep      # Watch's link and player, Open on YouTube
     assert 'class="extras"' not in ep and "<h2 class=\"kicker\">Downloads</h2>" not in ep
     # the playlist, once, as a button under the follow row (this show's follow row doesn't have it)
     assert ep.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in ep
-    # nothing of YouTube's loaded on the page
-    assert "youtube-nocookie" not in ep and "<iframe" not in ep and "data-video" not in ep and "ZZZZZZZZZZZ" not in ep
+    # nothing of YouTube's loaded on the page until Watch is pressed: no player, picture or script from YouTube
+    assert ep.count("youtube-nocookie") == 1 and "<iframe" not in ep and "ytimg" not in ep and "ZZZZZZZZZZZ" not in ep
     # the show page: the playlist, once, and never a javascript: address
     show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
     assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in show and "javascript:" not in show
@@ -489,3 +492,17 @@ def test_the_json_copy_is_matched_by_id_and_bad_data_is_skipped():
     ep = show.episodes[0]
     assert ep.guid == "c4" and ep.video == "" and ep.files == []
     assert podcasts.size(245760) == "240 KB" and podcasts.size(0) == ""
+
+
+def test_only_a_youtube_video_plays_in_the_page():
+    """Decision 0057: the player is YouTube's own (youtube-nocookie); any other video stays a plain link."""
+    from datetime import datetime
+    from sitebuild.podcasts import Episode
+    def embed(video):
+        return Episode("t", "s", "l", datetime(2026, 12, 11), "a", 0, "", "", "", "", "", "", video=video).embed
+    for video in ("https://www.youtube.com/watch?v=AbCdEf12345", "https://youtu.be/AbCdEf12345?t=30",
+                  "https://www.youtube.com/live/AbCdEf12345", "https://www.youtube.com/watch?list=PLx&v=AbCdEf12345"):
+        assert embed(video).startswith("https://www.youtube-nocookie.com/embed/AbCdEf12345?"), video
+    for video in ("", "https://vimeo.com/123456", "https://example.com/?https://youtu.be/AbCdEf12345",
+                  "http://www.youtube.com/watch?v=AbCdEf12345", "https://www.youtube.com/watch?v=Ab\"onload=x"):
+        assert embed(video) == "", video
