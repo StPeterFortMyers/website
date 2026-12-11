@@ -276,10 +276,10 @@ something."*
   (website #31).
 
 **K3.** A home page description short enough that Google shows all of it.
-- **Waiting:** on Jason's OK of the wording (website #32).
+- **Done (2026-12-11):** wording approved by Jason (website #32).
 
 **K4.** Alt text for the home page's hero and card photos.
-- **Waiting:** on Jason's OK of the hero's wording (website #33).
+- **Done (2026-12-11):** wording approved by Jason (website #33).
 
 **K5.** Large link previews on X/Twitter.
 - **Done (2026-12-11):** `twitter:card` on every page (website #34).
