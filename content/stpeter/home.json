@@ -191,14 +191,14 @@
   },
   "home": {
     "title": "St. Peter the Apostle Orthodox Church · Fort Myers, FL",
-    "description": "An Antiochian Orthodox parish in Fort Myers, FL. Sunday Orthros 8:15 am, Divine Liturgy 9:30 am, then a shared meal. All are welcome.",
+    "description": "An Antiochian Orthodox parish in Fort Myers, FL. Sunday Orthros 8:15 am, Divine Liturgy 9:30 am, then fellowship hour. All are welcome.",
     "hero": {
       "image": "sanctuary.jpg",
       "image_alt": "Inside St. Peter: the carved icon screen with the Mother of God above it, and Christ painted on the ceiling",
       "kicker": "St. Peter the Apostle Orthodox Church",
       "heading": "Come and see.",
       "paragraphs": [
-        "An Antiochian Orthodox parish in Fort Myers. Every Sunday we gather for Orthros and the Divine Liturgy, then sit down to a meal together. All are welcome."
+        "An Antiochian Orthodox parish in Fort Myers. Every Sunday we gather for Orthros and the Divine Liturgy, then stay for fellowship hour. All are welcome."
       ],
       "buttons": [
         {
@@ -238,7 +238,7 @@
       "heading": "First time?",
       "lines": [
         "Come at 9:15.",
-        "Stay for lunch."
+        "Stay for fellowship hour."
       ],
       "note": "Questions? [Write to Fr. Hans](@contact)."
     },
@@ -256,7 +256,7 @@
     "expect": {
       "kicker": "Sunday morning",
       "heading": "Step by step.",
-      "intro": "What a Sunday at St. Peter looks like, from the time you arrive to the meal afterward.",
+      "intro": "What a Sunday at St. Peter looks like, from the time you arrive to fellowship hour afterward.",
       "steps": [
         {
           "when": "Before you come",
@@ -299,7 +299,7 @@
           "when": "After the Liturgy",
           "heading": "Stay for fellowship hour.",
           "paragraphs": [
-            "At the end of the Liturgy, Fr. Hans asks anyone visiting for the first time to stand, so the parish can welcome you. (If you'd rather not be introduced, you don't have to stand.) Then we all go to the fellowship hall for a meal, and guests are always welcome at the table.",
+            "At the end of the Liturgy, Fr. Hans asks anyone visiting for the first time to stand, so the parish can welcome you. (If you'd rather not be introduced, you don't have to stand.) Then we all go to the fellowship hall, and guests are always welcome.",
             "This is where you really meet the parish. Ask anything you like. Our members come from all over, from Punta Gorda to Naples, and many of them came to Orthodoxy themselves."
           ]
         }
@@ -342,7 +342,7 @@
         {
           "q": "How is Orthodoxy different from Catholic or Protestant churches?",
           "a": [
-            "The Orthodox Church traces itself to Pentecost in Jerusalem. The Western Church separated in 1054 and became the Roman Catholic Church, and the Protestant churches later came out of the Western Church. That's why we sometimes call ourselves pre-denominational. It's a great question to ask Fr. Hans over lunch."
+            "The Orthodox Church traces itself to Pentecost in Jerusalem. The Western Church separated in 1054 and became the Roman Catholic Church, and the Protestant churches later came out of the Western Church. That's why we sometimes call ourselves pre-denominational. It's a great question to ask Fr. Hans at fellowship hour."
           ]
         },
         {
@@ -448,7 +448,7 @@
           "label": "Sunday services",
           "paragraphs": [
             "**8:15 am** Orthros (morning prayer)",
-            "**9:30 am** Divine Liturgy, followed by a shared meal",
+            "**9:30 am** Divine Liturgy, followed by fellowship hour",
             "Saturdays: Great Vespers at 5:30 pm. Feast-day and weekday services are on the [calendar](@calendar)."
           ]
         },
@@ -675,7 +675,7 @@
       "title": "What to expect",
       "kicker": "Visiting St. Peter",
       "heading": "What to expect on a Sunday.",
-      "intro": "Sunday Orthros is at 8:15 am and the Divine Liturgy at 9:30 am, with a shared meal afterward. Here is how the morning goes.",
+      "intro": "Sunday Orthros is at 8:15 am and the Divine Liturgy at 9:30 am, with fellowship hour afterward. Here is how the morning goes.",
       "sections": [
         "welcome",
         "expect",
