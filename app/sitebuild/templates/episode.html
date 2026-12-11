@@ -16,10 +16,10 @@
   <p class="actions">
     {{ play(show, ep, label="Listen", class="btn gold") }}
     {% if ep.video %}<a class="btn gold" href="{{ ep.video }}" rel="noopener">Watch</a>{% endif %}
-    <a class="btn ghost" href="{{ ep.audio }}" download>Download audio</a>
-    {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the audio #}
+    <a class="btn ghost" href="{{ ep.audio }}" download title="Download the audio">MP3<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
+    {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the MP3; the arrow marks a download #}
     {% for f in ep.files %}
-    <a class="btn ghost" href="{{ f.url }}" rel="noopener" title="{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}">{{ f.title }}</a>
+    <a class="btn ghost" href="{{ f.url }}" rel="noopener" title="{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}">{{ f.title }}<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
     {% endfor %}
   </p>
   {{ follow(show, apps) }}

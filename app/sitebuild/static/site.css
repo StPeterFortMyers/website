@@ -60,6 +60,7 @@ address { font-style: normal; }
 .btn.gold { background: var(--gilt); color: var(--navy); }
 .btn.ghost { background: none; border-color: currentColor; box-shadow: none; color: var(--ink); }
 .btn svg { width: 1.1em; height: 1.1em; fill: currentColor; }
+.btn svg.dl { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }   /* a download (episode pages) */
 .more { font-weight: 600; text-decoration: none; white-space: nowrap; }
 .more::after { content: " →"; }
 .link { padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }

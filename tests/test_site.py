@@ -447,10 +447,10 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     actions = ep.split('<p class="actions">', 1)[1].split("</p>", 1)[0]
     assert ">Listen</button>" in actions and ">Play<" not in ep
     assert '<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" rel="noopener">Watch</a>' in actions
-    assert ">Download audio</a>" in actions
-    assert "Class-4-notes.pdf" in actions and ">Class 4 notes</a>" in actions and 'title="PDF · 240 KB"' in actions
-    assert ">A short prayer rule</a>" in actions and 'title="Word · 1.3 MB"' in actions
-    order = [actions.index(w) for w in ("Listen", "Watch", "Download audio", "Class 4 notes", "A short prayer rule")]
+    assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
+    assert "Class-4-notes.pdf" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
+    assert '>A short prayer rule<svg class="dl"' in actions and 'title="Word · 1.3 MB"' in actions
+    order = [actions.index(w) for w in ("Listen", "Watch", ">MP3<", "Class 4 notes", "A short prayer rule")]
     assert order == sorted(order)
     assert "javascript:" not in ep and "Not a file" not in ep
     assert ep.count("AbCdEf12345") == 1 and "This class" not in ep
