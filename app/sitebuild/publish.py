@@ -9,6 +9,7 @@ import os
 import re
 import shlex
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from typing import Callable
@@ -106,24 +107,57 @@ def check_size(new: int, live: int | None, force: bool = False, why: str = "") -
 LAST_SITEMAP_PROBLEM = ""                         # why the live sitemap couldn't be read, for the message
 
 
-def _live_pages(cfg: Config) -> int | None:
-    """Pages in the live site's sitemap, or None (with LAST_SITEMAP_PROBLEM saying why)."""
+def _live_pages(cfg: Config, tries: int = 3, wait: Callable[[float], None] = time.sleep) -> int | None:
+    """Pages in the live site's sitemap, or None (with LAST_SITEMAP_PROBLEM saying why).
+
+    The web host is sometimes slow to answer GitHub's runners, so the address is tried a few times, and then the
+    file is read over the same SSH login that does the copying: one slow answer shouldn't stop a publish."""
     global LAST_SITEMAP_PROBLEM
+    problems = []
+    for attempt in range(tries):
+        if attempt:
+            wait(5 * attempt)
+        found, why = _sitemap_over_https(cfg)
+        if found is not None:
+            LAST_SITEMAP_PROBLEM = ""
+            return found
+        problems.append(why)
+    found, why = _sitemap_over_ssh(cfg)
+    if found is not None:
+        LAST_SITEMAP_PROBLEM = ""
+        return found
+    LAST_SITEMAP_PROBLEM = f"{problems[-1]}, {tries} tries; over SSH: {why}"
+    return None
+
+
+def _sitemap_over_https(cfg: Config) -> tuple[int | None, str]:
     request = urllib.request.Request(f"{cfg.url}/sitemap.xml", headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=20) as reply:  # noqa: S310 - the site's own https address
             text = reply.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
-        LAST_SITEMAP_PROBLEM = f"the site answered {exc.code} {exc.reason}"
-        return None
+        return None, f"the site answered {exc.code} {exc.reason}"
     except (OSError, ValueError) as exc:
-        LAST_SITEMAP_PROBLEM = f"{type(exc).__name__}: {getattr(exc, 'reason', exc)}"
-        return None
+        return None, f"{type(exc).__name__}: {getattr(exc, 'reason', exc)}"
     if "<urlset" not in text:                    # a block or challenge page instead of the sitemap
-        LAST_SITEMAP_PROBLEM = "a web page came back instead of the sitemap"
-        return None
-    LAST_SITEMAP_PROBLEM = ""
-    return pages_in(text)
+        return None, "a web page came back instead of the sitemap"
+    return pages_in(text), ""
+
+
+def _sitemap_over_ssh(cfg: Config) -> tuple[int | None, str]:
+    """Reads sitemap.xml straight from the web host's folder. The host's reply isn't repeated: logs are public."""
+    try:
+        command = ssh(cfg)
+    except NotReady:
+        return None, "no SSH settings"
+    remote = f"{cfg.publish_user}@{cfg.publish_host}"
+    path = shlex.quote(cfg.publish_dir.rstrip("/") + "/sitemap.xml")
+    done = _run([*command, remote, f"cat -- {path}"])
+    if done.returncode != 0:
+        return None, f"exit {done.returncode}"
+    if "<urlset" not in done.stdout:
+        return None, "the file isn't a sitemap"
+    return pages_in(done.stdout), ""
 
 
 def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, production: bool = False,

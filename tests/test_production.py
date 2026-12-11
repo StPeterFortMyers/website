@@ -135,3 +135,36 @@ def test_a_web_page_instead_of_a_feed_is_named_in_the_problem():
     f.came_back["https://x.example/f.xml"] = (200, "application/rss+xml", b"<rss>")
     f.problem("https://x.example/f.xml", "not an RSS feed")
     assert f.problems[-1] == "https://x.example/f.xml: not an RSS feed"
+
+
+def test_a_slow_live_site_is_tried_again_and_then_read_over_ssh(cfg, monkeypatch):
+    """The web host sometimes doesn't answer GitHub in time: one slow answer mustn't stop a publish."""
+    c = live(cfg)
+    answers = iter([(None, "URLError: timed out"), (3, "")])
+    monkeypatch.setattr(publish, "_sitemap_over_https", lambda _c: next(answers))
+    monkeypatch.setattr(publish, "_sitemap_over_ssh", lambda _c: pytest.fail("the second try answered"))
+    assert publish._live_pages(c, wait=lambda _s: None) == 3 and publish.LAST_SITEMAP_PROBLEM == ""
+
+    monkeypatch.setattr(publish, "_sitemap_over_https", lambda _c: (None, "URLError: timed out"))
+    monkeypatch.setattr(publish, "_sitemap_over_ssh", lambda _c: (5, ""))
+    assert publish._live_pages(c, wait=lambda _s: None) == 5
+
+    monkeypatch.setattr(publish, "_sitemap_over_ssh", lambda _c: (None, "exit 255"))
+    assert publish._live_pages(c, wait=lambda _s: None) is None
+    assert publish.LAST_SITEMAP_PROBLEM == "URLError: timed out, 3 tries; over SSH: exit 255"
+
+
+def test_the_ssh_read_counts_pages_and_never_repeats_the_hosts_reply(cfg, monkeypatch, tmp_path):
+    key, known = tmp_path / "k", tmp_path / "kh"
+    key.write_text("x"), known.write_text("x")
+    c = live(cfg, publish_key=key, publish_known_hosts=known)
+    ran = []
+    def fake(args, out="<urlset><url><loc>a</loc></url></urlset>", code=0):
+        ran.append(args)
+        return publish.subprocess.CompletedProcess(args, code, out)
+    monkeypatch.setattr(publish, "_run", fake)
+    assert publish._sitemap_over_ssh(c) == (1, "")
+    assert ran[-1][-1] == "cat -- websites/site-id/public_html/sitemap.xml"
+    monkeypatch.setattr(publish, "_run", lambda a: fake(a, "Permission denied (websites/site-id)", 255))
+    found, why = publish._sitemap_over_ssh(c)
+    assert found is None and why == "exit 255" and "site-id" not in why
