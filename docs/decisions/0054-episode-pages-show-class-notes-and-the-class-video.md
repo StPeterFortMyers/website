@@ -38,3 +38,12 @@ Semantron now puts them in the JSON copy of each feed (`feeds/<show>.json`), whi
 - **Before building:** check in the Publisher that past classes still have their files and video links. Any that
   are missing are re-added there, not here.
 - The held drafts for the contact form and the DNS move will take the next numbers.
+
+## Changed 2026-12-11 (Jason)
+- The episode's buttons at the top are now **Listen**, **Watch** (its video, when it has one; PR #39),
+  **MP3**, then one button per file with the file's title (e.g. "Class Notes"); the MP3 and file buttons carry a
+  small download arrow; a file's kind and size
+  show when you point at its button. The boxes under the show notes are gone.
+- The playlist is not repeated on the episode page when the follow row already links to it (as on the show's page);
+  when it doesn't, it is a "Watch on YouTube: all classes" button under the follow row.
+- A file's button reads whatever title it has in the Publisher, so the wording is changed there, not here.

@@ -16,39 +16,22 @@
   <p class="actions">
     {{ play(show, ep, label="Listen", class="btn gold") }}
     {% if ep.video %}<a class="btn gold" href="{{ ep.video }}" rel="noopener">Watch</a>{% endif %}
-    <a class="btn ghost" href="{{ ep.audio }}" download>Download</a>
+    <a class="btn ghost" href="{{ ep.audio }}" download title="Download the audio">MP3<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
+    {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the MP3; the arrow marks a download #}
+    {% for f in ep.files %}
+    <a class="btn ghost" href="{{ f.url }}" rel="noopener" title="{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}">{{ f.title }}<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
+    {% endfor %}
   </p>
   {{ follow(show, apps) }}
+  {# the playlist only when the follow row doesn't already have it, as on the show's page #}
+  {% set listed = ((apps.listen or []) + (apps.more or []))|map(attribute='url')|list %}
+  {% for w in show.watch if w.url not in listed %}
+  <p class="actions"><a class="btn ghost" href="{{ w.url }}" rel="noopener">Watch on {{ w.label }}: all {{ 'classes' if show.noun == 'class' else 'episodes' }}</a></p>
+  {% endfor %}
   {% endcall %}
   <section class="sec">
     <div class="wrap reading">
       <div class="prose">{{ ep.html|rich }}</div>
-      {% if show.watch or ep.files %}
-      {# Decision 0054: plain links to YouTube and to the files, as on the old class pages; nothing of YouTube's loads here.
-         This episode's own video is the Watch button beside Listen at the top; the playlist stays down here. #}
-      <div class="extras">
-        {% if show.watch %}
-        <section class="extra">
-          <h2 class="kicker">Watch on {{ show.watch[0].label if show.watch else 'YouTube' }}</h2>
-          <ul class="links">
-            {% for w in show.watch %}
-            <li><a href="{{ w.url }}" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 11h10M5 15h6M15 13.5v6l4.5-3z"/></svg><span><b>All {{ 'classes' if show.noun == 'class' else 'episodes' }}</b><span class="meta">The playlist</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
-            {% endfor %}
-          </ul>
-        </section>
-        {% endif %}
-        {% if ep.files %}
-        <section class="extra">
-          <h2 class="kicker">Downloads</h2>
-          <ul class="links">
-            {% for f in ep.files %}
-            <li><a href="{{ f.url }}" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.5L18 8v12.5H7zM13 3.5V8.5h5M9.5 13h6M9.5 16.5h6"/></svg><span><b>{{ f.title }}</b><span class="meta">{{ f.kind }}{% if f.size %} · {{ f.size|filesize }}{% endif %}</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a></li>
-            {% endfor %}
-          </ul>
-        </section>
-        {% endif %}
-      </div>
-      {% endif %}
       {% if transcript %}
       <details class="transcript">
         <summary>Read the transcript</summary>

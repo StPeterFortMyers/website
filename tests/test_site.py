@@ -443,20 +443,22 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     result = build.run(cfg, NOW)
     assert not result["problems"]                     # the homilies have no JSON copy here: not a problem
     ep = page(cfg, "podcasts/st-peter-catechumen-classes/04-praying-with-attention/index.html")
-    assert '<h2 class="kicker">Downloads</h2>' in ep
-    assert "Class-4-notes.pdf" in ep and "Class 4 notes" in ep and "PDF · 240 KB" in ep
-    assert "A short prayer rule" in ep and "Word · 1.3 MB" in ep
-    assert "javascript:" not in ep and "Not a file" not in ep
-    # the video and the playlist: plain links to YouTube, nothing of YouTube's loaded on the page
-    # the class's own video is a gold Watch button beside Listen at the top; the playlist stays at the bottom
+    # Decision 0054 as changed 2026-12-11: everything is a button at the top; no boxes at the bottom
     actions = ep.split('<p class="actions">', 1)[1].split("</p>", 1)[0]
     assert ">Listen</button>" in actions and ">Play<" not in ep
     assert '<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" rel="noopener">Watch</a>' in actions
-    assert actions.index("Listen") < actions.index("Watch")
+    assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
+    assert "Class-4-notes.pdf" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
+    assert '>A short prayer rule<svg class="dl"' in actions and 'title="Word · 1.3 MB"' in actions
+    order = [actions.index(w) for w in ("Listen", "Watch", ">MP3<", "Class 4 notes", "A short prayer rule")]
+    assert order == sorted(order)
+    assert "javascript:" not in ep and "Not a file" not in ep
     assert ep.count("AbCdEf12345") == 1 and "This class" not in ep
-    assert '<h2 class="kicker">Watch on YouTube</h2>' in ep and "All classes" in ep and "PLclassesOnly" in ep
+    assert 'class="extras"' not in ep and "<h2 class=\"kicker\">Downloads</h2>" not in ep
+    # the playlist, once, as a button under the follow row (this show's follow row doesn't have it)
+    assert ep.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in ep
+    # nothing of YouTube's loaded on the page
     assert "youtube-nocookie" not in ep and "<iframe" not in ep and "data-video" not in ep and "ZZZZZZZZZZZ" not in ep
-    assert ep.index("Watch on YouTube") < ep.index("Downloads")            # as on the old class pages
     # the show page: the playlist, once, and never a javascript: address
     show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
     assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in show and "javascript:" not in show
@@ -476,6 +478,8 @@ def test_a_playlist_already_in_follow_links_is_not_repeated(cfg, tmp_path):
     build.run(cfg, NOW)
     show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
     assert show.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" not in show
+    ep = page(cfg, "podcasts/st-peter-catechumen-classes/04-praying-with-attention/index.html")
+    assert ep.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" not in ep   # the YouTube pill has it
 
 
 def test_the_json_copy_is_matched_by_id_and_bad_data_is_skipped():
