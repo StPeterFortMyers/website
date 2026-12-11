@@ -7,7 +7,7 @@
     <div class="tiles">
       {% for c in h.cards['items'] if exists(c.url) %}
       <a class="tile{{ ' pic' if c.image }}" href="{{ c.url|href }}">
-        {% if c.image %}<img src="{{ c.image|pic }}" alt="" width="1200" height="800" loading="lazy">{% endif %}
+        {% if c.image %}<img src="{{ c.image|pic }}" alt="{{ c.image_alt or '' }}" width="1200" height="800" loading="lazy">{% endif %}
         <span class="kicker">{{ c.kicker }}</span>
         <b>{{ c.title }}</b>
         <span>{{ c.text }}</span>
