@@ -53,6 +53,7 @@ class Site:
         self.pages: dict[str, dict] = {}         # parish pages from the store
         self.issues: list[dict] = []             # newsletter issues on the website, newest first
         self.retired: list[str] = []             # slugs of issues too old for the website
+        self.withdrawn: list[str] = []           # slugs taken down: their addresses answer 410 (decision 0058)
         self.moved: dict[str, str] = {}          # old address → new one, both checked: they go into .htaccess
         for old, new in self.content.get("moved", {}).items():
             old, new = str(old).strip("/"), str(new).strip("/")
@@ -114,8 +115,14 @@ class Site:
                 podcasts.add_extras(self.shows[-1], fetcher.json(url[:-4] + ".json", max_age=300))
                 del fetcher.problems[said:], fetcher.missing[lacking:]
 
+        # Decision 0058: an item taken down is marked "withdrawn" (not deleted): it leaves the website, and its
+        # address answers "gone" (410), because publishing never deletes the page already on the web host.
+        stored = [(kind, item) for kind in ("pages", "newsletters") for item in self.store.all(kind)]
+        self.withdrawn = sorted({i["slug"] for _, i in stored if i.get("status") == "withdrawn"
+                                 and isinstance(i.get("slug"), str) and _KEY.fullmatch(i["slug"])})
         self.pages = {p["slug"]: p for p in self.store.all("pages")
-                      if p.get("status") != "draft" and self._good(p, "page") and self._free(p.get("slug"))}
+                      if p.get("status") not in ("draft", "withdrawn") and self._good(p, "page")
+                      and self._free(p.get("slug"))}
         # only the last year is on the website; older issues stay in stpeter-content and their addresses lead to
         # the newsletter page
         cutoff = (self.today.replace(day=1) - relativedelta(months=max(1, cfg.newsletter_months))).isoformat()
@@ -201,6 +208,8 @@ def _add_files(site: Site, staging: Path, paths: list[str], report: dict) -> Non
     (staging / "robots.txt").write_text(robots, encoding="utf-8")
     (staging / ".htaccess").write_text(
         f"Options -Indexes\nDirectoryIndex index.html index.php\nErrorDocument 404 {cfg.root}/404.html\n"
+        f"ErrorDocument 410 {cfg.root}/404.html\n"
+        + "".join(f"Redirect gone {cfg.root}/{slug}/\n" for slug in site.withdrawn if not site.has_page(slug))
         + "".join(f"Redirect 301 {cfg.root}/{slug}/ {cfg.root}/newsletter/\n" for slug in site.retired)
         + "".join(f"Redirect 301 {cfg.root}/{old}/ {cfg.root}/{new}/\n" for old, new in sorted(site.moved.items()))
         + ('<IfModule mod_headers.c>\n  Header set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n'
