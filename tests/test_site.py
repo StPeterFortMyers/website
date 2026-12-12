@@ -668,10 +668,10 @@ def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cf
     """Patriarch, Metropolitan, Bishop, in that order, each with Fr. Hans's photo (2026-12-12)."""
     build.run(cfg, now=NOW)
     about = page(cfg, "about/index.html")
-    order = [about.index(n) for n in ("Patriarch JOHN X", "Metropolitan SABA", "Bishop NICHOLAS")]
-    assert order == sorted(order) and "Patriarch of Antioch and All the East" in about
-    assert 'href="https://www.antiochpatriarchate.org/en/page/1/"' in about
-    hierarchs = about.split('class="hierarchs"', 1)[1].split("</ul>", 1)[0]
+    hierarchs = about.split('class="hierarchs"', 1)[1].split("</ul>", 1)[0]    # the cards only: Fr. Hans's story
+    order = [hierarchs.index(n) for n in ("Patriarch JOHN X", "Metropolitan SABA", "Bishop NICHOLAS")]  # names him too
+    assert order == sorted(order) and "Patriarch of Antioch and All the East" in hierarchs
+    assert 'href="https://www.antiochpatriarchate.org/en/page/1/"' in hierarchs
     assert hierarchs.count("<img") == 3 and 'alt="Patriarch John X lighting a candle"' in hierarchs
     for name in ("patriarch-john", "metropolitan-saba", "bishop-nicholas"):
         assert f"/assets/{name}.jpg" in hierarchs and (cfg.site / "assets" / f"{name}.jpg").is_file()
