@@ -664,22 +664,14 @@ def test_a_live_service_starts_in_the_page_muted(cfg, tmp_path):
     assert 'href="https://www.youtube.com/watch?v=rCo9wdirGVs"' in watch                # and on YouTube itself
 
 
-def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cfg, tmp_path):
-    """Patriarch, Metropolitan, Bishop, in that order (2026-12-12); a card shows a photo once home.json names one."""
+def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cfg):
+    """Patriarch, Metropolitan, Bishop, in that order, each with Fr. Hans's photo (2026-12-12)."""
     build.run(cfg, now=NOW)
     about = page(cfg, "about/index.html")
     order = [about.index(n) for n in ("Patriarch JOHN X", "Metropolitan SABA", "Bishop NICHOLAS")]
     assert order == sorted(order) and "Patriarch of Antioch and All the East" in about
     assert 'href="https://www.antiochpatriarchate.org/en/page/1/"' in about
     hierarchs = about.split('class="hierarchs"', 1)[1].split("</ul>", 1)[0]
-    assert "<img" not in hierarchs                                   # no photo named yet: no empty frame
-    import dataclasses, shutil
-    content = tmp_path / "content"
-    shutil.copytree(cfg.content, content)
-    home = json.loads((content / "home.json").read_text(encoding="utf-8"))
-    home["home"]["hierarchs"]["people"][0]["image"] = "fr-hans-portrait.jpg"
-    (content / "home.json").write_text(json.dumps(home), encoding="utf-8")
-    c = dataclasses.replace(cfg, content=content)
-    build.run(c, now=NOW)
-    hierarchs = page(c, "about/index.html").split('class="hierarchs"', 1)[1].split("</ul>", 1)[0]
-    assert hierarchs.count("<img") == 1 and 'alt="His Beatitude Patriarch JOHN X"' in hierarchs
+    assert hierarchs.count("<img") == 3 and 'alt="Patriarch John X lighting a candle"' in hierarchs
+    for name in ("patriarch-john", "metropolitan-saba", "bishop-nicholas"):
+        assert f"/assets/{name}.jpg" in hierarchs and (cfg.site / "assets" / f"{name}.jpg").is_file()
