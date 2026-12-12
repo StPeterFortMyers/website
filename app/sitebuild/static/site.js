@@ -199,8 +199,8 @@
     }
   }
 
-  // An episode's video (decision 0057): Watch opens YouTube's player in the page, only when pressed, as on the Live
-  // page. Listen and Watch don't play over each other: Watch pauses the audio, Listen pauses the video.
+  // An episode's video (decision 0057): its screen is on the page; pressing it opens YouTube's player there, only then.
+  // Listen and the video don't play over each other: the video pauses the audio, Listen pauses the video.
   const screen = $("#screen");
   if (screen) {
     const origin = "https://www.youtube-nocookie.com";
@@ -220,8 +220,6 @@
         frame.allowFullscreen = true;
         $(".stage", screen).replaceChildren(frame);
       }
-      screen.hidden = false;
-      screen.scrollIntoView({ block: "start" });         // just under the menu (the page's scroll-padding)
     });
   }
 })();

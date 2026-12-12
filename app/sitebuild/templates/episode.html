@@ -15,9 +15,6 @@
   <p class="meta">{% if ep.number %}Episode {{ ep.number }} · {% endif %}<time datetime="{{ ep.date|isodate }}">{{ ep.date|longdate }}</time>{% if ep.duration %} · {{ ep.duration|duration }}{% endif %}</p>
   <p class="actions">
     {{ play(show, ep, label="Listen", class="btn gold") }}
-    {# Decision 0057: Watch plays the video in the page; without the script (or for a video not on YouTube) it is a link #}
-    {% if ep.embed %}<a class="btn gold" href="{{ ep.video }}" data-watch="{{ ep.embed }}" aria-controls="screen" rel="noopener">Watch</a>
-    {% elif ep.video %}<a class="btn gold" href="{{ ep.video }}" target="_blank" rel="noopener">Watch</a>{% endif %}
     <a class="btn ghost" href="{{ ep.audio|saved }}" download title="Download the audio">MP3<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11.5l5 5 5-5M6 19.5h12"/></svg></a>
     {# Decision 0054, as changed 2026-12-11: the episode's files (the class notes) are buttons beside the MP3; the arrow marks a download; ?download=1 asks Semantron to have it saved, not opened (its decision 0055) #}
     {% for f in ep.files %}
@@ -33,11 +30,19 @@
   {% endcall %}
   <section class="sec">
     <div class="wrap reading">
-      {% if ep.embed %}
-      {# the player opens here only when Watch is pressed: nothing of YouTube's loads before (decision 0057) #}
-      <div class="screen" id="screen" hidden>
-        <div class="stage"></div>
-        <p class="meta"><a href="{{ ep.video }}" target="_blank" rel="noopener">Open on YouTube</a></p>
+      {% if ep.video %}
+      {# The video's screen is always here (Fr. Hans, 2026-12-12; it replaced the Watch button): a poster with a play
+         button, like the Live page's used to be. The player loads and plays only when the reader presses it; nothing
+         of YouTube's loads before (decision 0057). Without the script, or for a video not on YouTube, it is a link. #}
+      <div class="screen" id="screen">
+        <div class="stage">
+          <a class="poster" href="{{ ep.video }}"{% if ep.embed %} data-watch="{{ ep.embed }}"{% else %} target="_blank"{% endif %} rel="noopener">
+            <span class="badge">{{ 'The class on video' if show.noun == 'class' else 'On video' }}</span>
+            <span class="poster-title">{{ ep.title }}</span>
+            <span class="btn gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch</span>
+          </a>
+        </div>
+        {% if ep.embed %}<p class="meta"><a href="{{ ep.video }}" target="_blank" rel="noopener">Open on YouTube</a></p>{% endif %}
       </div>
       {% endif %}
       <div class="prose">{{ ep.html|rich }}</div>
