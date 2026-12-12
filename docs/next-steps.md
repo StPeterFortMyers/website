@@ -29,8 +29,8 @@ in the pull request that finishes it, with the date. Newest decisions win over t
       event `schedule` appear every 15 minutes.
 
 ## This month
-- [ ] **Slow the schedule** in `.github/workflows/publish.yml` from every 15 minutes to every few hours, once the
-      Semantron and `stpeter-content` pings have worked for a week.
+- [ ] **Set up the Cloudflare clock** (decision 0059): the token and the Worker, as in
+      `tools/cloudflare-rebuild/README.md`; then check that runs with reason "Cloudflare clock" appear every 15 minutes.
 - [ ] **Fr. Hans's first newsletter with Claude**, in `stpeter-content` (its `CLAUDE.md`), on the beta first. Then
       the weekly routine: a draft, his corrections, "publish it".
 - [ ] **Remove the old admin** (decision 0051): its code (`app/sitebuild/admin/`, `uploads.py`, its tests), the
