@@ -70,6 +70,11 @@ Publisher; that comes with its own Semantron decision and release.
   was copied; the next run tries again. If the smaller site is right (pages were retired on purpose), run it by hand
   once with `--force`, from the laptop: `docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site
   publish --production --force`.
+- **A run says it couldn't read the parish calendar, the live status or a podcast feed:** that source was down (or
+  answered with something else) and GitHub has no earlier copy, so publishing would have blanked the week's services,
+  the Live page or a show. Nothing was copied; the next run tries again. Each address is tried twice before it counts
+  as down. If it stays down for hours, check the address in `SITE_PRODUCTION_TOML`; `--force` by hand publishes
+  without it.
 - **To stop automatic publishing at once:** Actions → publish → **Disable workflow**, or delete the `website-github`
   key in the hosting panel. Publishing by hand from the laptop keeps working.
 - **Later, stronger:** give GitHub a Hostinger login that reaches only the website folder, so its key can never touch

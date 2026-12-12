@@ -42,7 +42,8 @@ something goes wrong: `docs/github-publishing.md`.
 - **The website stays St. Peter's.** Semantron fills the storeroom and nothing more.
 - **Safe:**
   - The web host's key is kept in GitHub's secret storage and used only to publish, only from `main`.
-  - A broken or much smaller build is refused, not published.
+  - A broken or much smaller build is refused, not published; so is one made while the calendar, the live status or
+    a feed couldn't be read.
   - Every change is recorded and can be undone.
   - Two-factor sign-in for everyone in the parish's GitHub organization.
 - **The words stay Fr. Hans's.** Homilies, the live stream and the calendar flow in by themselves; what the site
