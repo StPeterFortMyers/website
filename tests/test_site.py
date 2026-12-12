@@ -92,6 +92,103 @@ def test_calendar_expands_repeats_overrides_and_cancellations():
     assert not schedule.by_day(found, exclude=["."])                                    # every title excluded
 
 
+MULTI_DAY = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261221
+UID:retreat@example
+SUMMARY:PARISH RETREAT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261228T090000
+DTEND;TZID=America/New_York:20261230T130000
+UID:camp@example
+SUMMARY:Youth Camp
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T230000
+DTEND;TZID=America/New_York:20270101T010000
+UID:moleben@example
+SUMMARY:New Year Moleben
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261206
+UID:begun@example
+SUMMARY:Already begun
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261211
+DURATION:P2D
+UID:duration@example
+SUMMARY:Given as a length
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261125
+DTEND;VALUE=DATE:20261127
+RRULE:FREQ=WEEKLY;BYDAY=WE
+UID:weekly@example
+SUMMARY:Two days every week
+END:VEVENT
+END:VCALENDAR
+"""
+
+
+def test_events_over_several_days_are_on_each_of_their_days():
+    """Fr. Hans, 2026-12-12: an event over several days showed only on its first."""
+    found = schedule.events(MULTI_DAY, NOW, 35, TZ)
+    days = schedule.by_day(found, within=(date(2026, 12, 4), date(2027, 1, 7)))
+    on = {d.date: [s.title for s in d.spans] for d in days}
+    has = lambda title: sorted(day for day, titles in on.items() if title in titles)
+    assert has("Parish Retreat") == [date(2026, 12, d) for d in (18, 19, 20)]          # whole days: DTEND is the day after
+    assert has("Youth Camp") == [date(2026, 12, d) for d in (28, 29, 30)]               # two days and more, with times
+    assert has("Already begun") == [date(2026, 12, 4), date(2026, 12, 5)]              # began before: from today on
+    assert has("Given as a length") == [date(2026, 12, 11), date(2026, 12, 12)]
+    assert date(2026, 12, 9) in has("Two days every week") and date(2026, 12, 10) in has("Two days every week")
+    assert not any("Moleben" in t for titles in on.values() for t in titles)            # past midnight, under a day:
+    moleben = next(d for d in days if d.date == date(2026, 12, 31))                     # a service on its own day
+    assert [s.title for s in moleben.services] == ["New Year Moleben"]
+    camp = next(d for d in days if d.date == date(2026, 12, 28)).spans[0]
+    assert camp.time(date(2026, 12, 28)) == "9:00 am" and camp.time(date(2026, 12, 29)) == ""
+    assert camp.note(date(2026, 12, 28)) == "through Wed Dec 30"
+    assert camp.note(date(2026, 12, 29)) == "continues through Wed Dec 30"
+    assert camp.note(date(2026, 12, 30)) == "until 1:00 pm"
+    retreat = next(d for d in days if d.date == date(2026, 12, 20)).spans[0]
+    assert retreat.note(date(2026, 12, 20)) == "last day" and retreat.time(date(2026, 12, 18)) == ""
+    clipped = schedule.by_day(found, within=(date(2026, 12, 4), date(2026, 12, 19)))
+    assert max(d.date for d in clipped if d.spans) == date(2026, 12, 19)                # not past the calendar's reach
+
+
+def test_month_view_draws_one_bar_per_week_in_lanes_that_line_up():
+    from sitebuild.pages import month_grids
+    a = schedule.Span("Retreat", date(2026, 12, 18), date(2026, 12, 21), True)        # Fri to Mon: two weeks
+    b = schedule.Span("Camp", date(2026, 12, 19), date(2026, 12, 19), True)
+    days = [schedule.Day(date(2026, 12, d), spans=s) for d, s in ((18, [a]), (19, [a, b]), (20, [a]), (21, [a]))]
+    cells = {c["date"]: c for _, weeks in month_grids(days, date(2026, 12, 12), 35) for w in weeks for c in w}
+    fri, sat, sun, mon = (cells[date(2026, 12, d)]["lanes"] for d in (18, 19, 20, 21))
+    assert fri[0]["head"] and fri[0]["days"] == 2 and fri[0]["after"] and not fri[0]["before"]
+    assert not sat[0]["head"] and sat[1]["head"] and sat[1]["span"] is b               # the camp below, in its own lane
+    assert sun[0]["head"] and sun[0]["before"] and sun[0]["days"] == 2 and not sun[0]["after"]
+    assert not mon[0]["head"] and cells[date(2026, 12, 22)]["lanes"] == []
+
+
+def test_calendar_page_shows_an_event_on_every_one_of_its_days(cfg, tmp_path):
+    ics = tmp_path / "multi.ics"
+    ics.write_text(MULTI_DAY, encoding="utf-8")
+    cfg.calendar_ics = ics.as_uri()
+    build.run(cfg, datetime(2026, 12, 12, 9, 0, tzinfo=TZ))
+    html = page(cfg, "calendar/index.html")
+    listed = html[html.index('data-panel="list"'):html.index('data-panel="month"')]
+    for d in (18, 19, 20):
+        entry = listed[listed.index(f'id="d-2026-12-{d}"'):]
+        assert "Parish Retreat" in entry[:entry.index("</li>")]
+    assert "continues through Sun Dec 20" in listed and "last day" in listed
+    month = html[html.index('data-panel="month"'):]
+    assert month.count('class="cb d2 after">Parish Retreat') == 1                       # Fri and Sat, then
+    assert month.count('class="cb d1 before">Parish Retreat') == 1                      # Sunday's week
+    assert month.count('class="cb d3"><b>9:00 am</b> Youth Camp') == 1                 # Mon to Wed: one bar
+
+
 def test_sanitize_keeps_text_and_drops_what_is_unsafe():
     out = sanitize.html('<p style="color:red;text-align:center" onclick="x()">Hi <a href="javascript:alert(1)">x</a></p>'
                         '<script>bad()</script><iframe src="https://evil"></iframe><h4 class="center big">T</h4>'

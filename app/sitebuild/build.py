@@ -117,8 +117,10 @@ class Site:
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:
             midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-            found = schedule.events(ics, midnight, max(7, cfg.calendar_days), cfg.tz)
-            self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude)
+            reach = max(7, cfg.calendar_days)
+            found = schedule.events(ics, midnight, reach, cfg.tz)
+            self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
+                                        (midnight.date(), midnight.date() + timedelta(days=reach - 1)))
 
     def transcript(self, episode: podcasts.Episode) -> list[str]:
         vtt = self.fetcher.text(episode.transcript, max_age=7 * 86400)
