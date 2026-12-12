@@ -168,7 +168,8 @@
     });
   }
 
-  // Live: a YouTube player opens only when asked for, so nothing of YouTube's loads before
+  // Live: the service that is live or next is in the page already (its player loads with it); a recent service opens
+  // in its place when pressed
   const stage = $("#stage");
   if (stage) {
     document.addEventListener("click", event => {
@@ -187,7 +188,8 @@
     // both are on the same address; elsewhere the browser may refuse, and the page keeps what it was built with.
     if (stage.dataset.status) {
       setInterval(async () => {
-        if ($("iframe", stage)) return;            // someone is watching: leave it alone
+        const frame = $("iframe", stage);
+        if (frame && !("featured" in frame.dataset)) return;   // a recent service chosen by the reader: leave it alone
         try {
           const response = await fetch(stage.dataset.status, { cache: "no-store" });
           const id = response.ok && (await response.json()).hero?.video_id;
