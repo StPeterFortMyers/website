@@ -104,6 +104,22 @@ def check_size(new: int, live: int | None, force: bool = False, why: str = "") -
     return said
 
 
+def check_sources(cfg: Config, missing: list[str], force: bool = False) -> str:
+    """Refuses (NotReady) a build made without the calendar, the live status or a podcast feed: GitHub's runs start
+    with no saved copies, so a source that is down for a moment would otherwise blank the week's services, the
+    Live page or a show, with the page count unchanged. The next run tries again. Returns what it found."""
+    named = {cfg.calendar_ics: "the parish calendar", cfg.live_status: "the live status (status.json)",
+             **{feed: f"the podcast feed {feed.rsplit('/', 1)[-1]}" for feed in cfg.feeds}}
+    down = sorted({named[url] for url in missing if url and url in named})
+    if not down:
+        return "every source was read"
+    said = ", ".join(down)
+    if force:
+        return f"couldn't read {said}; going ahead because --force was given"
+    raise NotReady(f"Couldn't read {said}, and there is no earlier copy here: the live site would lose what it says. "
+                   "Nothing was copied; the next run tries again (--force publishes it anyway).")
+
+
 LAST_SITEMAP_PROBLEM = ""                         # why the live sitemap couldn't be read, for the message
 
 
@@ -170,6 +186,7 @@ def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, producti
     for problem in result["problems"]:
         say(f"  problem: {problem}")
     if cfg.publish_production:
+        say("Sources: " + check_sources(cfg, result.get("missing", []), force))
         live = _live_pages(cfg)
         say("Size check: " + check_size(pages_in((cfg.site / "sitemap.xml").read_text(encoding="utf-8")),
                                         live, force, LAST_SITEMAP_PROBLEM))

@@ -39,7 +39,8 @@ website; it publishes the data and (from Publisher 4.20) tells GitHub when somet
 - when a newsletter or page is saved in `stpeter-content`,
 - and when Semantron publishes (once 4.20 is installed).
 
-A build much smaller than the live site is refused, and nothing on the web host is ever deleted. In plain words:
+A build much smaller than the live site, or one made without the calendar, the live status or a podcast feed, is
+refused, and nothing on the web host is ever deleted. In plain words:
 [`docs/how-updates-reach-the-site.md`](docs/how-updates-reach-the-site.md). Setup, and what to do when something
 goes wrong: [`docs/github-publishing.md`](docs/github-publishing.md).
 
