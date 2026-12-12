@@ -43,6 +43,10 @@ A build much smaller than the live site is refused, and nothing on the web host 
 [`docs/how-updates-reach-the-site.md`](docs/how-updates-reach-the-site.md). Setup, and what to do when something
 goes wrong: [`docs/github-publishing.md`](docs/github-publishing.md).
 
+**To take a page or a newsletter down**, set its `status` to `"withdrawn"` in `stpeter-content` (don't delete the
+file: the page already on the web host would stay). It leaves the site and its address answers "gone" (decision
+0058).
+
 **By hand, if ever needed** (from a machine with `data/site.production.toml` and the website's own key):
 ```bash
 docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site publish --production

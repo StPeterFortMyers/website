@@ -16,3 +16,4 @@ Why the website is the way it is: one short record per decision, newest last. Co
 | 0052 | [A Newsletter Studio prepares the newsletter](0052-a-newsletter-studio-prepares-the-newsletter.md) | Proposed | 2026-12-06 |
 | 0053 | [Cloudflare Web Analytics counts visits](0053-cloudflare-web-analytics-counts-visits.md) | Proposed | 2026-12-08 |
 | 0054 | [Episode pages show class notes and the class video](0054-episode-pages-show-class-notes-and-the-class-video.md) | Accepted | 2026-12-09 |
+| 0058 | [A page or newsletter taken down is marked "withdrawn" and its address answers "gone"](0058-a-page-taken-down-answers-gone.md) | Proposed | 2026-12-12 |

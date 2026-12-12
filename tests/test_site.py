@@ -508,3 +508,21 @@ def test_only_a_youtube_video_plays_in_the_page():
     for video in ("", "https://vimeo.com/123456", "https://example.com/?https://youtu.be/AbCdEf12345",
                   "http://www.youtube.com/watch?v=AbCdEf12345", "https://www.youtube.com/watch?v=Ab\"onload=x"):
         assert embed(video) == "", video
+
+
+def test_a_withdrawn_page_or_issue_leaves_the_site_and_its_address_answers_gone(cfg):
+    """Decision 0058: publishing never deletes, so a page taken down would stay on the web host. Marked "withdrawn",
+    it isn't built, and .htaccess answers 410 Gone at its address (the 404 page is shown)."""
+    content = cfg.data / "content"
+    story = json.loads((content / "pages" / "our-story.json").read_text(encoding="utf-8"))
+    (content / "pages" / "our-story.json").write_text(json.dumps({**story, "status": "withdrawn"}), encoding="utf-8")
+    issue = content / "newsletters" / "st-peter-news-november-24-2026.json"
+    (issue).write_text(json.dumps({**json.loads(issue.read_text(encoding="utf-8")), "status": "withdrawn"}),
+                       encoding="utf-8")
+    build.run(cfg, now=NOW)
+    htaccess = (cfg.site / ".htaccess").read_text()
+    assert f"Redirect gone {cfg.root}/our-story/\n" in htaccess
+    assert f"Redirect gone {cfg.root}/st-peter-news-november-24-2026/\n" in htaccess
+    assert f"ErrorDocument 410 {cfg.root}/404.html" in htaccess
+    assert not (cfg.site / "our-story").exists() and not (cfg.site / "st-peter-news-november-24-2026").exists()
+    assert (cfg.site / "st-peter-news-november-17-2026" / "index.html").is_file()      # the others as before
