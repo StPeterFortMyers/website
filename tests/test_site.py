@@ -508,3 +508,23 @@ def test_only_a_youtube_video_plays_in_the_page():
     for video in ("", "https://vimeo.com/123456", "https://example.com/?https://youtu.be/AbCdEf12345",
                   "http://www.youtube.com/watch?v=AbCdEf12345", "https://www.youtube.com/watch?v=Ab\"onload=x"):
         assert embed(video) == "", video
+
+
+def test_a_bad_slug_is_left_off_and_reported_not_written(cfg):
+    """A slug written by hand in stpeter-content with a space, a capital or ../ would break .htaccess for the whole
+    site, or write outside it: the build leaves the item off and says why (review item 5, 2026-12-12)."""
+    content = cfg.data / "content"
+    old = {"title": "Old News", "date": "2020-01-05", "status": "published", "html": "<p>x</p>"}
+    (content / "newsletters" / "bad-space.json").write_text(json.dumps({**old, "slug": "old news"}), encoding="utf-8")
+    (content / "pages" / "escape.json").write_text(json.dumps({"slug": "../escape", "title": "Escape",
+                                                               "status": "published", "html": "<p>x</p>"}),
+                                                   encoding="utf-8")
+    (content / "pages" / "caps.json").write_text(json.dumps({"slug": "Caps", "title": "Caps",
+                                                             "status": "published", "html": "<p>x</p>"}),
+                                                 encoding="utf-8")
+    result = build.run(cfg, now=NOW)
+    htaccess = (cfg.site / ".htaccess").read_text()
+    assert "old news" not in htaccess and not (cfg.out / "escape").exists() and not (cfg.site / "Caps").exists()
+    said = " ".join(result["problems"])
+    assert "Old News" in said and "Escape" in said and "Caps" in said
+    assert (cfg.site / "our-story" / "index.html").is_file()       # good items are built as before

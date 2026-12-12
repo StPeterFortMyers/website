@@ -15,6 +15,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -29,6 +30,8 @@ from .fetch import Fetcher
 from .links import Links
 from .store import Store
 
+_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")  # a page's or issue's address (as the store checks its file names)
+_ADDRESS = re.compile(r"[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")   # a path on the site, for home.json moved
 OPTIONAL = ("give", "contact")                 # pages that exist once home.json has their words
 RESERVED = {"podcasts", "newsletter", "calendar", "assets", "media", "feeds", "live", *OPTIONAL}
 
@@ -50,7 +53,14 @@ class Site:
         self.pages: dict[str, dict] = {}         # parish pages from the store
         self.issues: list[dict] = []             # newsletter issues on the website, newest first
         self.retired: list[str] = []             # slugs of issues too old for the website
-        self.moved: dict[str, str] = {k.strip("/"): v.strip("/") for k, v in self.content.get("moved", {}).items()}
+        self.moved: dict[str, str] = {}          # old address → new one, both checked: they go into .htaccess
+        for old, new in self.content.get("moved", {}).items():
+            old, new = str(old).strip("/"), str(new).strip("/")
+            if _ADDRESS.fullmatch(old) and _ADDRESS.fullmatch(new):
+                self.moved[old] = new
+            else:
+                self.fetcher.problems.append(f"home.json moved: {old!r} → {new!r} may only use small letters, "
+                                             "numbers, dashes and slashes; left out")
         self.notices: list[dict] = []            # announcements for the home page
         self.shows: list[podcasts.Show] = []
         self.live = live.Live()
@@ -61,6 +71,17 @@ class Site:
         if slug in OPTIONAL:
             return bool(self.content.get(slug))
         return slug in self.own or slug in self.pages or any(i["slug"] == slug for i in self.issues)
+
+    def _good(self, item: dict, kind: str) -> bool:
+        """Is the item's slug a safe address: small letters, numbers and dashes only? Anything else (a space, a
+        capital, ../) is left off the website and reported: it would break the web server's rules (.htaccess) for
+        the whole site, or write outside the built site."""
+        slug = item.get("slug")
+        if isinstance(slug, str) and _KEY.fullmatch(slug):
+            return True
+        self.fetcher.problems.append(f"{kind} “{item.get('title') or '(no title)'}”: its slug {slug!r} may only use "
+                                     "small letters, numbers and dashes; left off the website")
+        return False
 
     def _free(self, slug: str | None) -> bool:
         """Can a stored page or issue have this address? Not when the site itself uses it."""
@@ -93,12 +114,13 @@ class Site:
                 del fetcher.problems[said:]
 
         self.pages = {p["slug"]: p for p in self.store.all("pages")
-                      if p.get("status") != "draft" and self._free(p.get("slug"))}
+                      if p.get("status") != "draft" and self._good(p, "page") and self._free(p.get("slug"))}
         # only the last year is on the website; older issues stay in the admin and their addresses lead to
         # the newsletter page
         cutoff = (self.today.replace(day=1) - relativedelta(months=max(1, cfg.newsletter_months))).isoformat()
         for issue in self.store.all("newsletters"):
-            if issue.get("status") != "published" or not self._free(issue.get("slug")):
+            if issue.get("status") != "published" or not self._good(issue, "newsletter") \
+                    or not self._free(issue.get("slug")):
                 continue
             if (issue.get("date") or "") >= cutoff:
                 self.issues.append(issue)
