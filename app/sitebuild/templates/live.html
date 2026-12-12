@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import band %}
-{# The live stream. No YouTube player, picture or cookie loads until a visitor presses play. #}
+{# The live stream. The service that is live or next opens in YouTube's player as the page loads (Fr. Hans,
+   2026-12-12): its countdown before it starts, the stream once it is live. It is YouTube's privacy-enhanced player
+   (youtube-nocookie.com). While live it starts muted, as browsers allow a video to start by itself only without
+   sound; one tap turns the sound on. Recent services still open only when pressed. #}
 {% set head = heads.live or {} %}
 {% block title %}{{ head.kicker or 'Live' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
@@ -10,15 +13,15 @@
   <div class="wrap">
     <div class="stage" id="stage" data-status="{{ status_url }}" data-current="{{ live.featured.id if live.featured }}">
       {% if live.featured %}
-      <a class="poster{% if live.state == 'live' %} on-air{% endif %}" href="{{ live.featured.watch }}" data-video="{{ live.featured.embed }}" rel="noopener">
-        <span class="badge">{{ live.featured.label }}</span>
-        <span class="poster-title">{{ live.featured.title }}</span>
-        <span class="btn gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{{ 'Watch now' if live.state == 'live' else 'Open the stream' if live.upcoming else 'Watch' }}</span>
-      </a>
+      <iframe src="{{ live.featured.embed }}{{ '&mute=1' if live.state == 'live' }}" data-featured title="{{ live.featured.title or 'Live stream' }}"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       {% else %}
       <p class="poster">No service is streaming right now.</p>
       {% endif %}
     </div>
+    {% if live.featured %}
+    <p class="meta">{% if live.featured.label %}<b>{{ live.featured.label }}</b> · {% endif %}{{ live.featured.title }}{% if live.featured.title %} · {% endif %}<a href="{{ live.featured.watch }}" rel="noopener">Open on YouTube</a></p>
+    {% endif %}
     {% if live.note %}<p class="meta">{{ live.note }}</p>{% endif %}
     <div class="two">
       <div>

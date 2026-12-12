@@ -1,0 +1,6 @@
+# What GitHub installs to test and build the site: requirements.txt and pytest, locked to exact versions and their
+# hashes in requirements.lock, so a new release of any package (or a tampered one) can't reach the publishing run.
+# After changing requirements.txt, make the lock again and commit both:
+#   uv pip compile requirements-ci.in --python-version 3.12 --universal --generate-hashes -o requirements.lock
+-r requirements.txt
+pytest

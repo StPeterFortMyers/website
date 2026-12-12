@@ -71,10 +71,47 @@ def month_grids(days: list, today: date, reach: int) -> list[tuple[str, list[lis
     grids, month = [], today.replace(day=1)
     while month <= last:
         weeks = calendar.Calendar(firstweekday=calendar.SUNDAY).monthdatescalendar(month.year, month.month)
-        grids.append((f"{month:%B %Y}", [[{"date": d, "day": by_date.get(d), "in_month": d.month == month.month,
-                                           "past": d < today, "beyond": d > last} for d in week] for week in weeks]))
+        rows = [[{"date": d, "day": by_date.get(d), "in_month": d.month == month.month,
+                  "past": d < today, "beyond": d > last} for d in week] for week in weeks]
+        for row in rows:
+            _lay_bars(row)
+        grids.append((f"{month:%B %Y}", rows))
         month = (month + timedelta(days=32)).replace(day=1)
     return grids
+
+
+def _lay_bars(week: list[dict]) -> None:
+    """Events over several days (punch list, 2026-12-12) are drawn as one bar across their days in each week, as
+    Google Calendar draws them. Each bar keeps its row (lane) for the whole week, so it lines up from day to day; a
+    day gives each lane above its last bar an empty slot. A cell's "lanes" are, top to bottom, either None (an empty
+    slot) or a bar: its span, whether this is the day the bar starts in the week (only that day draws it), how many
+    days it covers there ("days"), and whether it carries on from before or after this week ("before", "after")."""
+    runs: list[dict] = []
+    for col, cell in enumerate(week):
+        day = cell["day"] if cell["in_month"] else None
+        for span in (day.spans if day else []):
+            run = next((r for r in runs if r["span"] == span and r["end"] == col - 1), None)
+            if run:
+                run["end"] = col
+            else:
+                runs.append({"span": span, "start": col, "end": col})
+    lanes: list[int] = []                    # the last column each lane is taken until
+    for run in sorted(runs, key=lambda r: (r["start"], -(r["end"] - r["start"]), r["span"].title)):
+        lane = next((i for i, until in enumerate(lanes) if until < run["start"]), len(lanes))
+        if lane == len(lanes):
+            lanes.append(run["end"])
+        else:
+            lanes[lane] = run["end"]
+        run["lane"] = lane
+    for cell in week:
+        cell["lanes"] = []
+    for run in runs:
+        first, last = week[run["start"]]["date"], week[run["end"]]["date"]
+        for col in range(run["start"], run["end"] + 1):
+            slots = week[col]["lanes"]
+            slots.extend([None] * (run["lane"] + 1 - len(slots)))
+            slots[run["lane"]] = {"span": run["span"], "head": col == run["start"], "days": run["end"] - run["start"] + 1,
+                                  "before": run["span"].first < first, "after": run["span"].last > last}
 
 
 class Pages:
@@ -90,7 +127,7 @@ class Pages:
             return value if isinstance(value, date) else dates.parse(value)
 
         def picture(value: str | None) -> str:
-            """A picture named in the parish's words: uploaded in the admin, or one of the site's own."""
+            """A picture named in the parish's words: in stpeter-content's media/, or one of the site's own."""
             if not value:
                 return ""
             return links.media(value) if value.startswith(MEDIA) else f"{cfg.root}/assets/{value}"
@@ -185,7 +222,7 @@ class Pages:
         if parts is None:
             return Markup(site.links.media(sanitize.html(item.get("html"), site.links.local)))
         notices = parts.get("frozen")
-        if notices is None:                      # a draft being previewed: the announcements as they read now
+        if notices is None:                      # not frozen when published: the announcements as they read now
             found = (site.store.get("announcements", key) for key in parts.get("announcements") or [])
             notices = [a for a in found if a]
         return Markup(self.env.get_template("partials/issue.html").render(p=parts, notices=notices))

@@ -39,7 +39,8 @@ website; it publishes the data and (from Publisher 4.20) tells GitHub when somet
 - when a newsletter or page is saved in `stpeter-content`,
 - and when Semantron publishes (once 4.20 is installed).
 
-A build much smaller than the live site is refused, and nothing on the web host is ever deleted. In plain words:
+A build much smaller than the live site, or one made without the calendar, the live status or a podcast feed, is
+refused, and nothing on the web host is ever deleted. In plain words:
 [`docs/how-updates-reach-the-site.md`](docs/how-updates-reach-the-site.md). Setup, and what to do when something
 goes wrong: [`docs/github-publishing.md`](docs/github-publishing.md).
 
@@ -95,6 +96,6 @@ python -m pytest -q tests         # needs requirements.txt and pytest
 ```
 They run on every pull request, and before every publish.
 
-## Retiring
-The admin (decision 0046) and its code are being retired under decision 0051: newsletters and pages are written in
-`stpeter-content` now. Don't start it.
+## Retired
+The admin (decision 0046) was removed on 2026-12-12 under decision 0051: newsletters and pages are written in
+`stpeter-content`. Its code is in this repository's history.

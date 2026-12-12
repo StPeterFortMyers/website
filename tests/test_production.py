@@ -168,3 +168,44 @@ def test_the_ssh_read_counts_pages_and_never_repeats_the_hosts_reply(cfg, monkey
     monkeypatch.setattr(publish, "_run", lambda a: fake(a, "Permission denied (websites/site-id)", 255))
     found, why = publish._sitemap_over_ssh(c)
     assert found is None and why == "exit 255" and "site-id" not in why
+
+
+def test_a_build_without_the_calendar_status_or_a_feed_is_not_published(cfg):
+    """GitHub's runs have no saved copies: a source that is down would blank the week, the Live page or a show with
+    the page count unchanged, so the size check alone can't catch it (review item 3, 2026-12-12)."""
+    c = live(cfg, calendar_ics=(cfg.data / "nowhere.ics").as_uri())
+    result = build.run(c, NOW)
+    assert c.calendar_ics in result["missing"]
+    with pytest.raises(publish.NotReady, match="the parish calendar"):
+        publish.check_sources(c, result["missing"])
+    assert "--force" in publish.check_sources(c, result["missing"], force=True)
+    assert publish.check_sources(live(cfg), build.run(live(cfg), NOW)["missing"]) == "every source was read"
+    with pytest.raises(publish.NotReady, match="live status.*homilies.xml|homilies.xml.*live status"):
+        publish.check_sources(c, [c.live_status, c.feeds[0]])
+    assert publish.check_sources(c, ["https://www.youtube.com/oembed?x"]) == "every source was read"   # a title only
+
+
+def test_a_moments_hiccup_at_a_source_is_tried_again(tmp_path, monkeypatch):
+    """One failed fetch is tried once more before the source counts as missing."""
+    from sitebuild import fetch
+    calls = []
+
+    class Reply:
+        status, headers = 200, {"Content-Type": "text/calendar"}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, n): return b"BEGIN:VCALENDAR"
+
+    def flaky(request, timeout):
+        calls.append(request.full_url)
+        if len(calls) == 1:
+            raise OSError("connection reset")
+        return Reply()
+
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", flaky)
+    f = fetch.Fetcher(tmp_path / "cache")
+    f.wait = lambda _s: None
+    assert f.get("https://calendar.example/basic.ics", max_age=0) == b"BEGIN:VCALENDAR"
+    assert len(calls) == 2 and f.missing == [] and f.problems == []
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda r, timeout: (_ for _ in ()).throw(OSError("down")))
+    assert f.get("https://down.example/x.ics", max_age=0) is None and f.missing == ["https://down.example/x.ics"]

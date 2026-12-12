@@ -17,7 +17,7 @@ WORK = Path(os.environ.get("SITE_WORK") or Path(__file__).resolve().parents[2])
 class Config:
     url: str                                    # where the built site lives, e.g. https://batt.org/stpeter-beta
     content: Path                               # home.json and the site's own pictures
-    data: Path                                  # site.toml, cache/, content/, media/, admin/
+    data: Path                                  # site.toml, cache/ (and content/, media/ without parish_content)
     out: Path                                   # the built site, in out/site/
     feeds: list[str] = field(default_factory=list)
     live_status: str = ""                       # the Publisher's live/status.json
@@ -29,7 +29,7 @@ class Config:
     timezone: str = "America/New_York"
     time_format: str = "12h"                    # "12h" (9:30 am) or "24h" (09:30)
     noindex: bool = True                        # a beta: keep search engines away
-    newsletter_months: int = 12                 # older issues stay in the admin but leave the website
+    newsletter_months: int = 12                 # older issues stay in stpeter-content but leave the website
     publish_host: str = ""
     publish_port: int = 22
     publish_user: str = ""

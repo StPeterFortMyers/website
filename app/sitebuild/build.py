@@ -105,17 +105,18 @@ class Site:
                     self.shows.append(podcasts.parse(body, url))
             except (ValueError, SyntaxError) as exc:     # ET.ParseError is a SyntaxError
                 fetcher.problem(url, exc)
+                fetcher.missing.append(url)              # a feed that can't be read is as good as missing
                 continue
             if body and url.endswith(".xml"):
                 # Decision 0054: the JSON copy beside the feed adds each episode's files (class notes) and video.
                 # Optional: a show without one, or a JSON copy that can't be read, is built as before, unreported.
-                said = len(fetcher.problems)
+                said, lacking = len(fetcher.problems), len(fetcher.missing)
                 podcasts.add_extras(self.shows[-1], fetcher.json(url[:-4] + ".json", max_age=300))
-                del fetcher.problems[said:]
+                del fetcher.problems[said:], fetcher.missing[lacking:]
 
         self.pages = {p["slug"]: p for p in self.store.all("pages")
                       if p.get("status") != "draft" and self._good(p, "page") and self._free(p.get("slug"))}
-        # only the last year is on the website; older issues stay in the admin and their addresses lead to
+        # only the last year is on the website; older issues stay in stpeter-content and their addresses lead to
         # the newsletter page
         cutoff = (self.today.replace(day=1) - relativedelta(months=max(1, cfg.newsletter_months))).isoformat()
         for issue in self.store.all("newsletters"):
@@ -139,8 +140,10 @@ class Site:
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:
             midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-            found = schedule.events(ics, midnight, max(7, cfg.calendar_days), cfg.tz)
-            self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude)
+            reach = max(7, cfg.calendar_days)
+            found = schedule.events(ics, midnight, reach, cfg.tz)
+            self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
+                                        (midnight.date(), midnight.date() + timedelta(days=reach - 1)))
 
     def transcript(self, episode: podcasts.Episode) -> list[str]:
         vtt = self.fetcher.text(episode.transcript, max_age=7 * 86400)
@@ -172,7 +175,7 @@ def run(cfg: Config, now: datetime | None = None) -> dict:
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return {"pages": len(paths), "shows": len(site.shows), "newsletters": len(site.issues),
-            "problems": list(site.fetcher.problems)}
+            "problems": list(site.fetcher.problems), "missing": list(site.fetcher.missing)}
 
 
 def _add_files(site: Site, staging: Path, paths: list[str], report: dict) -> None:
@@ -263,7 +266,7 @@ def _swap(staging: Path, target: Path) -> None:
 
 
 def _apply_settings(home: dict, settings: dict) -> None:
-    """The home page basics edited in the admin (settings.json) go over the words in home.json."""
+    """The home page basics in settings.json (stpeter-content) go over the words in home.json."""
     if settings.get("times_rows"):
         home.setdefault("times", {})["rows"] = settings["times_rows"]
     if settings.get("first_lines"):
