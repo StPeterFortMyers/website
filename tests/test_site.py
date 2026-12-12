@@ -232,7 +232,7 @@ def test_build_makes_the_whole_site(cfg):
     assert "Step by step." in expect and 'id="creed"' in expect and 'href="/stpeter-beta/what-to-expect/#creed"' in expect
     assert 'href="/stpeter-beta/podcasts/st-peter-catechumen-classes/"' in expect       # @show: links
     about = page(cfg, "about/index.html")
-    assert "Fr. Hans Jacobse." in about and "Holiday Inn" in about and 'href="/stpeter-beta/our-story/"' in about
+    assert "Archpriest Hans Jacobse." in about and "elevated to Archpriest by His Grace Bishop NICHOLAS" in about and "Holiday Inn" in about and 'href="/stpeter-beta/our-story/"' in about
     assert 'href="/stpeter-beta/glossary/"' not in about                                # not a page here: not listed
     # the calendar looks further ahead than the home page's week
     calendar = page(cfg, "calendar/index.html")
