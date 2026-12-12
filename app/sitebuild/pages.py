@@ -127,7 +127,7 @@ class Pages:
             return value if isinstance(value, date) else dates.parse(value)
 
         def picture(value: str | None) -> str:
-            """A picture named in the parish's words: uploaded in the admin, or one of the site's own."""
+            """A picture named in the parish's words: in stpeter-content's media/, or one of the site's own."""
             if not value:
                 return ""
             return links.media(value) if value.startswith(MEDIA) else f"{cfg.root}/assets/{value}"
@@ -222,7 +222,7 @@ class Pages:
         if parts is None:
             return Markup(site.links.media(sanitize.html(item.get("html"), site.links.local)))
         notices = parts.get("frozen")
-        if notices is None:                      # a draft being previewed: the announcements as they read now
+        if notices is None:                      # not frozen when published: the announcements as they read now
             found = (site.store.get("announcements", key) for key in parts.get("announcements") or [])
             notices = [a for a in found if a]
         return Markup(self.env.get_template("partials/issue.html").render(p=parts, notices=notices))

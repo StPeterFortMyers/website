@@ -9,7 +9,7 @@ the website's blue. One drawing (the shape below, on a 64-unit square) gives eve
     content/stpeter/assets/apple-touch-icon.png  phones' home screens (180 px)
     content/stpeter/assets/favicon.ico           the classic /favicon.ico (16, 32, 48 px), copied to the site's root
 
-Run it again after changing a shape or a color:  python tools/make-favicon.py
+Run it again after changing a shape or a color:  python tools/make-favicon.py   (needs Pillow: pip install pillow)
 """
 from pathlib import Path
 

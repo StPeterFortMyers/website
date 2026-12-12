@@ -95,7 +95,7 @@ class Site:
 
         self.pages = {p["slug"]: p for p in self.store.all("pages")
                       if p.get("status") != "draft" and self._free(p.get("slug"))}
-        # only the last year is on the website; older issues stay in the admin and their addresses lead to
+        # only the last year is on the website; older issues stay in stpeter-content and their addresses lead to
         # the newsletter page
         cutoff = (self.today.replace(day=1) - relativedelta(months=max(1, cfg.newsletter_months))).isoformat()
         for issue in self.store.all("newsletters"):
@@ -244,7 +244,7 @@ def _swap(staging: Path, target: Path) -> None:
 
 
 def _apply_settings(home: dict, settings: dict) -> None:
-    """The home page basics edited in the admin (settings.json) go over the words in home.json."""
+    """The home page basics in settings.json (stpeter-content) go over the words in home.json."""
     if settings.get("times_rows"):
         home.setdefault("times", {})["rows"] = settings["times_rows"]
     if settings.get("first_lines"):
