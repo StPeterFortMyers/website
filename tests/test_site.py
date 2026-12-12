@@ -446,23 +446,26 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     # Decision 0054 as changed 2026-12-11: everything is a button at the top; no boxes at the bottom
     actions = ep.split('<p class="actions">', 1)[1].split("</p>", 1)[0]
     assert ">Listen</button>" in actions and ">Play<" not in ep
-    # decision 0057: Watch opens the player in the page when pressed; without the script it is still the link
+    # Fr. Hans, 2026-12-12: no Watch button; the video's screen is always on the page, a poster that opens the player
+    # there when pressed (decision 0057); without the script it is still the link
     embed = "https://www.youtube-nocookie.com/embed/AbCdEf12345?autoplay=1&amp;rel=0&amp;playsinline=1&amp;enablejsapi=1"
-    assert f'<a class="btn gold" href="https://www.youtube.com/watch?v=AbCdEf12345" data-watch="{embed}"' in actions
-    assert '<div class="screen" id="screen" hidden>' in ep and "Open on YouTube" in ep
+    assert "Watch" not in actions and "data-watch" not in actions
+    assert '<div class="screen" id="screen">' in ep and "Open on YouTube" in ep
+    assert f'<a class="poster" href="https://www.youtube.com/watch?v=AbCdEf12345" data-watch="{embed}"' in ep
+    assert "The class on video" in ep
     assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
     # Semantron 0055: the MP3 and the files ask to be saved (?download=1); Listen plays the plain address
     assert actions.count("?download=1") + actions.count("&amp;download=1") == 3
     assert "Class-4-notes.pdf?download=1" in actions and '>Class 4 notes<svg class="dl"' in actions and 'title="PDF · 240 KB"' in actions
     assert '>A short prayer rule<svg class="dl"' in actions and 'title="Word · 1.3 MB"' in actions
-    order = [actions.index(w) for w in ("Listen", "Watch", ">MP3<", "Class 4 notes", "A short prayer rule")]
+    order = [actions.index(w) for w in ("Listen", ">MP3<", "Class 4 notes", "A short prayer rule")]
     assert order == sorted(order)
     assert "javascript:" not in ep and "Not a file" not in ep
-    assert ep.count("AbCdEf12345") == 3 and "This class" not in ep      # Watch's link and player, Open on YouTube
+    assert ep.count("AbCdEf12345") == 3 and "This class" not in ep      # the poster's link and player, Open on YouTube
     assert 'class="extras"' not in ep and "<h2 class=\"kicker\">Downloads</h2>" not in ep
     # the playlist, once, as a button under the follow row (this show's follow row doesn't have it)
     assert ep.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in ep
-    # nothing of YouTube's loaded on the page until Watch is pressed: no player, picture or script from YouTube
+    # nothing of YouTube's loaded on the page until the video is pressed: no player, picture or script from YouTube
     assert ep.count("youtube-nocookie") == 1 and "<iframe" not in ep and "ytimg" not in ep and "ZZZZZZZZZZZ" not in ep
     # the show page: the playlist, once, and never a javascript: address
     show = page(cfg, "podcasts/st-peter-catechumen-classes/index.html")
