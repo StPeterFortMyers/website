@@ -408,6 +408,14 @@
       "intro": "St. Peter is a parish of the Antiochian Orthodox Christian Archdiocese of North America, under the Patriarchate of Antioch.",
       "people": [
         {
+          "name": "His Beatitude Patriarch JOHN X",
+          "title": "Patriarch of Antioch and All the East. Elected by the Holy Synod of Antioch in 2012.",
+          "link": {
+            "label": "About Patriarch John",
+            "url": "https://www.antiochpatriarchate.org/en/page/1/"
+          }
+        },
+        {
           "name": "His Eminence Metropolitan SABA",
           "title": "Archbishop of New York and Metropolitan of All North America. Elected by the Holy Synod of Antioch in 2023.",
           "link": {

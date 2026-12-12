@@ -21,6 +21,8 @@
     <ul>
       {% for b in h.hierarchs.people %}
       <li>
+        {# a photo, when home.json names one (a file in content/stpeter/assets/, under 1 MiB) #}
+        {% if b.image %}<img src="{{ b.image|pic }}" alt="{{ b.image_alt or b.name }}" width="400" height="500" loading="lazy">{% endif %}
         <h3>{{ b.name }}</h3>
         <p>{{ b.title|inline }}</p>
         {% if b.link %}<p><a href="{{ b.link.url|href }}">{{ b.link.label }}</a></p>{% endif %}

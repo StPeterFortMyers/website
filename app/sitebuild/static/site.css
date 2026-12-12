@@ -325,6 +325,9 @@ details[open] > summary::after { content: "−"; }
 .hier-intro { max-width: 46rem; }
 .hierarchs ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
 .hierarchs li { padding: 1.1rem 1.3rem; border-left: var(--box-band); border-radius: var(--box-radius); background: var(--box); }
+.hierarchs li img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: 1rem; object-fit: cover;
+  object-position: 50% 20%; border: 1px solid var(--rule); border-radius: 4px; }   /* a portrait, faces near the top */
+@media (max-width: 640px) { .hierarchs li img { width: min(100%, 220px); } }   /* on a phone, not the whole screen */
 .hierarchs h3 { margin: 0 0 .35em; color: var(--ink); }
 .hierarchs li p { margin: 0 0 .5em; }
 .hierarchs li p:last-child { margin-bottom: 0; }
