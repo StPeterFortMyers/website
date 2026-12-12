@@ -65,6 +65,11 @@ needs a token that can only start workflows here:
 Semantron's ping (a new homily, the live status) is the same kind of token, made separately and kept in the
 Publisher; that comes with its own Semantron decision and release.
 
+## 6. The clock: a rebuild every 15 minutes
+GitHub's own schedule skips most runs, so a Cloudflare Worker starts this workflow every 15 minutes instead
+(decision 0059). Its token is the same kind as the pings' (Actions: Read and write on this repository only), named
+`website clock (Cloudflare)`. Setup, checking and renewal: [`tools/cloudflare-rebuild/README.md`](../tools/cloudflare-rebuild/README.md).
+
 ## When something goes wrong
 - **A run says the build is much smaller than the live site:** a source (the feeds, the calendar) was down. Nothing
   was copied; the next run tries again. If the smaller site is right (pages were retired on purpose), run it by hand
