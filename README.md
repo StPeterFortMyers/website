@@ -95,6 +95,6 @@ python -m pytest -q tests         # needs requirements.txt and pytest
 ```
 They run on every pull request, and before every publish.
 
-## Retiring
-The admin (decision 0046) and its code are being retired under decision 0051: newsletters and pages are written in
-`stpeter-content` now. Don't start it.
+## Retired
+The admin (decision 0046) was removed on 2026-12-12 under decision 0051: newsletters and pages are written in
+`stpeter-content`. Its code is in this repository's history.

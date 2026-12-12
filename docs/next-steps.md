@@ -33,7 +33,7 @@ in the pull request that finishes it, with the date. Newest decisions win over t
       Semantron and `stpeter-content` pings have worked for a week.
 - [ ] **Fr. Hans's first newsletter with Claude**, in `stpeter-content` (its `CLAUDE.md`), on the beta first. Then
       the weekly routine: a draft, his corrections, "publish it".
-- [ ] **Remove the old admin** (decision 0051): its code (`app/sitebuild/admin/`, `uploads.py`, its tests), the
+- [x] **Remove the old admin** (decision 0051; done 2026-12-12): its code (`app/sitebuild/admin/`, `uploads.py`, its tests), the
       `admin` service in `docker-compose.yml`, `ADMIN_*` settings. The laptop's `data/content/` stays as a backup
       until then; `stpeter-content` is the record.
 - [ ] **The Live page checks for itself:** read `live/status.json` in the visitor's browser, so "Live now" and

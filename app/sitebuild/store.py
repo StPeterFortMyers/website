@@ -1,4 +1,4 @@
-"""The parish's own content, edited on the admin side, kept as files under data/content/:
+"""The parish's own content, kept as files in stpeter-content (decision 0051; data/content/ before it):
 
     newsletters/<slug>.json   an issue: title, date, status and its parts (or, for an issue kept as one piece, html)
     announcements/<id>.json   an announcement, shown in issues (and on the home page) between two dates
