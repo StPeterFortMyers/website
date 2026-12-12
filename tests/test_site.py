@@ -153,7 +153,9 @@ def test_build_makes_the_whole_site(cfg):
     assert (cfg.site / "podcasts/index.html").is_file()
     watch = page(cfg, "podcasts/live/index.html")
     assert "St. Barbara the Great Martyr Divine Liturgy" in watch and "youtube-nocookie.com/embed/rCo9wdirGVs" in watch
-    assert "<iframe" not in watch                                                       # nothing loads until play
+    # Fr. Hans, 2026-12-12: the next service is in YouTube's player as the page loads (its countdown), not behind a click
+    assert re.search(r'<iframe src="https://www\.youtube-nocookie\.com/embed/rCo9wdirGVs\?autoplay=1&amp;rel=0&amp;playsinline=1" data-featured', watch)
+    assert "mute=1" not in watch and watch.count("<iframe") == 1                       # upcoming: nothing to mute
     # no feeds of its own; nothing for search engines
     assert not list(cfg.site.rglob("*.xml")) and page(cfg, "robots.txt").strip().endswith("Disallow: /")
     # each issue at /<slug>/; links inside stored text follow the site's address
@@ -508,3 +510,17 @@ def test_only_a_youtube_video_plays_in_the_page():
     for video in ("", "https://vimeo.com/123456", "https://example.com/?https://youtu.be/AbCdEf12345",
                   "http://www.youtube.com/watch?v=AbCdEf12345", "https://www.youtube.com/watch?v=Ab\"onload=x"):
         assert embed(video) == "", video
+
+
+def test_a_live_service_starts_in_the_page_muted(cfg, tmp_path):
+    """While a service is live, its player is on the Live page at once and starts muted (browsers allow a video to
+    start by itself only without sound); the reader turns the sound on with one tap."""
+    import dataclasses
+    status = json.loads((FX / "status.json").read_text(encoding="utf-8"))
+    status["state"], status["hero"]["kind"] = "live", "live"
+    (tmp_path / "live.json").write_text(json.dumps(status), encoding="utf-8")
+    c = dataclasses.replace(cfg, live_status=(tmp_path / "live.json").as_uri())
+    build.run(c, now=NOW)
+    watch = page(c, "podcasts/live/index.html")
+    assert 'embed/rCo9wdirGVs?autoplay=1&amp;rel=0&amp;playsinline=1&amp;mute=1" data-featured' in watch
+    assert 'href="https://www.youtube.com/watch?v=rCo9wdirGVs"' in watch                # and on YouTube itself

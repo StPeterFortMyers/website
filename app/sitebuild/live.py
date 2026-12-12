@@ -24,7 +24,7 @@ class Video:
         return f"https://www.youtube.com/watch?v={self.id}"
 
     @property
-    def embed(self) -> str:                     # youtube-nocookie: no cookie until the visitor presses play
+    def embed(self) -> str:                     # youtube-nocookie: YouTube's privacy-enhanced player
         return f"https://www.youtube-nocookie.com/embed/{self.id}?autoplay=1&rel=0&playsinline=1"
 
 
