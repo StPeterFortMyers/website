@@ -408,7 +408,19 @@
       "intro": "St. Peter is a parish of the Antiochian Orthodox Christian Archdiocese of North America, under the Patriarchate of Antioch.",
       "people": [
         {
+          "name": "His Beatitude Patriarch JOHN X",
+          "image": "patriarch-john.jpg",
+          "image_alt": "Patriarch John X lighting a candle",
+          "title": "Patriarch of Antioch and All the East. Elected by the Holy Synod of Antioch in 2012.",
+          "link": {
+            "label": "About Patriarch John",
+            "url": "https://www.antiochpatriarchate.org/en/page/1/"
+          }
+        },
+        {
           "name": "His Eminence Metropolitan SABA",
+          "image": "metropolitan-saba.jpg",
+          "image_alt": "Metropolitan Saba in his vestments",
           "title": "Archbishop of New York and Metropolitan of All North America. Elected by the Holy Synod of Antioch in 2023.",
           "link": {
             "label": "About Metropolitan Saba",
@@ -417,6 +429,8 @@
         },
         {
           "name": "His Grace Bishop NICHOLAS",
+          "image": "bishop-nicholas.jpg",
+          "image_alt": "Bishop Nicholas in his vestments, holding a hand cross",
           "title": "Bishop of the Diocese of Miami and the Southeast, our diocese, since 2017.",
           "link": {
             "label": "About Bishop Nicholas",

@@ -662,3 +662,16 @@ def test_a_live_service_starts_in_the_page_muted(cfg, tmp_path):
     watch = page(c, "podcasts/live/index.html")
     assert 'embed/rCo9wdirGVs?autoplay=1&amp;rel=0&amp;playsinline=1&amp;mute=1" data-featured' in watch
     assert 'href="https://www.youtube.com/watch?v=rCo9wdirGVs"' in watch                # and on YouTube itself
+
+
+def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cfg):
+    """Patriarch, Metropolitan, Bishop, in that order, each with Fr. Hans's photo (2026-12-12)."""
+    build.run(cfg, now=NOW)
+    about = page(cfg, "about/index.html")
+    order = [about.index(n) for n in ("Patriarch JOHN X", "Metropolitan SABA", "Bishop NICHOLAS")]
+    assert order == sorted(order) and "Patriarch of Antioch and All the East" in about
+    assert 'href="https://www.antiochpatriarchate.org/en/page/1/"' in about
+    hierarchs = about.split('class="hierarchs"', 1)[1].split("</ul>", 1)[0]
+    assert hierarchs.count("<img") == 3 and 'alt="Patriarch John X lighting a candle"' in hierarchs
+    for name in ("patriarch-john", "metropolitan-saba", "bishop-nicholas"):
+        assert f"/assets/{name}.jpg" in hierarchs and (cfg.site / "assets" / f"{name}.jpg").is_file()
