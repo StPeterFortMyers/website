@@ -4,8 +4,8 @@
 #   - when Semantron has published (a new homily, the live status) or a newsletter or page is saved in
 #     stpeter-content: both start it through GitHub's "run workflow" API with dry_run false;
 #   - when main changes (the code, the design, home.json);
-#   - every 15 minutes, to catch new homilies, the live status and calendar changes until Semantron pings it
-#     (then every few hours is enough);
+#   - every 15 minutes from the Cloudflare clock (decision 0059; tools/cloudflare-rebuild/), for calendar changes and
+#     the day turning over; GitHub's own schedule below is only a backup, as GitHub skips most scheduled runs;
 #   - by hand: Actions → publish → Run workflow (a dry run unless you untick it).
 # It refuses to publish a build much smaller than the live site (a source that is down), and never deletes files.
 # No outside actions are used: every step is a plain command, so nothing here can change underneath us.
@@ -24,7 +24,7 @@ on:
         default: "a person"
   push:
     branches: [main]
-    paths: ["app/**", "content/**", "requirements.txt"]
+    paths: ["app/**", "content/**", "requirements.txt", "requirements.lock"]
   schedule:
     - cron: "4,19,34,49 * * * *"
 
@@ -48,7 +48,11 @@ jobs:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
     steps:
       - name: Say why
-        run: echo "Event ${GITHUB_EVENT_NAME}; reason ${{ inputs.reason || 'n/a' }}; dry run ${DRY_RUN}; commit ${GITHUB_SHA}"
+        # The reason is text sent by whoever started the run: it reaches the shell only as a variable, never pasted
+        # into the script, so it can't run commands.
+        env:
+          REASON: ${{ inputs.reason || 'n/a' }}
+        run: printf 'Event %s; reason %s; dry run %s; commit %s\n' "$GITHUB_EVENT_NAME" "$REASON" "$DRY_RUN" "$GITHUB_SHA"
 
       - name: Get the website's code (exactly this commit of main)
         run: |
@@ -56,6 +60,15 @@ jobs:
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
           git fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
+
+      # Installed and tested before any key is on this machine. The packages are locked to exact versions and their
+      # hashes (requirements.lock): a new or tampered release can't slip in.
+      - name: Install and test
+        run: |
+          sudo install -d -o "$USER" /work
+          python3 -m venv /work/venv
+          /work/venv/bin/pip install -q --require-hashes -r requirements.lock
+          env -u SITE_WORK -u SITE_CONFIG /work/venv/bin/python -m pytest -q tests
 
       - name: Lay out /work as on the laptop
         env:
@@ -65,13 +78,14 @@ jobs:
         run: |
           test -n "$SITE_TOML" && test -n "$HOSTING_KEY" && test -n "$HOSTING_KNOWN_HOSTS" \
             || { echo "Missing secrets in the production environment (docs/github-publishing.md)."; exit 1; }
-          sudo install -d -o "$USER" /work
           mkdir -p /work/data /work/out /work/secrets/ssh
           ln -s "$GITHUB_WORKSPACE/content/stpeter" /work/content
           printf '%s\n' "$SITE_TOML" > /work/data/site.production.toml
-          # The logs of a public repository are public: hide the hosting login and folder in them.
+          # The logs of a public repository are public: hide the web host, the hosting login and folder in them.
+          host=$(sed -n 's/^host *= *"\(.*\)".*/\1/p' /work/data/site.production.toml | head -1)
           login=$(sed -n 's/^user *= *"\(.*\)".*/\1/p' /work/data/site.production.toml | head -1)
           folder=$(sed -n 's/^dir *= *"\(.*\)".*/\1/p' /work/data/site.production.toml | head -1)
+          if [ -n "$host" ]; then echo "::add-mask::$host"; fi
           if [ -n "$login" ]; then echo "::add-mask::$login"; fi
           if [ -n "$folder" ]; then echo "::add-mask::$folder"; echo "::add-mask::${folder%%/public_html*}"; fi
           (umask 077; printf '%s\n' "$HOSTING_KEY" > /work/secrets/ssh/site_ed25519)
@@ -89,12 +103,6 @@ jobs:
           GIT_SSH_COMMAND="ssh -i ~/.ssh/content -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts_github" \
             git clone -q --depth 1 git@github.com:StPeterFortMyers/stpeter-content.git /work/parish
           echo "stpeter-content at $(git -C /work/parish rev-parse --short HEAD)"
-
-      - name: Install and test
-        run: |
-          python3 -m venv /work/venv
-          /work/venv/bin/pip install -q -r requirements.txt pytest
-          env -u SITE_WORK -u SITE_CONFIG /work/venv/bin/python -m pytest -q tests
 
       - name: Build and publish
         run: |

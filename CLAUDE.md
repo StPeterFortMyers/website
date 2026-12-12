@@ -46,8 +46,8 @@ parish. The voice is the parish's own: warm, plain, unhurried, never salesy, nev
 - `content/stpeter/home.json`: the home, What to Expect, About, Give and Contact pages' words; the menu, footer, podcast links
   and the lines that open the Calendar, Listen, Live and Newsletter pages (`heads`).
 - `app/sitebuild/`: the builder (`build.py` gathers, `pages.py` renders), one small module per source
-  (`podcasts.py`, `schedule.py`, `live.py`), `publish.py`, `templates/` and `static/`. The admin (`admin/`) is
-  retiring (0051): don't extend it.
+  (`podcasts.py`, `schedule.py`, `live.py`), `publish.py`, `templates/` and `static/`. The old admin was
+  removed (0051): newsletters and pages are edited in `stpeter-content`.
 - `.github/workflows/publish.yml` builds and publishes the live site; `docs/github-publishing.md` explains it.
 - The podcasts, live stream and services come from **Semantron's public output** (feeds, `status.json`) and the
   calendar; this repository never changes Semantron.

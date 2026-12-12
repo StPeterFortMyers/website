@@ -41,14 +41,22 @@
           <tr>
             {% for c in week %}
             {% set d = c.day if c.in_month else None %}
-            <td class="{{ 'out' if not c.in_month }}{{ ' past' if c.past }}{{ ' beyond' if c.beyond and c.in_month }}{{ ' today' if c.date == today }}{{ ' sunday' if c.date.weekday() == 6 }}{{ ' has' if d and (d.services or d.feasts) }}">
+            {% set busy = d and (d.services or d.feasts or d.spans) %}
+            <td class="{{ 'out' if not c.in_month }}{{ ' past' if c.past }}{{ ' beyond' if c.beyond and c.in_month }}{{ ' today' if c.date == today }}{{ ' sunday' if c.date.weekday() == 6 }}{{ ' has' if busy }}">
               {% if c.in_month %}
-              {% if d and (d.services or d.feasts) %}
-              <a class="cell" href="#d-{{ c.date.isoformat() }}" aria-label="{{ c.date.strftime('%A, %B') }} {{ c.date.day }}: {% for s in d.services %}{{ s.time }} {{ s.title }}{{ '; ' if not loop.last }}{% endfor %}{% if not d.services %}{{ d.feasts|join('; ') }}{% endif %}">
+              {% if busy %}
+              <a class="cell" href="#d-{{ c.date.isoformat() }}" aria-label="{{ c.date.strftime('%A, %B') }} {{ c.date.day }}: {% for sp in d.spans %}{{ sp.title }} ({{ sp.note(c.date) }}); {% endfor %}{% for s in d.services %}{{ s.time }} {{ s.title }}{{ '; ' if not loop.last }}{% endfor %}{% if not d.services %}{{ d.feasts|join('; ') }}{% endif %}">
                 <span class="n">{{ c.date.day }}</span>
+                {% for slot in c.lanes %}
+                {% if slot and slot.head %}
+                <span class="cb d{{ slot.days }}{{ ' before' if slot.before }}{{ ' after' if slot.after }}">{% if slot.span.time(c.date) %}<b>{{ slot.span.time(c.date) }}</b> {% endif %}{{ slot.span.title }}</span>
+                {% else %}
+                <span class="cb gap"></span>
+                {% endif %}
+                {% endfor %}
                 {% for feast in d.feasts[:1] %}<span class="cf">{{ feast }}</span>{% endfor %}
                 {% for s in d.services %}<span class="cs"><b>{{ s.time }}</b> {{ s.title }}</span>{% endfor %}
-                <span class="dots" aria-hidden="true">{% for s in d.services[:4] %}<i></i>{% endfor %}</span>
+                <span class="dots" aria-hidden="true">{% for s in (d.spans + d.services)[:4] %}<i></i>{% endfor %}</span>
               </a>
               {% else %}
               <span class="cell"><span class="n">{{ c.date.day }}</span></span>

@@ -1,5 +1,6 @@
-{# Days from the parish calendar as an agenda: the date at the left, then the day's commemorations in italics and
-   its services with their times. #}
+{# Days from the parish calendar as an agenda: the date at the left, then the day's commemorations in italics, the
+   events running over several days (on each of their days, with how long they go on), and its services with their
+   times. #}
 <ol class="agenda">
   {% for d in days %}
   <li id="d-{{ d.date.isoformat() }}" class="{{ 'today' if d.date == today }}{{ ' sunday' if d.date.weekday() == 6 }}">
@@ -7,6 +8,9 @@
     <div>
       {% for feast in d.feasts %}
       <p class="feast">{{ feast }}</p>
+      {% endfor %}
+      {% for sp in d.spans %}
+      <p class="svc span"><span>{{ sp.time(d.date) }}</span> <span class="what">{{ sp.title }} <small>{{ sp.note(d.date) }}</small></span></p>
       {% endfor %}
       {% for s in d.services %}
       <p class="svc"><span>{{ s.time }}</span> {{ s.title }}</p>

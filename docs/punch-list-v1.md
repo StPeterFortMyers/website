@@ -29,6 +29,8 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | D1 | Bigger day boxes in the month view of the calendar | Done |
 | D2 | White background on the calendar; hover kept | Done |
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | Waiting: Fr. Hans to put the services in the calendar and say when; then to do (a page and a PDF) |
+| D4 | Month view at the size Fr. Hans found right in his browser (150%) | In review |
+| D5 | An event over several days shown on every one of its days | In review |
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
@@ -155,6 +157,20 @@ a display page of Lenten and Holy Week services."*
   before Lent?). It needs the services in the calendar first.
 - **Done:** —
 
+**D4.** *(2026-12-12, reported by Paul)* Fr. Hans zoomed the calendar to 150% in his browser and found the day boxes
+then hold everything he needs. On computers only: on phones the month stays the small grid.
+- **Plan:** the month view itself grows, so the menu and the rest of the page keep their size (at 150% zoom on a
+  laptop the menu folds into "Menu" and the month's heading covers the weekdays).
+- **Done (in review):** on a computer the month view is up to 1640 px wide (1140 before), and its text, day numbers and
+  box heights grow with the screen: half again their size on a large monitor (about 1700 px wide and up, as at 150%),
+  about a quarter on a laptop (1440 px), unchanged on small screens. Phones unchanged.
+
+**D5.** *(2026-12-12)* An event over several days showed only on its first day.
+- **Done (in review):** the calendar's end dates are now read. An all-day event over several days, or one with times
+  that lasts a day or more, is on each of its days: in the list with "through Sun Dec 20", "continues through …",
+  "until 1:00 pm" or "last day"; in the month view as one gold bar across its days in each week, as Google Calendar
+  draws it. A service that runs past midnight but less than a day (a New Year moleben, Pascha) stays on its own day.
+
 ## E. Listen and Watch
 
 **E1.** *"I'd like the Live Stream to be easier to find. Right now it is hidden two levels down."*
@@ -276,10 +292,10 @@ something."*
   (website #31).
 
 **K3.** A home page description short enough that Google shows all of it.
-- **Waiting:** on Jason's OK of the wording (website #32).
+- **Done (2026-12-11):** wording approved by Jason (website #32).
 
 **K4.** Alt text for the home page's hero and card photos.
-- **Waiting:** on Jason's OK of the hero's wording (website #33).
+- **Done (2026-12-11):** wording approved by Jason (website #33).
 
 **K5.** Large link previews on X/Twitter.
 - **Done (2026-12-11):** `twitter:card` on every page (website #34).

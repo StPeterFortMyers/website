@@ -65,11 +65,21 @@ needs a token that can only start workflows here:
 Semantron's ping (a new homily, the live status) is the same kind of token, made separately and kept in the
 Publisher; that comes with its own Semantron decision and release.
 
+## 6. The clock: a rebuild every 15 minutes
+GitHub's own schedule skips most runs, so a Cloudflare Worker starts this workflow every 15 minutes instead
+(decision 0059). Its token is the same kind as the pings' (Actions: Read and write on this repository only), named
+`website clock (Cloudflare)`. Setup, checking and renewal: [`tools/cloudflare-rebuild/README.md`](../tools/cloudflare-rebuild/README.md).
+
 ## When something goes wrong
 - **A run says the build is much smaller than the live site:** a source (the feeds, the calendar) was down. Nothing
   was copied; the next run tries again. If the smaller site is right (pages were retired on purpose), run it by hand
   once with `--force`, from the laptop: `docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site
   publish --production --force`.
+- **A run says it couldn't read the parish calendar, the live status or a podcast feed:** that source was down (or
+  answered with something else) and GitHub has no earlier copy, so publishing would have blanked the week's services,
+  the Live page or a show. Nothing was copied; the next run tries again. Each address is tried twice before it counts
+  as down. If it stays down for hours, check the address in `SITE_PRODUCTION_TOML`; `--force` by hand publishes
+  without it.
 - **To stop automatic publishing at once:** Actions → publish → **Disable workflow**, or delete the `website-github`
   key in the hosting panel. Publishing by hand from the laptop keeps working.
 - **Later, stronger:** give GitHub a Hostinger login that reaches only the website folder, so its key can never touch

@@ -31,6 +31,7 @@ from .links import Links
 from .store import Store
 
 _KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")  # a page's or issue's address (as the store checks its file names)
+_ADDRESS = re.compile(r"[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")   # a path on the site, for home.json moved
 OPTIONAL = ("give", "contact")                 # pages that exist once home.json has their words
 RESERVED = {"podcasts", "newsletter", "calendar", "assets", "media", "feeds", "live", *OPTIONAL}
 
@@ -53,7 +54,14 @@ class Site:
         self.issues: list[dict] = []             # newsletter issues on the website, newest first
         self.retired: list[str] = []             # slugs of issues too old for the website
         self.withdrawn: list[str] = []           # slugs taken down: their addresses answer 410 (decision 0058)
-        self.moved: dict[str, str] = {k.strip("/"): v.strip("/") for k, v in self.content.get("moved", {}).items()}
+        self.moved: dict[str, str] = {}          # old address → new one, both checked: they go into .htaccess
+        for old, new in self.content.get("moved", {}).items():
+            old, new = str(old).strip("/"), str(new).strip("/")
+            if _ADDRESS.fullmatch(old) and _ADDRESS.fullmatch(new):
+                self.moved[old] = new
+            else:
+                self.fetcher.problems.append(f"home.json moved: {old!r} → {new!r} may only use small letters, "
+                                             "numbers, dashes and slashes; left out")
         self.notices: list[dict] = []            # announcements for the home page
         self.shows: list[podcasts.Show] = []
         self.live = live.Live()
@@ -64,6 +72,17 @@ class Site:
         if slug in OPTIONAL:
             return bool(self.content.get(slug))
         return slug in self.own or slug in self.pages or any(i["slug"] == slug for i in self.issues)
+
+    def _good(self, item: dict, kind: str) -> bool:
+        """Is the item's slug a safe address: small letters, numbers and dashes only? Anything else (a space, a
+        capital, ../) is left off the website and reported: it would break the web server's rules (.htaccess) for
+        the whole site, or write outside the built site."""
+        slug = item.get("slug")
+        if isinstance(slug, str) and _KEY.fullmatch(slug):
+            return True
+        self.fetcher.problems.append(f"{kind} “{item.get('title') or '(no title)'}”: its slug {slug!r} may only use "
+                                     "small letters, numbers and dashes; left off the website")
+        return False
 
     def _free(self, slug: str | None) -> bool:
         """Can a stored page or issue have this address? Not when the site itself uses it."""
@@ -87,13 +106,14 @@ class Site:
                     self.shows.append(podcasts.parse(body, url))
             except (ValueError, SyntaxError) as exc:     # ET.ParseError is a SyntaxError
                 fetcher.problem(url, exc)
+                fetcher.missing.append(url)              # a feed that can't be read is as good as missing
                 continue
             if body and url.endswith(".xml"):
                 # Decision 0054: the JSON copy beside the feed adds each episode's files (class notes) and video.
                 # Optional: a show without one, or a JSON copy that can't be read, is built as before, unreported.
-                said = len(fetcher.problems)
+                said, lacking = len(fetcher.problems), len(fetcher.missing)
                 podcasts.add_extras(self.shows[-1], fetcher.json(url[:-4] + ".json", max_age=300))
-                del fetcher.problems[said:]
+                del fetcher.problems[said:], fetcher.missing[lacking:]
 
         # Decision 0058: an item taken down is marked "withdrawn" (not deleted): it leaves the website, and its
         # address answers "gone" (410), because publishing never deletes the page already on the web host.
@@ -101,12 +121,14 @@ class Site:
         self.withdrawn = sorted({i["slug"] for _, i in stored if i.get("status") == "withdrawn"
                                  and isinstance(i.get("slug"), str) and _KEY.fullmatch(i["slug"])})
         self.pages = {p["slug"]: p for p in self.store.all("pages")
-                      if p.get("status") not in ("draft", "withdrawn") and self._free(p.get("slug"))}
-        # only the last year is on the website; older issues stay in the admin and their addresses lead to
+                      if p.get("status") not in ("draft", "withdrawn") and self._good(p, "page")
+                      and self._free(p.get("slug"))}
+        # only the last year is on the website; older issues stay in stpeter-content and their addresses lead to
         # the newsletter page
         cutoff = (self.today.replace(day=1) - relativedelta(months=max(1, cfg.newsletter_months))).isoformat()
         for issue in self.store.all("newsletters"):
-            if issue.get("status") != "published" or not self._free(issue.get("slug")):
+            if issue.get("status") != "published" or not self._good(issue, "newsletter") \
+                    or not self._free(issue.get("slug")):
                 continue
             if (issue.get("date") or "") >= cutoff:
                 self.issues.append(issue)
@@ -125,8 +147,10 @@ class Site:
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:
             midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-            found = schedule.events(ics, midnight, max(7, cfg.calendar_days), cfg.tz)
-            self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude)
+            reach = max(7, cfg.calendar_days)
+            found = schedule.events(ics, midnight, reach, cfg.tz)
+            self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
+                                        (midnight.date(), midnight.date() + timedelta(days=reach - 1)))
 
     def transcript(self, episode: podcasts.Episode) -> list[str]:
         vtt = self.fetcher.text(episode.transcript, max_age=7 * 86400)
@@ -158,7 +182,7 @@ def run(cfg: Config, now: datetime | None = None) -> dict:
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return {"pages": len(paths), "shows": len(site.shows), "newsletters": len(site.issues),
-            "problems": list(site.fetcher.problems)}
+            "problems": list(site.fetcher.problems), "missing": list(site.fetcher.missing)}
 
 
 def _add_files(site: Site, staging: Path, paths: list[str], report: dict) -> None:
@@ -251,7 +275,7 @@ def _swap(staging: Path, target: Path) -> None:
 
 
 def _apply_settings(home: dict, settings: dict) -> None:
-    """The home page basics edited in the admin (settings.json) go over the words in home.json."""
+    """The home page basics in settings.json (stpeter-content) go over the words in home.json."""
     if settings.get("times_rows"):
         home.setdefault("times", {})["rows"] = settings["times_rows"]
     if settings.get("first_lines"):

@@ -1,6 +1,6 @@
 # 0052. A Newsletter Studio prepares the newsletter
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-06)
 - **Date:** 2026-12-06
 
 ## Context
@@ -39,6 +39,8 @@ Semantron: it has its own private repository and its own container.
   every repository, in an encrypted backup.
 
 ## Notes
+- Its address is first a name under the Semantron domain, then a subdomain the parish delegates from its own
+  domain.
 - Replaces WordPress for the newsletter; the old WordPress is retired once the Studio is in use.
 - The website does not change: it still builds from `stpeter-content` (0051) and keeps no sign-in.
 - Reading the Archdiocese's day data from Semantron, and quoting approved notes from Fr. Hans's homilies, are
