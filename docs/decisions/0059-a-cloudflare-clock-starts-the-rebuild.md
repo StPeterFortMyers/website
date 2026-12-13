@@ -16,14 +16,15 @@ The Publisher could ping on a timer too, but it has nothing to do with the calen
 computer being on.
 
 ## Decision
-1. **A Cloudflare Worker with a Cron Trigger starts the `publish` workflow every 15 minutes** (minutes 1, 16, 31
-   and 46, so a run follows local midnight within a minute), through GitHub's "run workflow" API, like the pings.
+1. **A Cloudflare Worker with a Cron Trigger starts the `publish` workflow every 5 minutes** (minutes 1, 6, 11 …
+   56, so a run follows local midnight within a minute; every 15 minutes until 2026-12-12, when Paul asked for the
+   site to follow the end of a live stream sooner. A run takes about a minute.), through GitHub's "run workflow" API, like the pings.
 2. **Its only key is a fine-grained GitHub token that can only start workflows in this repository** (Actions: Read
    and write), kept as a Worker secret and renewed yearly. The Worker has no public address and answers any web
    request with 404. Added to 0051's table of keys: *Cloudflare clock · the Worker's secrets · start the website
    build, nothing else; expires yearly*.
 3. **GitHub's own schedule stays in `publish.yml` as a backup**; the pings are unchanged.
-4. It runs on Cloudflare's free Workers plan (96 requests a day of 100,000), in the account that has the Web
+4. It runs on Cloudflare's free Workers plan (288 requests a day of 100,000; GitHub Actions minutes are free for a public repository), in the account that has the Web
    Analytics (0053). The code and setup are in `tools/cloudflare-rebuild/`.
 
 ## Notes

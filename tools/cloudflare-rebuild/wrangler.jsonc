@@ -1,11 +1,11 @@
 // For setting the clock up from the command line with Wrangler (README.md, "With Wrangler"). The dashboard way
-// needs no file. Cron times are UTC; minutes 1, 16, 31 and 46 put a run a minute after local midnight, so the
-// calendar's "Today" turns over then, in summer and winter alike.
+// needs no file. Cron times are UTC; every 5 minutes from minute 1 (1, 6, 11 … 56) puts a run a minute after local
+// midnight, so the calendar's "Today" turns over then, in summer and winter alike.
 {
   "name": "stpeter-website-clock",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
-  "triggers": { "crons": ["1,16,31,46 * * * *"] },
+  "triggers": { "crons": ["1-56/5 * * * *"] },
   "observability": { "enabled": true }
 }
