@@ -701,3 +701,18 @@ def test_the_calendar_page_turns_a_month_at_a_time(cfg):
     assert '<nav class="month-nav" aria-label="Months" hidden>' in html                       # shown by the script
     assert 'aria-label="Previous month"' in html and 'aria-label="Next month"' in html
     assert "Nothing is on the calendar for March 2027 yet." in listed or 'id="d-2027-03-' in listed
+
+
+def test_the_calendar_shows_the_whole_month_including_what_has_passed(cfg):
+    """Fr. Hans, 2026-12-12: all of this month's events, the earlier ones too (shown quieter); "This week" on the home
+    page still starts today."""
+    build.run(cfg, now=datetime(2026, 12, 12, 17, 0, tzinfo=timezone.utc))          # Sat Dec 12, noon in Fort Myers
+    html = page(cfg, "calendar/index.html")
+    listed = html[html.index('data-panel="list"'):html.index('data-panel="month"')]
+    assert '<li id="d-2026-12-06" class=" past sunday">' in listed                  # St. Nicholas, a week ago
+    assert '<li id="d-2026-12-12" class="today">' in listed
+    month = html[html.index('data-panel="month"'):]
+    assert re.search(r'<td class=" past sunday has">\s*<a class="cell" href="#d-2026-12-06"', month)
+    home = page(cfg, "index.html")
+    week = home[home.index('id="week"'):]
+    assert 'id="d-2026-12-06"' not in week and 'id="d-2026-12-12"' in week

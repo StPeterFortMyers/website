@@ -65,7 +65,7 @@ class Site:
         self.notices: list[dict] = []            # announcements for the home page
         self.shows: list[podcasts.Show] = []
         self.live = live.Live()
-        self.days: list[schedule.Day] = []       # the coming days from the calendar
+        self.days: list[schedule.Day] = []       # the calendar's days, from the first of this month
         self.links = Links(cfg.root, self.has_page)
 
     def has_page(self, slug: str) -> bool:
@@ -95,7 +95,7 @@ class Site:
 
     @property
     def week(self) -> list[schedule.Day]:
-        return [d for d in self.days if d.date < self.today + timedelta(days=7)]
+        return [d for d in self.days if self.today <= d.date < self.today + timedelta(days=7)]
 
     def gather(self) -> None:
         cfg, fetcher = self.cfg, self.fetcher
@@ -146,11 +146,13 @@ class Site:
 
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:
-            midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-            reach = max(7, schedule.reach(midnight.date(), cfg.calendar_months))
-            found = schedule.events(ics, midnight, reach, cfg.tz)
+            # from the first of this month (Fr. Hans, 2026-12-12: the whole month, what has passed too) to the end of
+            # the last month the Calendar shows
+            first = self.now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+            reach = schedule.reach(first.date(), cfg.calendar_months)
+            found = schedule.events(ics, first, reach, cfg.tz)
             self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
-                                        (midnight.date(), midnight.date() + timedelta(days=reach - 1)))
+                                        (first.date(), first.date() + timedelta(days=reach - 1)))
 
     def transcript(self, episode: podcasts.Episode) -> list[str]:
         vtt = self.fetcher.text(episode.transcript, max_age=7 * 86400)
