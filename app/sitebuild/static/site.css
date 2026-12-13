@@ -189,6 +189,19 @@ address { font-style: normal; }
 .view[aria-pressed="true"] { background: var(--band); color: var(--ivory); }
 .view:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 [data-panel] .month:first-of-type { margin-top: 0; }
+[data-panel] .mo:first-child .month { margin-top: 0; }
+/* one month at a time, with arrows (Fr. Hans, 2026-12-12): the bar takes the place of each month's own heading */
+.month-nav { position: sticky; top: 73px; z-index: 3; display: flex; align-items: center; gap: 1rem; margin: 0 0 .9rem;
+  padding: .45rem 0; border-bottom: 2px solid var(--gold); background: var(--ivory); }
+.month-nav[hidden], .mo[hidden] { display: none; }
+.month-now { flex: 1; margin: 0; font-size: 1.6rem; text-align: center; }
+.step { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 1px solid var(--rule);
+  border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.step svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.step:hover:not(:disabled) { border-color: var(--gold); background: var(--band); color: var(--ivory); }
+.step:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.step:disabled { opacity: .35; cursor: default; }
+.paged .mo > .month { display: none; }
 /* The month view (punch list D1; Fr. Hans, 2026-12-12: "150% works well"). On a computer the month is wider than the
    page and everything in it grows with the screen, to half again its size on a large one, as his browser showed it at
    150%, while the menu and the rest of the page keep their size. Every size in it is in em of --cal; phones keep

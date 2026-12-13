@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Iterator
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup
 
-from . import __version__, dates, podcasts, sanitize
+from . import __version__, dates, podcasts, sanitize, schedule
 from .store import MEDIA
 
 if TYPE_CHECKING:
@@ -167,9 +167,12 @@ class Pages:
         for name in ("give", "contact"):
             if site.has_page(name):
                 yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **shared)
-        months = [(month, list(days)) for month, days in groupby(site.days, lambda d: f"{d.date:%B %Y}")]
-        yield "calendar/index.html", page("calendar.html", "/calendar/", "calendar", months=months,
-                                          grids=month_grids(site.days, site.today, site.cfg.calendar_days),
+        # This month and the next three, whole; the page shows one at a time with arrows (Fr. Hans, 2026-12-12).
+        # The list and the grid have the same months in the same order, so both turn the same page.
+        grids = month_grids(site.days, site.today, schedule.reach(site.today, site.cfg.calendar_months))
+        by_month = {name: list(days) for name, days in groupby(site.days, lambda d: f"{d.date:%B %Y}")}
+        months = [(name, by_month.get(name, [])) for name, _ in grids] if site.days else []
+        yield "calendar/index.html", page("calendar.html", "/calendar/", "calendar", months=months, grids=grids,
                                           ics=site.cfg.calendar_ics)
 
         follow = site.content.get("shows", {})   # where each show can be followed, by slug

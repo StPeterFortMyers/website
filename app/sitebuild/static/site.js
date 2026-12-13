@@ -144,6 +144,24 @@
       if (remember) { try { localStorage.setItem("calendar-view", name); } catch { /* private browsing: fine */ } }
     };
     $(".views", views).hidden = false;
+    // one month at a time, the same month in both views; the arrows turn to the months ahead (Fr. Hans, 2026-12-12)
+    const nav = $(".month-nav", views), names = $$('[data-panel="list"] .mo', views).map(m => m.dataset.name);
+    let at = 0;
+    const turn = i => {
+      at = Math.max(0, Math.min(names.length - 1, i));
+      for (const m of $$(".mo", views)) m.hidden = Number(m.dataset.mo) !== at;
+      $(".month-now", nav).textContent = names[at];
+      $('[data-step="-1"]', nav).disabled = at === 0;
+      $('[data-step="1"]', nav).disabled = at === names.length - 1;
+    };
+    if (nav && names.length) {
+      views.classList.add("paged");
+      nav.hidden = false;
+      for (const b of $$("[data-step]", nav)) b.addEventListener("click", () => turn(at + Number(b.dataset.step)));
+      const asked = location.hash.startsWith("#d-") && document.getElementById(location.hash.slice(1));
+      turn(asked ? Number(asked.closest(".mo").dataset.mo) : 0);   // a link to a day opens its month
+      if (asked) asked.scrollIntoView({ block: "start" });
+    }
     let start = "list";
     try { start = localStorage.getItem("calendar-view") || "list"; } catch { /* fine */ }
     if (location.hash === "#month") start = "month";

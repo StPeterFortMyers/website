@@ -25,7 +25,7 @@ class Config:
     video_titles: bool = True                   # name recent services through YouTube's public oEmbed
     calendar_ics: str = ""                      # the parish calendar's public iCal address
     calendar_exclude: list[str] = field(default_factory=list)
-    calendar_days: int = 35                     # how far ahead the Calendar page looks
+    calendar_months: int = 3                    # the Calendar shows this month and this many after it, in full
     timezone: str = "America/New_York"
     time_format: str = "12h"                    # "12h" (9:30 am) or "24h" (09:30)
     noindex: bool = True                        # a beta: keep search engines away
@@ -85,7 +85,7 @@ def load(path: Path | None = None) -> Config:
         video_titles=bool(sources.get("video_titles", True)),
         calendar_ics=cal.get("ics", ""),
         calendar_exclude=list(cal.get("exclude") or []),
-        calendar_days=int(cal.get("days", 35)),
+        calendar_months=max(0, int(cal.get("months_ahead", 3))),
         timezone=site.get("timezone", "America/New_York"),
         time_format=site.get("time_format", "12h"),
         noindex=bool(site.get("noindex", True)),
