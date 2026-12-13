@@ -23,7 +23,7 @@ live_channel = "https://www.youtube.com/@StPeterFortMyers"
 [calendar]                                   # decision 0001: the parish calendar is the source of truth
 ics = "https://calendar.google.com/calendar/ical/lmvofhvvg09vnvd6tqlglbh838%40group.calendar.google.com/public/basic.ics"
 exclude = []                                 # e.g. ["^Choir practice"] to leave events off the website
-days = 35                                    # how far ahead the Calendar page looks
+months_ahead = 3                             # the Calendar: this month and 3 more, whole
 
 [publish]                                    # where `site publish` copies the beta (St. Peter: the batt.org host)
 host = "beta.example.org"                    # the beta's host, port and login (kept out of git)

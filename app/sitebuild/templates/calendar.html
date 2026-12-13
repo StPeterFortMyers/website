@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import band %}
-{# The coming weeks from the parish calendar, a month at a time. #}
+{# The parish calendar: this month and the next three, whole (Fr. Hans, 2026-12-12). With the page's script, one
+   month shows at a time and arrows turn to the months ahead; without it, every month is listed in turn. #}
 {% set head = heads.calendar or {} %}
 {% block title %}{{ head.kicker or 'Calendar' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
@@ -21,18 +22,26 @@
       <button class="view" type="button" data-view="list" aria-pressed="true">List</button>
       <button class="view" type="button" data-view="month" aria-pressed="false">Month</button>
     </div>
+    <nav class="month-nav" aria-label="Months" hidden>
+      <button class="step" type="button" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 class="month-now" aria-live="polite">{{ months[0][0] }}</h2>
+      <button class="step" type="button" data-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </nav>
     {% endif %}
     <div data-panel="list">
       {% for month, days in months %}
-      <h2 class="month">{{ month }}</h2>
-      {% include "partials/days.html" %}
+      <div class="mo" data-mo="{{ loop.index0 }}" data-name="{{ month }}">
+        <h2 class="month">{{ month }}</h2>
+        {% if days %}{% include "partials/days.html" %}{% else %}<p class="empty">Nothing is on the calendar for {{ month }} yet.</p>{% endif %}
+      </div>
       {% else %}
-      <p class="empty">Nothing is on the calendar for the coming weeks.</p>
+      <p class="empty">Nothing is on the calendar for the coming months.</p>
       {% endfor %}
     </div>
     {% if months %}
     <div data-panel="month" hidden>
       {% for month, weeks in grids %}
+      <div class="mo" data-mo="{{ loop.index0 }}">
       <h2 class="month">{{ month }}</h2>
       <table class="cal">
         <thead><tr>{% for d in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
@@ -68,8 +77,9 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
       {% endfor %}
-      <p class="cal-note">Shaded days are further ahead than the calendar shows yet. Choose a day to see it in the list.</p>
+      <p class="cal-note">Choose a day to see it in the list.</p>
     </div>
     {% endif %}
   </div>

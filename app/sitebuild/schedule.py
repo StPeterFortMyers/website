@@ -12,6 +12,14 @@ from dateutil.rrule import rrulestr
 from . import dates
 
 
+def reach(today: date, months_ahead: int) -> int:
+    """How many days the Calendar covers from today: to the end of the month that is `months_ahead` after this one,
+    so every month it shows is whole (Fr. Hans, 2026-12-12: this month and three more)."""
+    y, m = divmod(today.month - 1 + months_ahead + 1, 12)
+    first_after = date(today.year + y, m + 1, 1)            # the first day past the last month shown
+    return (first_after - today).days
+
+
 @dataclass(frozen=True)
 class Event:
     start: datetime                             # in the parish's time zone

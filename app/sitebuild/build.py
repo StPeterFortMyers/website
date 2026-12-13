@@ -147,7 +147,7 @@ class Site:
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:
             midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-            reach = max(7, cfg.calendar_days)
+            reach = max(7, schedule.reach(midnight.date(), cfg.calendar_months))
             found = schedule.events(ics, midnight, reach, cfg.tz)
             self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
                                         (midnight.date(), midnight.date() + timedelta(days=reach - 1)))

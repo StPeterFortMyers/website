@@ -24,7 +24,7 @@ One small Python program builds the whole site as plain files, in one design.
 | Page | Comes from |
 |---|---|
 | `/` home; `/what-to-expect/`, `/about/`, `/give/`, `/contact/` | `content/stpeter/home.json` + the calendar (this week) |
-| `/calendar/` | the parish calendar (the coming weeks) |
+| `/calendar/` | the parish calendar (this month and the next three, a month at a time) |
 | `/podcasts/`, `/podcasts/<show>/`, `/podcasts/<show>/<episode>/` | Semantron's feeds and transcripts at podcasts.semantron.app |
 | `/podcasts/live/` | Semantron's `live/status.json` + the calendar |
 | `/newsletter/`, `/<issue>/`, `/<page>/` | `stpeter-content` (newsletters, pages, announcements) |
