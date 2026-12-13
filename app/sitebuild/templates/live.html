@@ -3,7 +3,9 @@
 {# The live stream. The service that is live or next opens in YouTube's player as the page loads (Fr. Hans,
    2026-12-12): its countdown before it starts, the stream once it is live. It is YouTube's privacy-enhanced player
    (youtube-nocookie.com). While live it starts muted, as browsers allow a video to start by itself only without
-   sound; one tap turns the sound on. Recent services still open only when pressed. #}
+   sound; one tap turns the sound on. Recent services still open only when pressed.
+   Nothing goes under the player: the player shows the time and title, YouTube's own button opens it there, and
+   "Coming up" has the schedule (Paul, 2026-12-12). #}
 {% set head = heads.live or {} %}
 {% block title %}{{ head.kicker or 'Live' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
@@ -19,10 +21,6 @@
       <p class="poster">No service is streaming right now.</p>
       {% endif %}
     </div>
-    {% if live.featured %}
-    <p class="meta">{% if live.featured.label %}<b>{{ live.featured.label }}</b> · {% endif %}{{ live.featured.title }}{% if live.featured.title %} · {% endif %}<a href="{{ live.featured.watch }}" rel="noopener">Open on YouTube</a></p>
-    {% endif %}
-    {% if live.note %}<p class="meta">{{ live.note }}</p>{% endif %}
     <div class="two">
       <div>
         <h2>Coming up</h2>

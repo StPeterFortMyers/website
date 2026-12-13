@@ -661,7 +661,8 @@ def test_a_live_service_starts_in_the_page_muted(cfg, tmp_path):
     build.run(c, now=NOW)
     watch = page(c, "podcasts/live/index.html")
     assert 'embed/rCo9wdirGVs?autoplay=1&amp;rel=0&amp;playsinline=1&amp;mute=1" data-featured' in watch
-    assert 'href="https://www.youtube.com/watch?v=rCo9wdirGVs"' in watch                # and on YouTube itself
+    under = watch.split('id="stage"', 1)[1].split('class="two"', 1)[0]                 # between the player and "Coming up"
+    assert "Open on YouTube" not in under and 'class="meta"' not in under             # nothing under the player (2026-12-12)
 
 
 def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cfg):
