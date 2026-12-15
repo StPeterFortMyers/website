@@ -138,6 +138,7 @@ class Pages:
             # Semantron decision 0055: ?download=1 asks its host to have the browser save the file, not open it
             saved=lambda url: f"{url}{'&' if '?' in url else '?'}download=1" if url else "",
             rich=lambda v: Markup(links.media(sanitize.html(v))),
+            email=lambda v: Markup(links.media(sanitize.email(v, links.local))),       # decision 0060
             longdate=lambda v: dates.long(d) if (d := as_date(v)) else "",
             shortdate=lambda v: dates.short(d) if (d := as_date(v)) else "",
             isodate=lambda v: d.isoformat() if (d := as_date(v)) else "")

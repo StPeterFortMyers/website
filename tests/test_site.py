@@ -717,3 +717,41 @@ def test_the_calendar_shows_the_whole_month_including_what_has_passed(cfg):
     home = page(cfg, "index.html")
     week = home[home.index('id="week"'):]
     assert 'id="d-2026-12-06"' not in week and 'id="d-2026-12-12"' in week
+
+
+def test_an_issue_from_the_studio_looks_like_the_email(cfg):
+    """Decision 0060 (Paul Batt, 2026-12-15): an issue that carries the Church Studio's email drawing
+    (parts.email_html) is shown as the email looks, cleaned but keeping its colours and layout."""
+    content = cfg.data / "content"
+    drawing = (Path(__file__).parent / "fixtures" / "email-issue.html").read_text(encoding="utf-8")
+    bad = ('<script>alert(1)</script><iframe src="https://x.test"></iframe>'
+           '<p style="color:red;position:fixed;background:url(https://x.test/t.png)" onclick="steal()">bad</p>'
+           '<a href="javascript:steal()">x</a>')
+    issue = content / "newsletters" / "st-peter-news-november-24-2026.json"
+    old = json.loads(issue.read_text(encoding="utf-8"))
+    issue.write_text(json.dumps({**old, "parts": {**old.get("parts", {}), "feast_heading": "Old heading",
+                                                  "email_html": drawing.replace("</table>", bad + "</table>", 1)}}),
+                     encoding="utf-8")
+    build.run(cfg, now=NOW)
+    page = (cfg.site / "st-peter-news-november-24-2026" / "index.html").read_text()
+    body = page[page.index('<div class="as-email">'):]
+    assert '<div class="email-issue">' in body and 'class="em-wrap"' in body and 'class="prose"' not in body[:200]
+    assert "St. Herman of Alaska" in body and "Choir practice" in body and "St. Peter News" in body
+    assert "background:#fbf7ef" in body.replace(" ", "") and "border:1px solid #b08a3e" in body     # the email's look
+    assert f'src="{cfg.root}/media/design/cross-gold.png"' in body                                 # the site's media
+    for gone in ("<script", "alert(1)", "<iframe", "onclick", "position", "url(", "javascript:", "Old heading"):
+        assert gone not in body, gone
+    css = (cfg.site / "static" / "site.css").read_text() if (cfg.site / "static" / "site.css").exists() else ""
+    assert not css or ".email-issue .em-wrap" in css
+    # an issue without the drawing reads as before
+    other = (cfg.site / "st-peter-news-november-17-2026" / "index.html").read_text()
+    assert '<div class="prose">' in other and "email-issue" not in other
+
+
+def test_the_email_cleaner_renames_classes_and_keeps_safe_styles():
+    out = sanitize.email('<table class="wrap Pad"><tr><td class="x&quot;y" style="padding:4px;color:#8c1d1d;'
+                         'position:absolute" onmouseover="x()">a</td></tr></table><img src="/__media__/a.jpg">',
+                         lambda u: "/root" + u if u.startswith("/") else u)
+    assert 'class="em-wrap em-pad"' in out and 'class="em-xy"' in out
+    assert "padding:4px" in out and "color:#8c1d1d" in out and "position" not in out and "onmouseover" not in out
+    assert 'src="/root/__media__/a.jpg"' in out or 'src="/__media__/a.jpg"' in out
