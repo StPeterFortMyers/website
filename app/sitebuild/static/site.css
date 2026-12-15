@@ -18,6 +18,7 @@
   --h1: clamp(2.25rem, 1.55rem + 3.2vw, 3.75rem); --h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); --h3: 1.3rem;
   --small: .9375rem; --label: .75rem;
   --gutter: clamp(20px, 5vw, 48px);
+  --band-h: 12.75rem;                          /* the band's height on every page: the longest opening line fits */
 }
 
 /* ---------- basics ---------- */
@@ -105,9 +106,16 @@ address { font-style: normal; }
 }
 
 /* ---------- the band that opens every page, and the home page's photograph ---------- */
-.band { padding: clamp(3rem, 8vw, 5.5rem) 0 clamp(2.5rem, 6vw, 4rem); border-bottom: 3px solid var(--gold);
+/* The band is short and the same height on every page (asked 2026-12-15): the kicker, the title and one or two lines,
+   centred in a fixed height that fits the longest opening line; a page's buttons go just under it. */
+.band { display: grid; align-content: center; min-height: var(--band-h); padding: 1.75rem 0 1.6rem; border-bottom: 3px solid var(--gold);
   background: radial-gradient(60% 120% at 88% 0%, rgba(227, 197, 127, .17), transparent 60%), var(--band); }
-.band h1 { max-width: 18em; }
+.band .kicker { margin-bottom: .6em; }
+.band h1 { max-width: 18em; margin: 0 0 .25em; font-size: clamp(2rem, 1.55rem + 1.8vw, 2.9rem); line-height: 1.12; }
+.band .lead { margin: 0; font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.5; }
+.cal-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-bottom: 1.6rem; }
+.cal-tools .actions { margin: 0; }
+.cal-tools .views { margin: 0; }
 .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(58vh, 540px); padding: 3.5rem 0 7.5rem; overflow: hidden;
   border-bottom: 3px solid var(--gold); }
 /* sanctuary-hero.jpg starts just above the Theotokos icon (Fr. Hans, 2026-12-12): pinned to the top, so a short hero
@@ -511,6 +519,8 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   /* the line under the parish's name: larger, over two lines if it must, beside the Menu button (punch list B1) */
   .brand small { font-size: .75rem; letter-spacing: .04em; line-height: 1.3; white-space: normal; text-wrap: balance; }
 }
+@media (max-width: 720px) { :root { --band-h: 16.75rem; } }       /* a phone: the opening line takes more lines */
+@media (max-width: 360px) { :root { --band-h: 18.25rem; } }
 @media (max-width: 400px) {
   .menu-btn { gap: .3em; padding-inline: .65em .8em; font-size: .9375rem; }   /* room for "Fort Myers, FL" beside it (punch list B1) */
   .top-in { gap: .75rem; }

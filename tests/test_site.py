@@ -807,3 +807,14 @@ def test_the_home_page_has_no_coming_up_line_and_no_homilies_band(cfg):
     assert "Coming up" not in home and 'class="next"' not in home
     assert 'class="listen"' not in home and 'id="listen"' not in home
     assert f'href="{cfg.root}/podcasts/"' in home                                      # still a way to listen
+
+
+def test_the_band_carries_no_buttons_on_the_menu_pages(cfg):
+    """Asked 2026-12-15: the band that opens each page is short and the same height on all of them, so a page's buttons
+    sit just under it (the Calendar's: Add to your calendar, Copy the calendar address)."""
+    build.run(cfg, NOW)
+    for path in ("what-to-expect/", "calendar/", "podcasts/", "podcasts/live/", "newsletter/", "about/", "contact/", "give/"):
+        band = page(cfg, path + "index.html").split('<section class="band">', 1)[1].split("</section>", 1)[0]
+        assert 'class="btn' not in band, path
+    tools = page(cfg, "calendar/index.html").split('class="cal-tools"', 1)[1].split('data-panel="list"', 1)[0]
+    assert 'class="views"' in tools
