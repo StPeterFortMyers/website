@@ -6,22 +6,27 @@
 {% block title %}{{ head.kicker or 'Calendar' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
 {% block main %}
-{% call band(head.kicker, head.heading, head.lead) %}
-{% if ics.startswith('https://') %}
-<p class="actions">
-  <a class="btn gold" href="webcal://{{ ics[8:] }}">Add to your calendar</a>
-  <button class="btn ghost" type="button" data-copy="{{ ics }}">Copy the calendar address</button>
-</p>
-{% endif %}
-{% endcall %}
+{{ band(head.kicker, head.heading, head.lead) }}
 <section class="sec" data-views>
   <div class="wrap narrow">
+    {# List or Month, and adding the calendar to your own: one row under the band, so the band is the same height as
+       on every other page (2026-12-15). #}
+    <div class="cal-tools">
     {% if months %}
     {# The list is the page; the month view is offered once the page's script runs (it switches between them). #}
     <div class="views" role="group" aria-label="Show the calendar as" hidden>
       <button class="view" type="button" data-view="list" aria-pressed="true">List</button>
       <button class="view" type="button" data-view="month" aria-pressed="false">Month</button>
     </div>
+    {% endif %}
+    {% if ics.startswith('https://') %}
+    <p class="actions">
+      <a class="btn gold" href="webcal://{{ ics[8:] }}">Add to your calendar</a>
+      <button class="btn ghost" type="button" data-copy="{{ ics }}">Copy the calendar address</button>
+    </p>
+    {% endif %}
+    </div>
+    {% if months %}
     <nav class="month-nav" aria-label="Months" hidden>
       <button class="step" type="button" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 class="month-now" aria-live="polite">{{ months[0][0] }}</h2>
