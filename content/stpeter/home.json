@@ -75,19 +75,33 @@
     ],
     "quickbar": [
       {
-        "label": "Sun 9:30 am",
-        "url": "#visit",
-        "icon": "clock"
+        "label": "Home",
+        "url": "@home",
+        "key": "home",
+        "icon": "home"
       },
       {
-        "label": "Directions",
-        "url": "https://www.google.com/maps/dir/?api=1&destination=7470+Hickory+Dr,+Fort+Myers,+FL+33967",
-        "icon": "pin"
+        "label": "Calendar",
+        "url": "@calendar",
+        "key": "calendar",
+        "icon": "calendar"
       },
       {
-        "label": "Write to us",
-        "url": "@contact",
-        "icon": "mail"
+        "label": "Listen & Watch",
+        "url": "@podcasts",
+        "key": "listen",
+        "icon": "play"
+      },
+      {
+        "label": "Watch live",
+        "url": "@live",
+        "key": "live",
+        "icon": "live"
+      },
+      {
+        "label": "Menu",
+        "menu": true,
+        "icon": "menu"
       }
     ]
   },
@@ -208,6 +222,28 @@
         {
           "label": "Times & directions",
           "url": "#visit"
+        }
+      ],
+      "go": [
+        {
+          "label": "Listen & Watch",
+          "url": "@podcasts",
+          "icon": "play"
+        },
+        {
+          "label": "Watch live",
+          "url": "@live",
+          "icon": "live"
+        },
+        {
+          "label": "Calendar",
+          "url": "@calendar",
+          "icon": "calendar"
+        },
+        {
+          "label": "First time?",
+          "url": "@page:what-to-expect",
+          "icon": "door"
         }
       ]
     },
