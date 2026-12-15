@@ -490,7 +490,6 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .month { top: 72px; padding-inline: .25rem; }
   .brand { min-width: 0; }
   .brand b { font-size: clamp(1rem, .1rem + 4.4vw, 1.4rem); text-wrap: balance; }   /* the full name fits beside Menu */
-  .brand small { font-size: .625rem; letter-spacing: .04em; white-space: nowrap; }
 }
 @media (max-width: 720px) {
   /* The home page on a phone: the places people look for most, as large buttons under the welcome (asked 2026-12-15). */
@@ -500,8 +499,24 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .go a:hover, .go a:active { border-color: var(--gold-light); background: rgba(10, 26, 56, .9); }
   .go svg { flex: none; width: 1.8rem; height: 1.8rem; fill: none; stroke: var(--gold-light); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 }
+@media (max-width: 720px) {
+  /* Easier to tap and to read on a phone (asked 2026-12-15): every link at least a fingertip tall (44px), and no
+     text smaller than 12px. */
+  :root { --label: .8125rem; }
+  .more { display: inline-flex; align-items: center; min-height: 44px; }
+  .shows h2 a { display: inline-block; padding-block: .3em; }
+  .group-links a, .follow > a, .follow summary { min-height: 44px; }
+  .follow-menu { gap: 0; }
+  .follow-menu a, .follow-menu button { display: flex; align-items: center; min-height: 44px; }
+  .follow-menu p { margin-block: .5rem; }
+  .foot p a { display: inline-block; padding-block: .7em; }
+  .foot p { margin-block: .2em; }
+  .foot nav a { display: flex; align-items: center; min-height: 44px; padding-block: 0; }
+  .foot-name small { font-size: .8125rem; }
+  /* the line under the parish's name: larger, over two lines if it must, beside the Menu button (punch list B1) */
+  .brand small { font-size: .75rem; letter-spacing: .04em; line-height: 1.3; white-space: normal; text-wrap: balance; }
+}
 @media (max-width: 400px) {
-  .brand small { font-size: .5625rem; letter-spacing: .02em; }
   .menu-btn { gap: .3em; padding-inline: .65em .8em; font-size: .9375rem; }   /* room for "Fort Myers, FL" beside it (punch list B1) */
   .top-in { gap: .75rem; }
 }

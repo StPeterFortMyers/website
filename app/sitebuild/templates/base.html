@@ -37,7 +37,7 @@
   <div class="wrap top-in">
     <a class="brand" href="{{ root }}/">
       {% if mark %}<img src="{{ mark }}" alt="" width="54" height="50">{% endif %}
-      <span><b>{{ chrome.name }}</b>{% if chrome.sub %}<small>{{ chrome.sub }}</small>{% endif %}</span>
+      <span><b>{{ chrome.name }}</b>{% if chrome.sub %}<small>{{ chrome.sub|replace(' · ', ' · ') }}</small>{% endif %}{# on a phone it may break in two: never before the dot #}</span>
     </a>
     {% if on_air %}<a class="live-pill" href="{{ '@live'|href }}">Live now</a>{% endif %}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">{{ icon("menu") }}Menu</button>
