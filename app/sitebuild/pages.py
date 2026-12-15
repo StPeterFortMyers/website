@@ -159,7 +159,7 @@ class Pages:
         site, page = self.site, self._page
         home = site.content.get("home", {})
         latest = next(((s, s.episodes[0]) for s in site.shows if s.episodes), None)
-        shared = {"h": home, "week": site.week, "live": site.live, "latest": latest, "coming": site.coming}
+        shared = {"h": home, "week": site.week, "live": site.live, "latest": latest}
 
         yield "index.html", page("home.html", "/", "home", notices=site.notices,
                                  sections=home.get("sections") or HOME_SECTIONS, **shared)

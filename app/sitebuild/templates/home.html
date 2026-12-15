@@ -15,9 +15,6 @@
     {% for p in h.hero.paragraphs %}
     <p class="lead">{{ p|inline }}</p>
     {% endfor %}
-    {% for s in coming %}
-    <a class="next" href="{{ '@calendar'|href }}" data-at="{{ s.start.isoformat() }}"{% if not loop.first %} hidden{% endif %}><b>Coming up</b> {{ s.start|day }}, {{ s.time }} · {{ s.title }}</a>
-    {% endfor %}
     <p class="actions">
       {% for b in h.hero.buttons %}
       <a class="btn {{ 'gold' if loop.first else 'ghost' }}" href="{{ b.url|href }}">{{ b.label }}</a>

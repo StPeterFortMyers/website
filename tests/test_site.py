@@ -227,7 +227,7 @@ def test_build_makes_the_whole_site(cfg):
     assert 'src="/stpeter-beta/assets/candles.jpg"' in home and (cfg.site / "assets/candles.jpg").is_file()
     assert "This week at St. Peter" in home and "Divine Liturgy St. Barbara" in home
     assert 'href="/stpeter-beta/what-to-expect/"' in home and "Step by step." not in home    # the home page is short
-    assert 'href="/stpeter-beta/calendar/"' in home and "You Don&#39;t Get to Make It Up" in home   # the latest homily
+    assert 'href="/stpeter-beta/calendar/"' in home and "You Don&#39;t Get to Make It Up" not in home   # no homily band (2026-12-15)
     expect = page(cfg, "what-to-expect/index.html")
     assert "Step by step." in expect and 'id="creed"' in expect and 'href="/stpeter-beta/what-to-expect/#creed"' in expect
     assert 'href="/stpeter-beta/podcasts/st-peter-catechumen-classes/"' in expect       # @show: links
@@ -359,7 +359,6 @@ def test_give_and_contact_exist_only_once_the_parish_has_written_them(cfg, tmp_p
     build.run(cfg, NOW)
     home = page(cfg, "index.html")
     assert 'href="/stpeter-beta/give/"' in home and 'href="/stpeter-beta/contact/"' in home
-    assert 'class="next"' in home and "Coming up" in home                    # what is next on the calendar
     give = page(cfg, "give/index.html")
     assert "7470 Hickory Drive" in give and "paypal.com" not in give         # by mail only, for now (2026-12-05)
     contact = page(cfg, "contact/index.html")
@@ -798,3 +797,13 @@ def test_while_live_the_bar_says_live_now(cfg, tmp_path):
     build.run(c, now=NOW)
     bar = _bar(page(c, "calendar/index.html"))
     assert f'class="bar-live" href="{c.root}/podcasts/live/">' in bar and "</svg>Live now</a>" in bar
+
+
+def test_the_home_page_has_no_coming_up_line_and_no_homilies_band(cfg):
+    """Asked 2026-12-15: the "Coming up" line under the welcome and the "latest homilies" band left the home page.
+    Listen & Watch is in the menu, the bar on a phone and the home page's buttons."""
+    build.run(cfg, NOW)
+    home = page(cfg, "index.html")
+    assert "Coming up" not in home and 'class="next"' not in home
+    assert 'class="listen"' not in home and 'id="listen"' not in home
+    assert f'href="{cfg.root}/podcasts/"' in home                                      # still a way to listen

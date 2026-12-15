@@ -89,11 +89,6 @@ class Site:
         return bool(slug) and slug not in RESERVED and slug not in self.own and slug not in self.moved
 
     @property
-    def coming(self) -> list[schedule.Service]:
-        """The next few services that haven't begun; the page shows the first still ahead when it is read."""
-        return [s for day in self.days for s in day.services if s.start and s.start > self.now][:4]
-
-    @property
     def week(self) -> list[schedule.Day]:
         return [d for d in self.days if self.today <= d.date < self.today + timedelta(days=7)]
 
