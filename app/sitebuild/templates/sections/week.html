@@ -1,6 +1,7 @@
 {% if week %}
-<section class="sec" id="week">
-  <div class="wrap split">
+{# On the home page, a wide box right under the three (times, where, first time), so they read as one (2026-12-15). #}
+<section class="sec week" id="week">
+  <div class="wrap"><div class="split week-box">
     <div>
       <p class="kicker">From the parish calendar</p>
       <h2>{{ h.week_heading or 'This week' }}</h2>
@@ -9,6 +10,6 @@
     <div class="sheet">
       {% with days = week %}{% include "partials/days.html" %}{% endwith %}
     </div>
-  </div>
+  </div></div>
 </section>
 {% endif %}
