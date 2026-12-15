@@ -14,21 +14,18 @@ jobs:
       matrix:
         runner: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
-      - name: Fetch the Semantron URLs and record what came back
+      - name: Fetch the parish website's pages and record what came back
         run: |
           ip=$(curl -s --max-time 10 https://api.ipify.org || curl -s --max-time 10 https://ifconfig.me || echo unknown)
-          base=https://podcasts.semantron.app/stpeter
-          urls="$base/feeds/homilies-of-father-hans.xml $base/feeds/st-peter-catechumen-classes.xml $base/live/status.json"
-          feed=$(curl -s --max-time 20 -A "SemantronSite/0.3.0 (+https://semantron.app)" "$base/feeds/homilies-of-father-hans.xml")
-          vtt=$(printf '%s' "$feed" | grep -o 'https://podcasts.semantron.app/stpeter/[^"]*\.vtt' | head -1)
-          [ -n "$vtt" ] && urls="$urls $vtt"
+          site=https://stpeterorthodoxchurch.com
           echo "runner $(( ${{ matrix.runner }} )) public IP: $ip"
           for round in 1 2 3; do
-            for u in $urls; do
+            for u in "$site/sitemap.xml" "$site/" "$site/calendar/"; do
               when=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-              out=$(curl -s --max-time 20 -A "SemantronSite/0.3.0 (+https://semantron.app)" -o /tmp/body -w '%{http_code} %{content_type}' "$u")
-              if grep -q "One moment, please" /tmp/body; then got="CHALLENGE PAGE"; else got="file ($(wc -c < /tmp/body) bytes)"; fi
-              echo "RESULT | $when | $ip | ${out%% *} | ${out#* } | $got | $u"
+              out=$(curl -s --max-time 25 -A "SemantronSite/0.3.0 (+https://semantron.app)" -o /tmp/body -w '%{http_code} %{content_type} %{time_total}s' "$u") || out="TIMEOUT-OR-ERROR ${out}"
+              if [ -s /tmp/body ]; then got="page ($(wc -c < /tmp/body) bytes)"; else got="NOTHING"; fi
+              echo "WEB | $when | $ip | $out | $got | $u"
+              : > /tmp/body
             done
             sleep 20
           done
