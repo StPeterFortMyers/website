@@ -1,0 +1,34 @@
+# Temporary test for JaguarPC support (ticket about the Imunify360 "One moment, please..." page), 2026-12-15.
+# Runs only on a push to the branch diag/jaguarpc-test; reads public URLs only; no secrets; publishes nothing.
+name: diag-jaguarpc
+on:
+  push:
+    branches: [diag/jaguarpc-test]
+permissions: {}
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - name: Fetch the Semantron URLs and record what came back
+        run: |
+          ip=$(curl -s --max-time 10 https://api.ipify.org || curl -s --max-time 10 https://ifconfig.me || echo unknown)
+          base=https://podcasts.semantron.app/stpeter
+          urls="$base/feeds/homilies-of-father-hans.xml $base/feeds/st-peter-catechumen-classes.xml $base/live/status.json"
+          feed=$(curl -s --max-time 20 -A "SemantronSite/0.3.0 (+https://semantron.app)" "$base/feeds/homilies-of-father-hans.xml")
+          vtt=$(printf '%s' "$feed" | grep -o 'https://podcasts.semantron.app/stpeter/[^"]*\.vtt' | head -1)
+          [ -n "$vtt" ] && urls="$urls $vtt"
+          echo "runner $(( ${{ matrix.runner }} )) public IP: $ip"
+          for round in 1 2 3; do
+            for u in $urls; do
+              when=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+              out=$(curl -s --max-time 20 -A "SemantronSite/0.3.0 (+https://semantron.app)" -o /tmp/body -w '%{http_code} %{content_type}' "$u")
+              if grep -q "One moment, please" /tmp/body; then got="CHALLENGE PAGE"; else got="file ($(wc -c < /tmp/body) bytes)"; fi
+              echo "RESULT | $when | $ip | ${out%% *} | ${out#* } | $got | $u"
+            done
+            sleep 20
+          done
