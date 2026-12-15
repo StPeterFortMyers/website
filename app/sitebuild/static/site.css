@@ -511,3 +511,31 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .hero-photo, .hero::before { display: none; }
   body { background: #fff; }
 }
+
+/* ---------------------------------------------------------------- an issue as the email looks (decision 0060)
+   The Church Studio's drawing of the email, its classes renamed em-*. Its look is its own (inline styles); these are
+   the email's few rules from its <style> and what keeps the site's own rules off it. */
+.email-issue { margin: 0 calc(-1 * var(--gutter)); padding: 14px 8px 28px; background: #ece3d0; border-radius: 6px; }
+.email-issue table { border-collapse: separate; }
+.email-issue .em-wrap { margin: 0 auto; }
+.email-issue h1, .email-issue h2 { letter-spacing: normal; text-wrap: wrap; }
+.email-issue img { max-width: 100%; }
+.email-issue a { color: #8c1d1d; }
+.email-issue .em-prose p { margin: 0 0 14px; }
+.email-issue .em-prose a { color: #8c1d1d; }
+.email-issue .em-prose img { display: block; margin: 10px auto; max-width: 100%; height: auto; }
+.email-issue .em-prose ul { margin: 0 0 14px; padding-left: 22px; }
+.email-issue .em-btn { text-decoration: none; }
+@media (max-width: 660px) {
+  .email-issue { padding: 8px 0 16px; border-radius: 0; }
+  .email-issue .em-wrap { width: 100% !important; }
+  .email-issue .em-pad { padding-left: 22px !important; padding-right: 22px !important; }
+  .email-issue .em-stack, .email-issue .em-stack > tbody > tr > td, .email-issue .em-stack > tr > td { display: block !important; width: 100% !important; box-sizing: border-box; }
+  .email-issue .em-gap { padding: 0 0 12px 0 !important; }
+  .email-issue .em-pic { width: 100% !important; height: auto !important; }
+  .email-issue .em-title { font-size: 29px !important; letter-spacing: 2px !important; }
+  .email-issue .em-crest { width: 60px !important; height: 60px !important; margin-bottom: 10px !important; }
+  .email-issue .em-btn { padding: 12px 11px !important; letter-spacing: 1px !important; margin-right: 4px !important; }
+  .email-issue .em-frame { padding: 22px 14px !important; }
+}
+

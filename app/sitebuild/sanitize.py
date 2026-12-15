@@ -35,6 +35,46 @@ def html(src: str | None, rewrite: Callable[[str], str] | None = None) -> str:
     return _EMPTY.sub("", out).strip()
 
 
+# ---------------------------------------------------------------- the newsletter as the email draws it (0060)
+# The Church Studio sends each issue's email drawing (parts.email_html). It keeps the email's own look: tables, the
+# email's colours, borders and spacing (inline styles, filtered to these properties). Scripts, forms, frames and
+# event handlers go as everywhere; its classes are renamed em-* so the site's own .wrap, .btn, .prose… can't touch it.
+
+EMAIL_TAGS = TAGS | {"h1", "h6", "small", "center"}
+_LAYOUT = {"style", "align", "class", "role", "title"}
+EMAIL_ATTRIBUTES = {t: set(_LAYOUT) for t in EMAIL_TAGS}
+EMAIL_ATTRIBUTES["a"] |= {"href"}
+EMAIL_ATTRIBUTES["img"] |= {"src", "alt", "width", "height"}
+for _t in ("table", "td", "th", "tr", "tbody"):
+    EMAIL_ATTRIBUTES[_t] |= {"width", "height", "valign", "bgcolor", "cellpadding", "cellspacing", "border",
+                             "colspan", "rowspan"}
+EMAIL_STYLES = {"color", "background", "background-color", "font", "font-family", "font-size", "font-style",
+                "font-weight", "text-align", "text-decoration", "text-transform", "letter-spacing", "line-height",
+                "vertical-align", "white-space", "display", "width", "max-width", "min-width", "height", "max-height",
+                "margin", "margin-top", "margin-right", "margin-bottom", "margin-left", "padding", "padding-top",
+                "padding-right", "padding-bottom", "padding-left", "border", "border-top", "border-right",
+                "border-bottom", "border-left", "border-color", "border-style", "border-width", "border-radius",
+                "border-collapse", "border-spacing", "list-style", "list-style-type", "box-sizing", "overflow"}
+_LOADS = re.compile(r"url\(|expression\(|javascript:|@import", re.I)
+
+
+def email(src: str | None, rewrite: Callable[[str], str] | None = None) -> str:
+    """The Studio's email drawing of an issue, cleaned but keeping its look."""
+    def attr(tag: str, name: str, value: str) -> str | None:
+        if name in ("href", "src"):
+            return rewrite(value) if rewrite else value
+        if name == "class":
+            return " ".join("em-" + re.sub(r"[^a-z0-9-]", "", c.lower()) for c in value.split()) or None
+        if name == "style" and _LOADS.search(value):
+            return None
+        return value
+    out = nh3.clean(
+        src or "", tags=EMAIL_TAGS, clean_content_tags=DROPPED_WITH_CONTENT, attributes=EMAIL_ATTRIBUTES,
+        filter_style_properties=EMAIL_STYLES, url_schemes=SCHEMES, link_rel="noopener", attribute_filter=attr,
+        set_tag_attribute_values={"img": {"loading": "lazy"}})
+    return out.strip()
+
+
 def text(src: str | None, limit: int = 0) -> str:
     """The words alone, on one line; cut at a word with an ellipsis when longer than limit."""
     words = _html.unescape(nh3.clean(str(src or "").replace("<", " <"), tags=set()))

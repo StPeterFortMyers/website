@@ -16,7 +16,8 @@
   {% endif %}
   <section class="sec">
     <div class="wrap narrow">
-      <div class="prose">{{ body }}</div>
+      {% if kind == 'newsletter' and (item.parts or {}).email_html %}<div class="as-email">{{ body }}</div>{# 0060 #}
+      {% else %}<div class="prose">{{ body }}</div>{% endif %}
       {% if kind == 'newsletter' %}
       <nav class="pager" aria-label="More issues">
         {% if newer %}<a href="{{ root }}/{{ newer.slug }}/"><span>Newer</span>{{ newer.title }}</a>{% else %}<span></span>{% endif %}

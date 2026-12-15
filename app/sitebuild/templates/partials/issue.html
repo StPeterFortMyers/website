@@ -1,5 +1,9 @@
-{# An issue written in the admin: the saint or feast, the week's services, the announcements, the readings, and
-   anything else. Each part is left out when empty. #}
+{# An issue made in the Church Studio carries the email's own drawing (parts.email_html): it is shown as the email
+   looks, in the order set for the email (decision 0060). Otherwise, as before: the saint or feast, the week's services,
+   the announcements, the readings, and anything else, each left out when empty. #}
+{% if p.email_html %}
+<div class="email-issue">{{ p.email_html|email }}</div>
+{% else %}
 {% if p.feast_heading or p.feast_html %}
 <div class="part">
   {% if p.feast_heading %}<h2>{{ p.feast_heading }}</h2>{% endif %}
@@ -28,4 +32,5 @@
 {% endif %}
 {% if p.extra_html %}
 <div class="part">{{ p.extra_html|rich }}</div>
+{% endif %}
 {% endif %}
