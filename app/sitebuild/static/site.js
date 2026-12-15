@@ -1,4 +1,4 @@
-// The menu on phones, the next service, photographs opened large, a note to the parish, the audio player,
+// The menu on phones, photographs opened large, a note to the parish, the audio player,
 // searching a list, copy buttons, the Calendar page's List or Month, the Live page and an episode's video.
 // Every page reads fine without this file; it only adds these.
 (() => {
@@ -27,13 +27,6 @@
     document.addEventListener("click", event => {
       if (menu.classList.contains("open") && !event.target.closest("#menu, .menu-btn, .bar-menu")) show(false);
     });
-  }
-
-  // what is coming up: the page lists a few; show the first that hasn't begun
-  const next = $$(".next");
-  if (next.length) {
-    const ahead = next.find(link => new Date(link.dataset.at) > Date.now());
-    for (const link of next) link.hidden = link !== ahead;
   }
 
   // photographs: a [data-zoom] link opens its picture large; arrows move between them, Esc or a click closes
