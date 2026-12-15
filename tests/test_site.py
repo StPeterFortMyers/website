@@ -755,3 +755,46 @@ def test_the_email_cleaner_renames_classes_and_keeps_safe_styles():
     assert 'class="em-wrap em-pad"' in out and 'class="em-xy"' in out
     assert "padding:4px" in out and "color:#8c1d1d" in out and "position" not in out and "onmouseover" not in out
     assert 'src="/root/__media__/a.jpg"' in out or 'src="/__media__/a.jpg"' in out
+
+
+def _bar(html: str) -> str:
+    return html.split('<nav class="bar"', 1)[1].split("</nav>", 1)[0]
+
+
+def test_on_a_phone_the_main_places_are_at_the_bottom_of_every_page(cfg):
+    """Asked 2026-12-15: a parishioner could not find Listen & Watch behind the Menu at the top. On a phone the bar at
+    the bottom of every page names the main places, marks the one you're on, and its Menu opens the same list (or,
+    without JavaScript, goes to the list of pages in the footer)."""
+    build.run(cfg, NOW)
+    r = cfg.root
+    for path in ("index.html", "calendar/index.html", "about/index.html", "podcasts/index.html", "podcasts/live/index.html"):
+        html = page(cfg, path)
+        bar = _bar(html)
+        for href, label in ((f"{r}/", "Home"), (f"{r}/calendar/", "Calendar"), (f"{r}/podcasts/", "Listen &amp; Watch"),
+                            (f"{r}/podcasts/live/", "Watch live")):
+            assert f'href="{href}"' in bar and f"</svg>{label}</a>" in bar, (path, label)
+        assert 'class="bar-menu" href="#pages" aria-controls="menu"' in bar and 'id="pages"' in html, path
+        assert "<svg" in html.split('class="menu-btn"', 1)[1].split("</button>", 1)[0]          # the Menu button shows ☰
+    assert f'href="{r}/podcasts/" aria-current="page">' in _bar(page(cfg, "podcasts/index.html"))
+    assert f'href="{r}/" aria-current="page">' in _bar(page(cfg, "index.html"))
+    assert "aria-current" not in _bar(page(cfg, "about/index.html"))                      # About lives in the Menu
+
+
+def test_the_home_page_on_a_phone_has_big_buttons_to_the_main_places(cfg):
+    build.run(cfg, NOW)
+    r = cfg.root
+    hero = page(cfg, "index.html").split('class="hero"', 1)[1].split("</section>", 1)[0]
+    go = hero.split('<nav class="go"', 1)[1].split("</nav>", 1)[0]
+    for href in (f"{r}/podcasts/", f"{r}/podcasts/live/", f"{r}/calendar/", f"{r}/what-to-expect/"):
+        assert f'href="{href}"' in go, href
+
+
+def test_while_live_the_bar_says_live_now(cfg, tmp_path):
+    import dataclasses
+    status = json.loads((FX / "status.json").read_text(encoding="utf-8"))
+    status["state"], status["hero"]["kind"] = "live", "live"
+    (tmp_path / "live.json").write_text(json.dumps(status), encoding="utf-8")
+    c = dataclasses.replace(cfg, live_status=(tmp_path / "live.json").as_uri())
+    build.run(c, now=NOW)
+    bar = _bar(page(c, "calendar/index.html"))
+    assert f'class="bar-live" href="{c.root}/podcasts/live/">' in bar and "</svg>Live now</a>" in bar

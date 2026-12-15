@@ -7,12 +7,26 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
   // the menu on phones
-  const menuButton = $(".menu-btn"), menu = $("#menu");
+  // (the Menu at the top and the Menu in the bar at the bottom open the same list; without this file, the bar's
+  // Menu goes to the list of pages in the footer)
+  const menuButton = $(".menu-btn"), menu = $("#menu"), barMenu = $(".bar-menu");
   if (menuButton && menu) {
-    const show = open => { menu.classList.toggle("open", open); menuButton.setAttribute("aria-expanded", open); };
+    const show = open => {
+      menu.classList.toggle("open", open);
+      for (const b of [menuButton, barMenu]) if (b) b.setAttribute("aria-expanded", open);
+    };
     menuButton.addEventListener("click", () => show(!menu.classList.contains("open")));
+    if (barMenu) barMenu.addEventListener("click", event => {
+      event.preventDefault();
+      show(!menu.classList.contains("open"));
+      if (menu.classList.contains("open")) menu.querySelector("a")?.focus({ preventScroll: true });
+    });
     menu.addEventListener("click", event => { if (event.target.closest("a")) show(false); });
     document.addEventListener("keydown", event => { if (event.key === "Escape") show(false); });
+    // a tap anywhere else on the page closes it
+    document.addEventListener("click", event => {
+      if (menu.classList.contains("open") && !event.target.closest("#menu, .menu-btn, .bar-menu")) show(false);
+    });
   }
 
   // what is coming up: the page lists a few; show the first that hasn't begun
