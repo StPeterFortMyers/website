@@ -826,3 +826,12 @@ def test_the_band_carries_no_buttons_on_the_menu_pages(cfg):
         assert 'class="btn' not in band, path
     tools = page(cfg, "calendar/index.html").split('class="cal-tools"', 1)[1].split('data-panel="list"', 1)[0]
     assert 'class="views"' in tools
+
+
+def test_an_old_months_ahead_in_the_settings_doesnt_shorten_the_calendar(tmp_path):
+    """The production settings (a GitHub secret) may still say months_ahead = 3; the reach is set in the code."""
+    from sitebuild import config
+    toml = tmp_path / "site.toml"
+    toml.write_text('[calendar]\nics = "https://example.org/basic.ics"\nmonths_ahead = 3\n', encoding="utf-8")
+    cfg = config.load(toml)
+    assert (cfg.calendar_months, cfg.calendar_months_back) == (12, 2)

@@ -24,8 +24,7 @@ podcast_data = "https://podcasts.semantron.app/stpeter"   # old /podcasts/ file 
 [calendar]                                   # decision 0001: the parish calendar is the source of truth
 ics = "https://calendar.google.com/calendar/ical/lmvofhvvg09vnvd6tqlglbh838%40group.calendar.google.com/public/basic.ics"
 exclude = []                                 # e.g. ["^Choir practice"] to leave events off the website
-months_ahead = 12                            # the Calendar: this month and 12 more, whole (a year ahead)
-months_back = 2                              # ... and the 2 before it (Fr. Hans, 2026-12-15)
+# how far the Calendar reaches (2 months back, 12 ahead) is set in app/sitebuild/config.py; months_ahead here is ignored
 
 [publish]                                    # the live site on Hostinger (the same login Semantron used)
 host = "stpeterorthodoxchurch.com"
