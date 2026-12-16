@@ -20,4 +20,4 @@ Why the website is the way it is: one short record per decision, newest last. Co
 | 0059 | [A Cloudflare Worker is the website's clock](0059-a-cloudflare-clock-starts-the-rebuild.md) | Proposed | 2026-12-12 |
 | 0061 | [The Live page lists only what will be streamed, and more past services](0061-the-live-page-lists-only-what-will-be-streamed.md) | Accepted | 2026-12-15 |
 | 0062 | [The "Write to Fr. Hans" form sends through a Cloudflare Worker](0062-the-contact-form-sends-through-a-cloudflare-worker.md) | Accepted | 2026-12-16 |
-| 0063 | [Subscribing to St. Peter News stays on the Newsletter page](0063-subscribing-to-the-newsletter-stays-on-the-page.md) | Proposed | 2026-12-16 |
+| 0063 | [Subscribing to St. Peter News stays on the Newsletter page](0063-subscribing-to-the-newsletter-stays-on-the-page.md) | Accepted | 2026-12-16 |
