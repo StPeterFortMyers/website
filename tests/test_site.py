@@ -873,3 +873,22 @@ def test_the_live_page_lists_only_what_will_be_streamed_and_more_past_services(c
     (tmp_path / "live" / "status.json").write_text(json.dumps(status), encoding="utf-8")
     build.run(c, now=NOW)
     assert "No live streams are planned this week." in page(c, "podcasts/live/index.html")
+
+
+def test_one_stream_covers_the_next_service_it_names():
+    """A Sunday stream "Orthros and Divine Liturgy" from 8:15 also covers the 9:30 Liturgy, not the 12:15 class
+    (decision 0061; the real status.json of 2026-12-15)."""
+    from datetime import date
+    from zoneinfo import ZoneInfo
+    from sitebuild.schedule import Day, Service
+    tz = ZoneInfo("America/New_York")
+    at = lambda h, m: datetime(2026, 12, 20, h, m, tzinfo=tz)  # noqa: E731
+    week = [Day(date(2026, 12, 20), feasts=["St. Ignatius of Antioch"],
+                services=[Service("8:15 am", "Orthros (Matins)", start=at(8, 15)),
+                          Service("9:30 am", "Divine Liturgy", start=at(9, 30)),
+                          Service("12:15 pm", "Catechism Class", start=at(12, 15))]),
+            Day(date(2026, 12, 19), services=[Service("10:00 am", "Parish Council Meeting", start=datetime(2026, 12, 19, 10, tzinfo=tz))])]
+    streams = [(datetime(2026, 12, 20, 13, 15, tzinfo=timezone.utc), "Sunday before Nativity Orthros and Divine Liturgy")]
+    days = live.streamed(week, streams, tz, today=date(2026, 12, 15))
+    assert [(d.date.day, [s.title for s in d.services], d.feasts) for d in days] == \
+        [(20, ["Orthros (Matins)", "Divine Liturgy"], ["St. Ignatius of Antioch"])]

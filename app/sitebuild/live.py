@@ -17,6 +17,7 @@ _VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{6,20}")
 _CLOCK = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")       # the Publisher writes times as 17:30
 _THUMB = re.compile(r"live/thumbs/[A-Za-z0-9_-]{6,20}\.jpg")    # Semantron's own copy of a replay's thumbnail
 NEAR = timedelta(minutes=15)                                 # a calendar service and a stream this close are one
+SPAN = timedelta(hours=3)                                    # how long one stream may run on into a next service
 
 
 @dataclass
@@ -85,6 +86,11 @@ def _words(value: object) -> str:
     return " ".join(str(value or "").split())[:120]
 
 
+def _plain(value: str) -> str:
+    """Lower case, letters and digits only, single spaces: "DIVINE LITURGY" and "Divine Liturgy" are the same."""
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", (value or "").lower()).split())
+
+
 def _when(value: object) -> datetime | None:
     try:
         t = datetime.fromisoformat(str(value or "").replace("Z", "+00:00"))
@@ -115,6 +121,13 @@ def streamed(week: list[Day], streams: list[tuple[datetime, str]], tz: tzinfo, t
             day.services.append(match)
         else:
             day.services.append(Service(dates.clock(local, time_format), name or "Live stream", start=local))
+        # One stream can carry the next service too ("Orthros and Divine Liturgy" from 8:15 covers the 9:30
+        # Liturgy): a later service that day, within SPAN, whose title is in the stream's name.
+        said = _plain(name)
+        for s in source.services if source else []:
+            if s.start and id(s) not in taken and t < s.start <= t + SPAN and _plain(s.title) and _plain(s.title) in said:
+                taken.add(id(s))
+                day.services.append(s)
     for day in days.values():
         day.services.sort(key=lambda s: s.start or datetime.min.replace(tzinfo=tz))
     return [days[d] for d in sorted(days) if days[d].services]
