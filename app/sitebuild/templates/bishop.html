@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# One of our bishops, on a page of our own (Fr. Hans, 2026-12-15: no one is sent off the parish's website). The words
+   are the parish's, written from the official biographies (their addresses are kept in home.json, "sources"); the
+   photo is the one on the About page. #}
+{% set bio = b.bio %}
+{% block title %}{{ b.short or b.name }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ bio.lead }}{% endblock %}
+{% block main %}
+{{ band(hier.kicker or 'Our bishops', b.name, bio.lead, root ~ '/about/#hierarchs') }}
+<section class="sec bishop">
+  <div class="wrap bishop-grid">
+    <aside class="bishop-side">
+      {% if b.image %}
+      <figure class="bishop-portrait"><img src="{{ b.image|pic }}" alt="{{ b.image_alt or b.name }}" width="400" height="500"></figure>
+      {% endif %}
+      {% if bio.glance %}
+      <dl class="glance">
+        {% for label, value in bio.glance %}
+        <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+    </aside>
+    <article class="prose bishop-life">
+      {% for part in bio.sections %}
+      <h2>{{ part.heading }}</h2>
+      {% for p in part.paragraphs %}<p>{{ p|inline }}</p>{% endfor %}
+      {% endfor %}
+    </article>
+  </div>
+</section>
+{% if bio.timeline %}
+<section class="sec alt">
+  <div class="wrap life-more{{ ' with-books' if bio.books }}">
+    <div>
+      <p class="kicker">A life of service</p>
+      <h2>Milestones</h2>
+      <ol class="milestones">
+        {% for year, what in bio.timeline %}
+        <li><b>{{ year }}</b><span>{{ what }}</span></li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% if bio.books %}
+    <div>
+      <p class="kicker">His writing</p>
+      <h2>{{ bio.books_heading or 'Books' }}</h2>
+      <ul class="books">
+        {% for book in bio.books %}<li>{{ book }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% if others %}
+<section class="sec">
+  <div class="wrap">
+    <div class="hierarchs others">
+      <p class="kicker">{{ hier.kicker or 'Our bishops' }}</p>
+      {% if hier.intro %}<p class="hier-intro">{{ hier.intro|inline }}</p>{% endif %}
+      <ul>
+        {% for o in others %}
+        <li>
+          {% if o.image %}<img src="{{ o.image|pic }}" alt="{{ o.image_alt or o.name }}" width="400" height="500" loading="lazy">{% endif %}
+          <h3>{{ o.name }}</h3>
+          <p>{{ o.title|inline }}</p>
+          <p><a href="{{ ('@page:about/' ~ o.slug)|href }}">About {{ o.short or o.name }}</a></p>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="back"><a class="more" href="{{ '@page:about'|href }}">About St. Peter</a></p>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -36,12 +36,13 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
-| E4 | Live page: only what will be streamed ("Upcoming live streams"); more past services, as pictures | In review |
+| E4 | Live page: only what will be streamed ("Upcoming live streams"); more past services, as pictures | Done |
 | F1 | Newsletter search finds words in the issues, not only titles | Done |
 | F2 | Each newsletter in a white box? | Done (B, white boxes) |
 | F3 | A more descriptive title than "Every issue" | Done |
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
+| G3 | A page of our own for each of our bishops; nothing leads off the website | In review (wording to Fr. Hans) |
 | H1 | Contact: a form on the page instead of opening the visitor's email program | To do next (the Church Studio receives it); decision records first |
 | I1 | Give: Ron is working it out with the new office program | Waiting (Ron and Jason): giving service chosen; how to put it on the site being researched |
 | J1 | A favicon that stands out in a browser tab | Done; asked Fr. Hans to look at it in a tab |
@@ -275,6 +276,18 @@ past services, more pleasingly.
 
 **G2.** *"We will figure out 'Go deeper' later."*
 - **Waiting:** on Fr. Hans. Nothing changes for now.
+
+**G3.** *(2026-12-15, Fr. Hans through Jason)* Each of our bishops gets his own page on our website, beautiful and
+easy to read, with his biography; Fr. Hans doesn't want people led away from the parish's website.
+- **Done (in review, website #PR):** `/about/patriarch-john/`, `/about/metropolitan-saba/`, `/about/bishop-nicholas/`.
+  Each: the blue band with his title; his portrait and the facts at a glance (see, born, ordained, bishop since,
+  name day or patron saint) beside his life in four short parts, in the book serif with a gold initial; his
+  milestones on a gold line; the Patriarch's books; then our other bishops, and back to About. The About page's
+  three cards now open these pages, not the official websites, and no link on them leaves the site.
+- The biographies are written in the parish's words from the official ones (the Patriarchate and the University of
+  Balamand for Patriarch John, the Diocese of Miami and the Southeast's biographies of Metropolitan Saba and Bishop
+  Nicholas); their addresses are kept in `home.json` (`sources`), not shown. **Fr. Hans to read and bless the
+  wording before merging.**
 
 ## H. Contact
 

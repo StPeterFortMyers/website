@@ -435,7 +435,7 @@ def test_about_shows_our_bishops_and_the_clergy_page_moves_there(cfg):
     build.run(cfg)
     about = page(cfg, "about/index.html")
     assert "Metropolitan SABA" in about and "Bishop NICHOLAS" in about
-    assert 'href="https://domse.org/his-grace-bishop-nicholas/"' in about
+    assert 'href="/stpeter-beta/about/bishop-nicholas/"' in about                 # our own page (2026-12-15)
     assert "our-clergy" not in about
     assert not (cfg.out / "site" / "our-clergy").exists()
     assert f"Redirect 301 {cfg.root}/our-clergy/ {cfg.root}/about/" in (cfg.out / "site" / ".htaccess").read_text()
@@ -671,7 +671,7 @@ def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cf
     hierarchs = about.split('class="hierarchs"', 1)[1].split("</ul>", 1)[0]    # the cards only: Fr. Hans's story
     order = [hierarchs.index(n) for n in ("Patriarch JOHN X", "Metropolitan SABA", "Bishop NICHOLAS")]  # names him too
     assert order == sorted(order) and "Patriarch of Antioch and All the East" in hierarchs
-    assert 'href="https://www.antiochpatriarchate.org/en/page/1/"' in hierarchs
+    assert 'href="/stpeter-beta/about/patriarch-john/"' in hierarchs              # our own page (2026-12-15)
     assert hierarchs.count("<img") == 3 and 'alt="Patriarch John X lighting a candle"' in hierarchs
     for name in ("patriarch-john", "metropolitan-saba", "bishop-nicholas"):
         assert f"/assets/{name}.jpg" in hierarchs and (cfg.site / "assets" / f"{name}.jpg").is_file()
@@ -873,3 +873,20 @@ def test_the_live_page_lists_only_what_will_be_streamed_and_more_past_services(c
     (tmp_path / "live" / "status.json").write_text(json.dumps(status), encoding="utf-8")
     build.run(c, now=NOW)
     assert "No live streams are planned this week." in page(c, "podcasts/live/index.html")
+
+
+def test_each_bishop_has_a_page_of_our_own(cfg):
+    """Fr. Hans, 2026-12-15: a page for each of our bishops on our website, so no one is led away from it."""
+    build.run(cfg, now=NOW)
+    for slug, name, other in (("patriarch-john", "Patriarch JOHN X", "Metropolitan Saba"),
+                              ("metropolitan-saba", "Metropolitan SABA", "Bishop Nicholas"),
+                              ("bishop-nicholas", "Bishop NICHOLAS", "Patriarch John X")):
+        html = page(cfg, f"about/{slug}/index.html")
+        main = html.split("<main", 1)[1].split("</main>", 1)[0]
+        assert f"<h1>His " in main and name in main and 'class="glance"' in main and 'class="milestones"' in main
+        assert f'href="/stpeter-beta/about/{slug}/"' not in main                     # the others, not himself
+        assert f"About {other}" in main and 'href="/stpeter-beta/about/"' in main
+        assert not re.findall(r'href="https?://', main), "nothing on the page leads off the website"
+        assert 'aria-current="page"' in html.split('href="/stpeter-beta/about/"', 1)[1][:30]   # About lit in the menu
+    assert 'class="books"' in page(cfg, "about/patriarch-john/index.html")
+    assert 'class="books"' not in page(cfg, "about/bishop-nicholas/index.html")
