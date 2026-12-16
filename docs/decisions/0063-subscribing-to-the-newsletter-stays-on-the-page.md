@@ -1,6 +1,6 @@
 # 0063. Subscribing to St. Peter News stays on the Newsletter page
 
-- **Status:** Proposed (Jason, 2026-12-16)
+- **Status:** Accepted (Jason, 2026-12-16; built in PR #81)
 - **Date:** 2026-12-16
 
 ## Context
@@ -42,8 +42,10 @@ Three ways were weighed:
 - **Checked 2026-12-16** without adding anyone: an address with no "@" sent to the parish audience came back with
   Mailchimp's error through the callback.
 - Email only: Mailchimp requires only the address; first and last names can be given on Mailchimp's page or later.
-- **Wording** (the line under the box and the three answers) is for Fr. Hans to approve. The newsletter's name on the
-  website is *St. Peter News*; the Mailchimp audience is still named "St. Peter Newsletter" (it shows in the
-  confirmation email's subject) until Fr. Hans decides.
+- **Live and tested 2026-12-16:** a real subscription from the Newsletter page showed "Almost there" in place and
+  the confirmation email arrived. Mailchimp's restyled signup form (the fallback) is published.
+- **The name is *St. Peter News*** (Jason, 2026-12-16), on the website and in Mailchimp: the form, the response
+  emails' header, and the audience name, which shows in the confirmation emails' subject.
+- **Wording** (the line under the box and the three answers) is for Fr. Hans to approve.
 - To turn it off: empty `newsletter.signup.action` (the button to Mailchimp's page remains), or empty both
   `action` and `url` (no signup at all).
