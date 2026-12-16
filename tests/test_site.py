@@ -694,17 +694,16 @@ def test_the_calendar_covers_two_months_back_and_a_year_ahead_whole():
 
 
 def test_the_calendar_page_turns_a_month_at_a_time(cfg):
-    """Both views hold the same months in the same order, two back and a year ahead (Fr. Hans, 2026-12-15); the
+    """Both views hold the same months in the same order, two back and two years ahead (Fr. Hans, 2026-12-15); the
     page's script shows one, with arrows, opening on this month."""
     build.run(cfg, now=NOW)
     html = page(cfg, "calendar/index.html")
     listed = html[html.index('data-panel="list"'):html.index('data-panel="month"')]
     month = html[html.index('data-panel="month"'):]
     names = re.findall(r'<div class="mo" data-mo="(\d+)" data-name="([^"]+)">', listed)
-    assert [n for _, n in names] == ["October 2026", "November 2026", "December 2026", "January 2027",
-                                     "February 2027", "March 2027", "April 2027", "May 2027", "June 2027",
-                                     "July 2027", "August 2027", "September 2027", "October 2027",
-                                     "November 2027", "December 2027"]
+    from datetime import date as _d
+    expected = [f"{_d(2026 + (9 + i) // 12, (9 + i) % 12 + 1, 1):%B %Y}" for i in range(27)]   # Oct 2026 … Dec 2028
+    assert [n for _, n in names] == expected
     assert re.findall(r'<div class="mo" data-mo="(\d+)">', month) == [i for i, _ in names]
     assert '<nav class="month-nav" aria-label="Months" data-now="2" hidden>' in html          # opens on December
     assert '<h2 class="month-now" aria-live="polite">December 2026</h2>' in html
@@ -826,3 +825,12 @@ def test_the_band_carries_no_buttons_on_the_menu_pages(cfg):
         assert 'class="btn' not in band, path
     tools = page(cfg, "calendar/index.html").split('class="cal-tools"', 1)[1].split('data-panel="list"', 1)[0]
     assert 'class="views"' in tools
+
+
+def test_an_old_months_ahead_in_the_settings_doesnt_shorten_the_calendar(tmp_path):
+    """The production settings (a GitHub secret) may still say months_ahead = 3; the reach is set in the code."""
+    from sitebuild import config
+    toml = tmp_path / "site.toml"
+    toml.write_text('[calendar]\nics = "https://example.org/basic.ics"\nmonths_ahead = 3\n', encoding="utf-8")
+    cfg = config.load(toml)
+    assert (cfg.calendar_months, cfg.calendar_months_back) == (24, 2)

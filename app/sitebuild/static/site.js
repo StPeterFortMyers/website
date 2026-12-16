@@ -149,47 +149,61 @@
       for (const b of $$("[data-view]", views)) b.setAttribute("aria-pressed", String(b.dataset.view === name));
       for (const p of $$("[data-panel]", views)) p.hidden = p.dataset.panel !== name;
       if (remember) { try { localStorage.setItem("calendar-view", name); } catch { /* private browsing: fine */ } }
+      if (nav && !nav.hidden) tuck();
     };
     $(".views", views).hidden = false;
     // one month at a time, the same month in both views, opening on this month; the arrows turn back two months and
     // ahead a year (Fr. Hans, 2026-12-12 and 2026-12-15)
     const nav = $(".month-nav", views), names = $$('[data-panel="list"] .mo', views).map(m => m.dataset.name);
     let at = 0;
+    // In the list, this month starts at today: its earlier days are tucked away until the back arrow shows them, and
+    // tucked away again when you come back to it (Fr. Hans, 2026-12-15). The month view always shows the whole month.
+    const now = nav ? Math.min(Number(nav.dataset.now) || 0, names.length - 1) : 0;
+    const thisMonth = $(`[data-panel="list"] .mo[data-mo="${now}"]`, views);
+    const tucks = !!thisMonth && $$("li.past", thisMonth).length > 0 && $$("li:not(.past)", thisMonth).length > 0;
+    let earlier = false;                       // this month's earlier days are showing in the list
+    const listShown = () => !$('[data-panel="list"]', views).hidden;
+    const tuck = () => {
+      if (thisMonth) thisMonth.classList.toggle("from-today", tucks && !earlier);
+      const back = $('[data-step="-1"]', nav), backShows = tucks && !earlier && at === now && listShown();
+      back.disabled = at === 0 && !backShows;
+      back.setAttribute("aria-label", backShows ? "Earlier this month" : "Previous month");
+    };
     const turn = i => {
       at = Math.max(0, Math.min(names.length - 1, i));
+      if (at !== now) earlier = false;
       for (const m of $$(".mo", views)) m.hidden = Number(m.dataset.mo) !== at;
       $(".month-now", nav).textContent = names[at];
-      $('[data-step="-1"]', nav).disabled = at === 0;
       $('[data-step="1"]', nav).disabled = at === names.length - 1;
+      tuck();
     };
+    const showEarlier = () => { earlier = true; tuck(); };
     if (nav && names.length) {
       views.classList.add("paged");
       nav.hidden = false;
-      for (const b of $$("[data-step]", nav)) b.addEventListener("click", () => turn(at + Number(b.dataset.step)));
+      for (const b of $$("[data-step]", nav)) b.addEventListener("click", () => {
+        if (b.dataset.step === "-1" && at === now && tucks && !earlier && listShown()) {
+          showEarlier();
+          nav.scrollIntoView({ block: "start" });
+        } else turn(at + Number(b.dataset.step));
+      });
       const asked = location.hash.startsWith("#d-") && document.getElementById(location.hash.slice(1));
-      turn(asked ? Number(asked.closest(".mo").dataset.mo) : Number(nav.dataset.now) || 0);   // a link to a day opens its month
+      if (asked && asked.classList.contains("past")) earlier = true;   // a link to an earlier day shows it
+      turn(asked ? Number(asked.closest(".mo").dataset.mo) : now);   // a link to a day opens its month
       if (asked) asked.scrollIntoView({ block: "start" });
     }
     let start = "list";
     try { start = localStorage.getItem("calendar-view") || "list"; } catch { /* fine */ }
     if (location.hash === "#month") start = "month";
     show(start === "month" ? "month" : "list", false);
-    // the list opens at today (or the next day with something on it); earlier days stay above it, and the arrows
-    // turn to the months before (Fr. Hans, 2026-12-15)
-    if (!location.hash && start !== "month") {
-      const next = $$('[data-panel="list"] .mo:not([hidden]) li[id^="d-"]', views).find(li => !li.classList.contains("past"));
-      if (next) {                  // below the menu and the sticky month row, which scroll-padding doesn't know about
-        const above = (nav && !nav.hidden ? nav.offsetHeight : 0) + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0) + 12;
-        window.scrollTo({ top: next.getBoundingClientRect().top + window.scrollY - above, behavior: "instant" });
-      }
-    }
     for (const b of $$("[data-view]", views)) b.addEventListener("click", () => show(b.dataset.view, true));
     views.addEventListener("click", event => {
       const cell = event.target.closest(".cal a.cell");
       if (!cell) return;
       event.preventDefault();
-      show("list", false);
       const day = document.getElementById(cell.getAttribute("href").slice(1));
+      if (day && day.classList.contains("past")) showEarlier();
+      show("list", false);
       if (day) { day.scrollIntoView({ block: "start" }); day.classList.add("picked"); setTimeout(() => day.classList.remove("picked"), 2000); }
     });
   }

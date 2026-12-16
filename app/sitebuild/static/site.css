@@ -179,6 +179,7 @@ address { font-style: normal; }
 .agenda li:hover { background: rgba(227, 197, 127, .14); }
 .agenda li.picked { background: rgba(227, 197, 127, .32); transition: background .6s; }
 .agenda li.past > * { opacity: .55; }                          /* earlier this month: shown, but quieter than what is ahead */
+.mo.from-today .agenda li.past { display: none; }               /* the list starts at today; the back arrow shows them */
 .date { display: grid; justify-items: center; padding: .5rem 0 .55rem; border-radius: 8px; line-height: 1; }
 .date span, .date small { color: var(--gold-ink); font: 700 .6875rem/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 .date small { color: var(--muted); font-weight: 600; }
