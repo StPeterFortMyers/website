@@ -230,7 +230,9 @@ address { font-style: normal; }
    so a day's text spilled into the next week: 2026-12-12). The whole day is the link and the hover, through ::after. */
 .cal td { position: relative; height: 9em; padding: 0; border: 1px solid var(--rule); vertical-align: top; background: #fff; }
 .cal td.out { border-color: transparent; background: none; }
-.cal td.past, .cal td.beyond { background: rgba(10, 26, 56, .035); }
+/* days that have passed: off-white rather than a darker shade (Fr. Hans, 2026-12-15) */
+.cal td.past { background: var(--paper); }
+.cal td.beyond { background: rgba(10, 26, 56, .035); }
 .cal td.past .cell, .cal td.beyond .cell { opacity: .55; }
 .cal .cell { display: flex; flex-direction: column; gap: .25em; min-height: 9em; padding: .45em var(--px) .6em; color: var(--ink);
   text-decoration: none; }

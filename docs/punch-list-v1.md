@@ -31,6 +31,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | Waiting: Fr. Hans to put the services in the calendar and say when; then to do (a page and a PDF) |
 | D4 | Month view at the size Fr. Hans found right in his browser (150%) | In review |
 | D5 | An event over several days shown on every one of its days | In review |
+| D6 | Past days off-white; two months back and a year ahead; the calendar opens at today | In review |
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
@@ -170,6 +171,15 @@ then hold everything he needs. On computers only: on phones the month stays the 
   that lasts a day or more, is on each of its days: in the list with "through Sun Dec 20", "continues through …",
   "until 1:00 pm" or "last day"; in the month view as one gold bar across its days in each week, as Google Calendar
   draws it. A service that runs past midnight but less than a day (a New Year moleben, Pascha) stays on its own day.
+
+**D6.** *(2026-12-15, Fr. Hans through Jason)* Days that have passed should be off-white, not the darker shade; the
+calendar should reach two months back and a year ahead; and it should always open at today, with the earlier days
+still there to look at.
+- **Done (in review, website #71):** past days in the month view are the site's off-white (`--paper`, #fdfaf3) with
+  their text still quieter; days ahead stay white. The calendar now holds the two months before this one and twelve
+  after it, whole (`[calendar] months_back = 2`, `months_ahead = 12`; these are also the defaults). Both views open on
+  this month, and the list scrolls to today (or the next day with something on it); the earlier days are above it,
+  and the arrows turn back to the two months before.
 
 ## E. Listen and Watch
 

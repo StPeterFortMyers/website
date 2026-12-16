@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import band %}
-{# The parish calendar: this month and the next three, whole (Fr. Hans, 2026-12-12). With the page's script, one
-   month shows at a time and arrows turn to the months ahead; without it, every month is listed in turn. #}
+{# The parish calendar: two months back and a year ahead, whole (Fr. Hans, 2026-12-12 and 2026-12-15). With the
+   page's script, one month shows at a time, opening on this one, and arrows turn back and ahead; without it,
+   every month is listed in turn. #}
 {% set head = heads.calendar or {} %}
 {% block title %}{{ head.kicker or 'Calendar' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
@@ -27,9 +28,9 @@
     {% endif %}
     </div>
     {% if months %}
-    <nav class="month-nav" aria-label="Months" hidden>
+    <nav class="month-nav" aria-label="Months" data-now="{{ now_mo }}" hidden>
       <button class="step" type="button" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2 class="month-now" aria-live="polite">{{ months[0][0] }}</h2>
+      <h2 class="month-now" aria-live="polite">{{ months[now_mo][0] }}</h2>
       <button class="step" type="button" data-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
     {% endif %}

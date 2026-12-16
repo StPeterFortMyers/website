@@ -62,13 +62,16 @@ def episode_schema(show: podcasts.Show, ep: podcasts.Episode, page: str, show_pa
     return found
 
 
-def month_grids(days: list, today: date, reach: int) -> list[tuple[str, list[list[dict]]]]:
-    """The Calendar page's month view: each month from this one to the end of the calendar's reach, as weeks of
+def month_grids(days: list, today: date, reach: int, back: int = 0) -> list[tuple[str, list[list[dict]]]]:
+    """The Calendar page's month view: each month from `back` months before this one to the end of the calendar's
+    reach (counted from today), as weeks of
     seven days, Sunday first. A day carries what the calendar has for it; days before today are past, and days
     after the reach are beyond it: the calendar hasn't been read that far, so they are shown as unknown, not empty."""
     by_date = {d.date: d for d in days}
     last = today + timedelta(days=max(reach, 1) - 1)
     grids, month = [], today.replace(day=1)
+    for _ in range(back):
+        month = (month - timedelta(days=1)).replace(day=1)
     while month <= last:
         weeks = calendar.Calendar(firstweekday=calendar.SUNDAY).monthdatescalendar(month.year, month.month)
         rows = [[{"date": d, "day": by_date.get(d), "in_month": d.month == month.month,
@@ -168,12 +171,14 @@ class Pages:
         for name in ("give", "contact"):
             if site.has_page(name):
                 yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **shared)
-        # This month and the next three, whole; the page shows one at a time with arrows (Fr. Hans, 2026-12-12).
-        # The list and the grid have the same months in the same order, so both turn the same page.
-        grids = month_grids(site.days, site.today, schedule.reach(site.today, site.cfg.calendar_months))
+        # Two months back and a year ahead, whole; the page shows one at a time with arrows and opens on this month
+        # (Fr. Hans, 2026-12-12 and 2026-12-15). The list and the grid have the same months in the same order, so
+        # both turn the same page.
+        back = site.cfg.calendar_months_back
+        grids = month_grids(site.days, site.today, schedule.reach(site.today, site.cfg.calendar_months), back)
         by_month = {name: list(days) for name, days in groupby(site.days, lambda d: f"{d.date:%B %Y}")}
         months = [(name, by_month.get(name, [])) for name, _ in grids] if site.days else []
-        yield "calendar/index.html", page("calendar.html", "/calendar/", "calendar", months=months, grids=grids,
+        yield "calendar/index.html", page("calendar.html", "/calendar/", "calendar", months=months, grids=grids, now_mo=min(back, len(grids) - 1),
                                           ics=site.cfg.calendar_ics)
 
         follow = site.content.get("shows", {})   # where each show can be followed, by slug

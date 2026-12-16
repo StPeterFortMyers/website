@@ -677,7 +677,7 @@ def test_the_about_page_names_our_hierarchs_patriarch_first_with_their_photos(cf
         assert f"/assets/{name}.jpg" in hierarchs and (cfg.site / "assets" / f"{name}.jpg").is_file()
 
 
-def test_the_calendar_covers_this_month_and_three_more_whole():
+def test_the_calendar_covers_two_months_back_and_a_year_ahead_whole():
     """Fr. Hans, 2026-12-12: the full current month and three months ahead."""
     from datetime import date
     assert schedule.reach(date(2026, 12, 12), 3) == (date(2027, 4, 1) - date(2026, 12, 12)).days   # to Mar 31
@@ -686,21 +686,29 @@ def test_the_calendar_covers_this_month_and_three_more_whole():
     from sitebuild.pages import month_grids
     grids = month_grids([], date(2026, 12, 12), schedule.reach(date(2026, 12, 12), 3))
     assert [n for n, _ in grids] == ["December 2026", "January 2027", "February 2027", "March 2027"]
+    back = month_grids([], date(2026, 1, 12), schedule.reach(date(2026, 1, 12), 12), 2)      # across a new year
+    assert [n for n, _ in back][:3] == ["November 2025", "December 2025", "January 2026"]
+    assert [n for n, _ in back][-1] == "January 2027" and len(back) == 15
+    assert all(c["past"] for _, weeks in back[:2] for w in weeks for c in w)
     assert not any(c["beyond"] for _, weeks in grids for w in weeks for c in w if c["in_month"])   # all of it is read
 
 
 def test_the_calendar_page_turns_a_month_at_a_time(cfg):
-    """Both views hold the same four months in the same order; the page's script shows one, with arrows."""
+    """Both views hold the same months in the same order, two back and a year ahead (Fr. Hans, 2026-12-15); the
+    page's script shows one, with arrows, opening on this month."""
     build.run(cfg, now=NOW)
     html = page(cfg, "calendar/index.html")
     listed = html[html.index('data-panel="list"'):html.index('data-panel="month"')]
     month = html[html.index('data-panel="month"'):]
-    names = re.findall(r'<div class="mo" data-mo="(\d)" data-name="([^"]+)">', listed)
-    assert names == [("0", "December 2026"), ("1", "January 2027"), ("2", "February 2027"), ("3", "March 2027")]
-    assert re.findall(r'<div class="mo" data-mo="(\d)">', month) == ["0", "1", "2", "3"]
-    assert '<nav class="month-nav" aria-label="Months" hidden>' in html                       # shown by the script
+    names = re.findall(r'<div class="mo" data-mo="(\d+)" data-name="([^"]+)">', listed)
+    assert [n for _, n in names] == ["October 2026", "November 2026", "December 2026", "January 2027",
+                                     "February 2027", "March 2027", "April 2027", "May 2027", "June 2027",
+                                     "July 2027", "August 2027", "September 2027", "October 2027",
+                                     "November 2027", "December 2027"]
+    assert re.findall(r'<div class="mo" data-mo="(\d+)">', month) == [i for i, _ in names]
+    assert '<nav class="month-nav" aria-label="Months" data-now="2" hidden>' in html          # opens on December
+    assert '<h2 class="month-now" aria-live="polite">December 2026</h2>' in html
     assert 'aria-label="Previous month"' in html and 'aria-label="Next month"' in html
-    assert "Nothing is on the calendar for March 2027 yet." in listed or 'id="d-2027-03-' in listed
 
 
 def test_the_calendar_shows_the_whole_month_including_what_has_passed(cfg):
