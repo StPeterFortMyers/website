@@ -15,6 +15,10 @@
     {% for p in h.hero.paragraphs %}
     <p class="lead">{{ p|inline }}</p>
     {% endfor %}
+    {% if h.times.rows %}
+    {# The first thing a visitor asks: when. The Sunday times from "Every Sunday" below, on one line (2026-12-16). #}
+    <p class="hero-times">{{ h.times.heading|replace('Every ', '') }}{% for r in h.times.rows %}<span>{{ r.name }} {{ r.time }}</span>{% endfor %}</p>
+    {% endif %}
     <p class="actions">
       {% for b in h.hero.buttons %}
       <a class="btn {{ 'gold' if loop.first else 'ghost' }}" href="{{ b.url|href }}">{{ b.label }}</a>
