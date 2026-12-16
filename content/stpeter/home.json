@@ -238,28 +238,6 @@
           "label": "Times & directions",
           "url": "#visit"
         }
-      ],
-      "go": [
-        {
-          "label": "Listen & Watch",
-          "url": "@podcasts",
-          "icon": "play"
-        },
-        {
-          "label": "Watch live",
-          "url": "@live",
-          "icon": "live"
-        },
-        {
-          "label": "Calendar",
-          "url": "@calendar",
-          "icon": "calendar"
-        },
-        {
-          "label": "First time?",
-          "url": "@page:what-to-expect",
-          "icon": "door"
-        }
       ]
     },
     "times": {

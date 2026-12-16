@@ -809,13 +809,13 @@ def test_on_a_phone_the_main_places_are_at_the_bottom_of_every_page(cfg):
     assert "aria-current" not in _bar(page(cfg, "about/index.html"))                      # About lives in the Menu
 
 
-def test_the_home_page_on_a_phone_has_big_buttons_to_the_main_places(cfg):
+def test_the_home_page_doesnt_repeat_the_bottom_bar(cfg):
+    """2026-12-16 (Jason): the big buttons under the welcome went to the same places as the bar at the bottom of a
+    phone's screen, so they're gone; the welcome keeps its two buttons."""
     build.run(cfg, NOW)
-    r = cfg.root
     hero = page(cfg, "index.html").split('class="hero"', 1)[1].split("</section>", 1)[0]
-    go = hero.split('<nav class="go"', 1)[1].split("</nav>", 1)[0]
-    for href in (f"{r}/podcasts/", f"{r}/podcasts/live/", f"{r}/calendar/", f"{r}/what-to-expect/"):
-        assert f'href="{href}"' in go, href
+    assert 'class="go"' not in hero and "Plan your visit" in hero
+    assert not re.search(r"\.go\b", (Path(__file__).resolve().parents[1] / "app/sitebuild/static/site.css").read_text(encoding="utf-8"))
 
 
 def test_while_live_the_bar_says_live_now(cfg, tmp_path):
