@@ -138,7 +138,7 @@ class Site:
             return str(found.get("title") or "") if isinstance(found, dict) else ""
 
         self.live = live.read(fetcher.json(cfg.live_status, max_age=60), title_of if cfg.video_titles else None,
-                              cfg.time_format)
+                              cfg.time_format, cfg.live_status)
 
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:

@@ -18,3 +18,4 @@ Why the website is the way it is: one short record per decision, newest last. Co
 | 0054 | [Episode pages show class notes and the class video](0054-episode-pages-show-class-notes-and-the-class-video.md) | Accepted | 2026-12-09 |
 | 0058 | [A page or newsletter taken down is marked "withdrawn" and its address answers "gone"](0058-a-page-taken-down-answers-gone.md) | Proposed | 2026-12-12 |
 | 0059 | [A Cloudflare Worker is the website's clock](0059-a-cloudflare-clock-starts-the-rebuild.md) | Proposed | 2026-12-12 |
+| 0061 | [The Live page lists only what will be streamed, and more past services](0061-the-live-page-lists-only-what-will-be-streamed.md) | Accepted | 2026-12-15 |

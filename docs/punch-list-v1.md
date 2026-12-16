@@ -32,10 +32,11 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | D4 | Month view at the size Fr. Hans found right in his browser (150%) | In review |
 | D5 | An event over several days shown on every one of its days | In review |
 | D6 | Past days off-white; two months back and a year ahead; the calendar opens at today | Done |
-| D7 | List starts at today, back arrow shows earlier days; two years ahead | In review |
+| D7 | List starts at today, back arrow shows earlier days; two years ahead | Done |
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
+| E4 | Live page: only what will be streamed ("Upcoming live streams"); more past services, as pictures | In review |
 | F1 | Newsletter search finds words in the issues, not only titles | Done |
 | F2 | Each newsletter in a white box? | Done (B, white boxes) |
 | F3 | A more descriptive title than "Every issue" | Done |
@@ -224,6 +225,16 @@ page better."*
 for consistency."*
 - **Plan:** the brown band on the left only (A1).
 - **Done (2026-12-08, website #14):** the Listen & Watch boxes have the brown band on the left and no border on the other sides.
+
+**E4.** *(2026-12-15, Fr. Hans through Jason)* The Live page's list beside the player should show only what will be
+live streamed, headed "Upcoming live streams" with something that says live (tastefully, or not at all); and more
+past services, more pleasingly.
+- **Done (in review, website #73; needs Semantron Publisher 4.25.0):** decision 0061. Semantron now says what will be
+  streamed (the Recorder's schedule) and gives 24 past services with their thumbnails. The page lists only the
+  calendar's services that will be streamed, under "Upcoming live streams" with a small still red lamp ringed in
+  gold (the Live now pill's dot, without its pulse). Past services are picture cards with a gold play button, the
+  name and the date: eight, then "Show more"; one plays in the player at the top. Until the new Publisher is
+  installed the page stays as it was ("Coming up", the whole week).
 
 ## F. Newsletter
 

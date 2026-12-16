@@ -660,7 +660,7 @@ def test_a_live_service_starts_in_the_page_muted(cfg, tmp_path):
     build.run(c, now=NOW)
     watch = page(c, "podcasts/live/index.html")
     assert 'embed/rCo9wdirGVs?autoplay=1&amp;rel=0&amp;playsinline=1&amp;mute=1" data-featured' in watch
-    under = watch.split('id="stage"', 1)[1].split('class="two"', 1)[0]                 # between the player and "Coming up"
+    under = watch.split('id="stage"', 1)[1].split('class="coming"', 1)[0]              # between the player and "Coming up"
     assert "Open on YouTube" not in under and 'class="meta"' not in under             # nothing under the player (2026-12-12)
 
 
@@ -834,3 +834,42 @@ def test_an_old_months_ahead_in_the_settings_doesnt_shorten_the_calendar(tmp_pat
     toml.write_text('[calendar]\nics = "https://example.org/basic.ics"\nmonths_ahead = 3\n', encoding="utf-8")
     cfg = config.load(toml)
     assert (cfg.calendar_months, cfg.calendar_months_back) == (24, 2)
+
+
+def test_the_live_page_lists_only_what_will_be_streamed_and_more_past_services(cfg, tmp_path):
+    """Decision 0061 (Semantron 0058): with `streams`, only the calendar's services that will be streamed, under
+    "Upcoming live streams", and a stream the calendar lacks under Semantron's name; `recent` as pictures from
+    Semantron's host. Without them, the page is as before."""
+    import dataclasses
+    build.run(cfg, now=NOW)
+    before = page(cfg, "podcasts/live/index.html")
+    assert "<h2>Coming up</h2>" in before and "Upcoming live streams" not in before and "St Paisios" in before
+    status = json.loads((FX / "status.json").read_text(encoding="utf-8"))
+    status["streams"] = [{"start": "2026-12-04T14:05:00+00:00", "name": "Divine Liturgy"},     # St. Barbara, 9:00
+                         {"start": "2026-12-05T22:30:00+00:00", "name": "Great Vespers"},      # Sat 5:30 pm
+                         {"start": "2026-12-06T14:30:00+00:00", "name": "Divine Liturgy"},     # Sun 9:30 am
+                         {"start": "2026-12-08T23:00:00+00:00", "name": "Akathist"}]           # not in the calendar
+    status["recent"] = [{"video_id": f"Past{i:07d}", "name": "Divine Liturgy", "title": "x",
+                         "start": f"2026-11-{29 - i:02d}T14:30:00+00:00",
+                         "thumb": f"live/thumbs/Past{i:07d}.jpg" if i else ""} for i in range(10)]
+    status["recent"].append({"video_id": "Evil0000000", "name": "Bad", "start": "", "thumb": "../../etc/x.jpg"})
+    (tmp_path / "live").mkdir()
+    (tmp_path / "live" / "status.json").write_text(json.dumps(status), encoding="utf-8")
+    c = dataclasses.replace(cfg, live_status=(tmp_path / "live" / "status.json").as_uri())
+    build.run(c, now=NOW)
+    watch = page(c, "podcasts/live/index.html")
+    coming = watch.split('class="coming"', 1)[1].split('class="past-streams"', 1)[0]
+    assert "Upcoming live streams" in coming and "<h2>Coming up</h2>" not in coming
+    assert "DIVINE LITURGY St. Barbara" in coming or "Divine Liturgy St. Barbara" in coming
+    assert "Great Vespers" in coming and "Akathist" in coming and "6:00 pm" in coming
+    assert "St Paisios" not in coming and "Orthros" not in coming and "Early Morning" not in coming.title()
+    assert coming.index("Vespers") < coming.index("Akathist")
+    past = watch.split('class="past-streams"', 1)[1]
+    assert past.count("<li>") == 11 and "data-more-replays hidden" in past
+    assert (tmp_path / "live" / "thumbs" / "Past0000001.jpg").as_uri() in past and "Past0000000.jpg" not in past
+    assert "etc/x.jpg" not in past and "i.ytimg.com" not in watch                      # nothing from YouTube until play
+    assert '<span class="wd">Saturday, </span>November 28, 2026' in past            # in Fort Myers time
+    status["streams"] = []
+    (tmp_path / "live" / "status.json").write_text(json.dumps(status), encoding="utf-8")
+    build.run(c, now=NOW)
+    assert "No live streams are planned this week." in page(c, "podcasts/live/index.html")
