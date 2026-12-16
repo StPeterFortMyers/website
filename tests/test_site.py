@@ -908,3 +908,29 @@ def test_one_stream_covers_the_next_service_it_names():
     days = live.streamed(week, streams, tz, today=date(2026, 12, 15))
     assert [(d.date.day, [s.title for s in d.services], d.feasts) for d in days] == \
         [(20, ["Orthros (Matins)", "Divine Liturgy"], ["St. Ignatius of Antioch"])]
+
+
+def test_the_calendar_marks_what_will_be_streamed(cfg, tmp_path):
+    """2026-12-15: a service Semantron will stream carries the lamp and "Live stream" in the Calendar's list and
+    on the home page's week, and the lamp in the month view; nothing else does, and the Live page's own list
+    (where every one is streamed) doesn't repeat it."""
+    import dataclasses
+    status = json.loads((FX / "status.json").read_text(encoding="utf-8"))
+    status["streams"] = [{"start": "2026-12-04T14:05:00+00:00", "name": "Divine Liturgy"},          # St. Barbara
+                         {"start": "2026-12-06T13:15:00+00:00", "name": "Orthros and Divine Liturgy"}]
+    (tmp_path / "s.json").write_text(json.dumps(status), encoding="utf-8")
+    c = dataclasses.replace(cfg, live_status=(tmp_path / "s.json").as_uri())
+    build.run(c, now=NOW)
+    cal = page(c, "calendar/index.html")
+    listed = cal[cal.index('data-panel="list"'):cal.index('data-panel="month"')]
+    assert listed.count('class="streamed"') == 3                    # St. Barbara; Sunday's Orthros and Liturgy
+    day = listed.split('id="d-2026-12-04"', 1)[1].split("</li>", 1)[0]
+    assert re.search(r"St\. Barbara[^<]*<span class=\"streamed\"><span class=\"air\"", day, re.I)
+    assert "Brotherhood" in day and day.count('class="streamed"') == 1
+    month = cal[cal.index('data-panel="month"'):]
+    assert month.count('<span class="air" title="Live stream">') == 3 and "(live stream)" in month
+    assert 'class="streamed"' in page(c, "index.html")
+    watch = page(c, "podcasts/live/index.html")
+    assert "Upcoming live streams" in watch and 'class="streamed"' not in watch
+    build.run(cfg, now=NOW)                                         # Semantron says nothing: nothing is marked
+    assert 'class="streamed"' not in page(cfg, "calendar/index.html")
