@@ -363,6 +363,12 @@ def test_give_and_contact_exist_only_once_the_parish_has_written_them(cfg, tmp_p
     assert "7470 Hickory Drive" in give and "paypal.com" not in give         # by mail only, for now (2026-12-05)
     contact = page(cfg, "contact/index.html")
     assert 'data-email="info@stpeterorthodoxchurch.com"' in contact and 'data-sms=""' in contact and "<form" in contact and 'id="visit"' in contact
+    # the note is posted to the contact Worker (0062), with its checks, and Turnstile is loaded on this page only
+    assert 'data-endpoint="https://forms.stpeterorthodoxchurch.com/send"' in contact
+    assert 'name="email" type="email"' in contact and 'name="phone" type="tel"' in contact and 'name="website"' in contact
+    assert 'data-sitekey="0x4AAAAAAGyGzhcvzp7UescX"' in contact and 'data-action="contact"' in contact
+    assert "challenges.cloudflare.com/turnstile" in contact and "challenges.cloudflare.com" not in home
+    assert "Fr. Hans only" not in contact and "speak with him in person" in contact    # no private notes by email (2026-12-16)
 
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
     del words["give"], words["contact"]
@@ -890,3 +896,28 @@ def test_each_bishop_has_a_page_of_our_own(cfg):
         assert 'aria-current="page"' in html.split('href="/stpeter-beta/about/"', 1)[1][:30]   # About lit in the menu
     assert 'class="books"' in page(cfg, "about/patriarch-john/index.html")
     assert 'class="books"' not in page(cfg, "about/bishop-nicholas/index.html")
+
+
+CONTACT_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-contact"
+
+
+def _jsonc(path: Path) -> dict:
+    return json.loads("\n".join(line for line in path.read_text(encoding="utf-8").splitlines()
+                                 if not line.lstrip().startswith("//")))
+
+
+def test_the_contact_worker_accepts_exactly_the_pages_topics_and_holds_nothing_private():
+    config = _jsonc(CONTACT_WORKER / "wrangler.jsonc")
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    assert json.loads(config["vars"]["TOPICS"]) == words["contact"]["form"]["topics"]
+    assert config["workers_dev"] is False and "TO_ADDRESS" not in config["vars"] and "TURNSTILE_SECRET" not in config["vars"]
+    assert config["send_email"] == [{"name": "EMAIL", "allowed_sender_addresses": [config["vars"]["FROM_ADDRESS"]]}]
+    for path in CONTACT_WORKER.iterdir():                    # the recipient's inbox stays out of this public repository
+        assert "gmail.com" not in path.read_text(encoding="utf-8"), path.name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
+def test_the_contact_worker_refuses_every_kind_of_misuse():
+    import subprocess
+    run = subprocess.run(["node", "--test", str(CONTACT_WORKER / "worker.test.mjs")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]

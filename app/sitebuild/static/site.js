@@ -54,16 +54,42 @@
   }
 
   // a note to the parish: written here, sent from the reader's own messages or mail; this page sends nothing
+  // With data-endpoint (decision 0062), the note is posted to the contact Worker, which emails it to the parish; if that
+  // fails, the note stays on the page and the second button hands it to the reader's own mail.
   const compose = $(".compose");
   if (compose) {
     compose.hidden = false;
-    compose.addEventListener("submit", event => {
+    const { sms, email, endpoint } = compose.dataset, status = $(".status", compose);
+    const send = $('[value="send"]', compose), own = $('[value="email"]', compose);
+    if (compose.elements.t) compose.elements.t.value = Date.now();
+    const say = (text, bad) => { status.textContent = text; status.hidden = false; status.classList.toggle("bad", !!bad); };
+    const mail = () => {
+      const { name, topic, note } = compose.elements;
+      return `mailto:${email}?subject=${encodeURIComponent(topic.value)}&body=${encodeURIComponent(`${note.value.trim()}\n\n${name.value.trim()}`)}`;
+    };
+    compose.addEventListener("submit", async event => {
       event.preventDefault();
-      const { name, topic, note } = compose.elements, { sms, email } = compose.dataset;
-      const body = encodeURIComponent(`${note.value.trim()}\n\n${name.value.trim()}`);
-      location.href = event.submitter?.value === "email"
-        ? `mailto:${email}?subject=${encodeURIComponent(topic.value)}&body=${body}`
-        : `sms:${sms}?&body=${encodeURIComponent(topic.value + ": ")}${body}`;
+      const how = event.submitter?.value;
+      if (how === "email") return void (location.href = mail());
+      if (how === "sms") {
+        const { name, topic, note } = compose.elements;
+        return void (location.href = `sms:${sms}?&body=${encodeURIComponent(`${topic.value}: ${note.value.trim()}\n\n${name.value.trim()}`)}`);
+      }
+      send.disabled = true;
+      let result = "unavailable";
+      try {
+        const reply = await fetch(endpoint, { method: "POST", body: new URLSearchParams(new FormData(compose)) });
+        result = (await reply.json()).result || result;
+      } catch { /* offline, blocked or down: the reader's own mail */ }
+      if (result === "sent") {
+        for (const field of $$("label, .cf-turnstile, .actions, .note", compose)) field.hidden = true;
+        return say(status.dataset.thanks);
+      }
+      window.turnstile?.reset();                          // a token works once
+      send.disabled = false;
+      if (result === "check") return say(status.dataset.retry, true);
+      say(status.dataset.fallback, true);
+      own.hidden = false;
     });
   }
 
