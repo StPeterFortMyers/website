@@ -142,10 +142,11 @@ class Site:
 
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
         if ics:
-            # from the first of this month (Fr. Hans, 2026-12-12: the whole month, what has passed too) to the end of
-            # the last month the Calendar shows
+            # from the first of the month two before this one (Fr. Hans, 2026-12-15: two months back, a year ahead;
+            # what has passed is shown too) to the end of the last month the Calendar shows
             first = self.now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-            reach = schedule.reach(first.date(), cfg.calendar_months)
+            first -= relativedelta(months=cfg.calendar_months_back)
+            reach = schedule.reach(first.date(), cfg.calendar_months_back + cfg.calendar_months)
             found = schedule.events(ics, first, reach, cfg.tz)
             self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
                                         (first.date(), first.date() + timedelta(days=reach - 1)))

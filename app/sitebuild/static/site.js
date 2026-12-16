@@ -151,7 +151,8 @@
       if (remember) { try { localStorage.setItem("calendar-view", name); } catch { /* private browsing: fine */ } }
     };
     $(".views", views).hidden = false;
-    // one month at a time, the same month in both views; the arrows turn to the months ahead (Fr. Hans, 2026-12-12)
+    // one month at a time, the same month in both views, opening on this month; the arrows turn back two months and
+    // ahead a year (Fr. Hans, 2026-12-12 and 2026-12-15)
     const nav = $(".month-nav", views), names = $$('[data-panel="list"] .mo', views).map(m => m.dataset.name);
     let at = 0;
     const turn = i => {
@@ -166,13 +167,22 @@
       nav.hidden = false;
       for (const b of $$("[data-step]", nav)) b.addEventListener("click", () => turn(at + Number(b.dataset.step)));
       const asked = location.hash.startsWith("#d-") && document.getElementById(location.hash.slice(1));
-      turn(asked ? Number(asked.closest(".mo").dataset.mo) : 0);   // a link to a day opens its month
+      turn(asked ? Number(asked.closest(".mo").dataset.mo) : Number(nav.dataset.now) || 0);   // a link to a day opens its month
       if (asked) asked.scrollIntoView({ block: "start" });
     }
     let start = "list";
     try { start = localStorage.getItem("calendar-view") || "list"; } catch { /* fine */ }
     if (location.hash === "#month") start = "month";
     show(start === "month" ? "month" : "list", false);
+    // the list opens at today (or the next day with something on it); earlier days stay above it, and the arrows
+    // turn to the months before (Fr. Hans, 2026-12-15)
+    if (!location.hash && start !== "month") {
+      const next = $$('[data-panel="list"] .mo:not([hidden]) li[id^="d-"]', views).find(li => !li.classList.contains("past"));
+      if (next) {                  // below the menu and the sticky month row, which scroll-padding doesn't know about
+        const above = (nav && !nav.hidden ? nav.offsetHeight : 0) + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0) + 12;
+        window.scrollTo({ top: next.getBoundingClientRect().top + window.scrollY - above, behavior: "instant" });
+      }
+    }
     for (const b of $$("[data-view]", views)) b.addEventListener("click", () => show(b.dataset.view, true));
     views.addEventListener("click", event => {
       const cell = event.target.closest(".cal a.cell");
