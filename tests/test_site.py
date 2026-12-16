@@ -938,3 +938,12 @@ def test_the_contact_worker_refuses_every_kind_of_misuse():
     import subprocess
     run = subprocess.run(["node", "--test", str(CONTACT_WORKER / "worker.test.mjs")], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
+
+
+def test_the_live_cards_play_buttons_dont_restyle_the_episode_buttons():
+    """2026-12-16: the Live page's card button had taken the class `play`, which the episode lists' buttons use, and
+    its position and size spilled onto them. It has its own class now."""
+    css = (Path(__file__).resolve().parents[1] / "app/sitebuild/static/site.css").read_text(encoding="utf-8")
+    assert not re.search(r"(^|[\s,}])\.play\s*\{[^}]*position:\s*absolute", css)
+    live = (Path(__file__).resolve().parents[1] / "app/sitebuild/templates/live.html").read_text(encoding="utf-8")
+    assert 'class="shot-play"' in live and 'class="play"' not in live

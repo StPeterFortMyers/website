@@ -513,10 +513,10 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .shot { position: relative; display: block; margin-bottom: .45rem; aspect-ratio: 16 / 9; overflow: hidden;
   border-radius: 6px; background: var(--band); box-shadow: var(--shadow); }
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter .2s; }
-.play { position: absolute; left: .65rem; bottom: .65rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+.shot-play { position: absolute; left: .65rem; bottom: .65rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
   border-radius: 50%; background: var(--gilt); box-shadow: 0 2px 8px rgba(10, 26, 56, .35); }
-.play svg { width: 1rem; height: 1rem; margin-left: 2px; fill: var(--navy); }
-.shot:not(:has(img)) .play { left: 50%; bottom: 50%; transform: translate(-50%, 50%); }   /* no picture yet: centred */
+.shot-play svg { width: 1rem; height: 1rem; margin-left: 2px; fill: var(--navy); }
+.shot:not(:has(img)) .shot-play { left: 50%; bottom: 50%; transform: translate(-50%, 50%); }   /* no picture yet: centred */
 .replays b { font: 500 1.1rem/1.3 var(--serif); }
 .replays small { color: var(--muted); font-size: var(--small); }
 .replays a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
@@ -528,7 +528,7 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .replays { grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
   .replays b { font-size: 1rem; }
   .replays .wd { display: none; }                                  /* the date fits on one line */
-  .play { left: .45rem; bottom: .45rem; width: 2.1rem; height: 2.1rem; }
+  .shot-play { left: .45rem; bottom: .45rem; width: 2.1rem; height: 2.1rem; }
 }
 .recent a { display: block; padding: .8em 0; text-decoration: none; }
 /* podcast show and episode pages: the reading part on a white sheet over the ivory (Jason, 2026-12-09) */
@@ -584,6 +584,8 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .player audio { order: 3; flex-basis: 100%; }
   .playing { padding-bottom: 11.5rem; }
   .shows li { grid-template-columns: 1fr; }
+  .shows .art { width: min(100%, 200px); }        /* on a phone: a picture, not the whole screen (2026-12-16) */
+  .shows .live-art svg { width: 34%; }
   .tiles:has(.pic) { grid-template-columns: 1fr; }
   .tile.pic { min-height: 230px; }
   .agenda li { grid-template-columns: 3.5rem 1fr; gap: 0 1rem; padding-inline: .25rem; }

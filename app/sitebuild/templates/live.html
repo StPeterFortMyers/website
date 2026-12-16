@@ -53,7 +53,7 @@
           <a href="{{ video.watch }}" data-video="{{ video.embed }}" rel="noopener">
             <span class="shot">
               {% if video.thumb %}<img src="{{ video.thumb }}" alt="" width="640" height="360" loading="lazy" decoding="async">{% endif %}
-              <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+              <span class="shot-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
             </span>
             <b>{{ video.title or 'A recent service' }}</b>
             {% if video.start %}<small><span class="wd">{{ video.start|airday }}, </span>{{ video.start|aired }}</small>{% endif %}
