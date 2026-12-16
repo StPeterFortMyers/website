@@ -177,7 +177,7 @@ calendar should reach two months back and a year ahead; and it should always ope
 still there to look at.
 - **Done (in review, website #71):** past days in the month view are the site's off-white (`--paper`, #fdfaf3) with
   their text still quieter; days ahead stay white. The calendar now holds the two months before this one and twelve
-  after it, whole (`[calendar] months_back = 2`, `months_ahead = 12`; these are also the defaults). Both views open on
+  after it, whole (set in `config.py`, so the production settings' older `months_ahead = 3` doesn't override it). Both views open on
   this month, and the list scrolls to today (or the next day with something on it); the earlier days are above it,
   and the arrows turn back to the two months before.
 
