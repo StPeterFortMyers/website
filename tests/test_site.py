@@ -947,3 +947,15 @@ def test_the_live_cards_play_buttons_dont_restyle_the_episode_buttons():
     assert not re.search(r"(^|[\s,}])\.play\s*\{[^}]*position:\s*absolute", css)
     live = (Path(__file__).resolve().parents[1] / "app/sitebuild/templates/live.html").read_text(encoding="utf-8")
     assert 'class="shot-play"' in live and 'class="play"' not in live
+
+
+def test_the_stylesheet_has_no_stray_braces():
+    """2026-12-16: #84 left a `}` behind, and phones skipped the whole next block of rules (the header's second line,
+    tap sizes). Every `{` has its `}`, never one too many."""
+    css = (Path(__file__).resolve().parents[1] / "app/sitebuild/static/site.css").read_text(encoding="utf-8")
+    depth = 0
+    for n, line in enumerate(re.sub(r"/\*.*?\*/", "", css, flags=re.S).split("\n"), 1):
+        for ch in line:
+            depth += {"{": 1, "}": -1}.get(ch, 0)
+            assert depth >= 0, f"a stray }} near line {n}"
+    assert depth == 0

@@ -594,7 +594,6 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .brand { min-width: 0; }
   .brand b { font-size: clamp(1rem, .1rem + 4.4vw, 1.4rem); text-wrap: balance; }   /* the full name fits beside Menu */
 }
-}
 @media (max-width: 720px) {
   /* Easier to tap and to read on a phone (asked 2026-12-15): every link at least a fingertip tall (44px), and no
      text smaller than 12px. */
