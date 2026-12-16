@@ -1,6 +1,6 @@
 # 0064. A Bulletins page: this week's bulletins and the ones before
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-16; merged in PR #87)
 - **Date:** 2026-12-16
 - **Builds on:**
   - 0051 (the site is built from `stpeter-content`);
