@@ -175,7 +175,7 @@ then hold everything he needs. On computers only: on phones the month stays the 
 **D6.** *(2026-12-15, Fr. Hans through Jason)* Days that have passed should be off-white, not the darker shade; the
 calendar should reach two months back and a year ahead; and it should always open at today, with the earlier days
 still there to look at.
-- **Done (in review, website #PR):** past days in the month view are the site's off-white (`--paper`, #fdfaf3) with
+- **Done (in review, website #71):** past days in the month view are the site's off-white (`--paper`, #fdfaf3) with
   their text still quieter; days ahead stay white. The calendar now holds the two months before this one and twelve
   after it, whole (`[calendar] months_back = 2`, `months_ahead = 12`; these are also the defaults). Both views open on
   this month, and the list scrolls to today (or the next day with something on it); the earlier days are above it,
