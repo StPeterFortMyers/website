@@ -1,6 +1,6 @@
 # 0062. The "Write to Fr. Hans" form sends through a Cloudflare Worker
 
-- **Status:** Proposed (punch list H1; Jason chose the Worker, 2026-12-15)
+- **Status:** Accepted (Jason, 2026-12-16; punch list H1)
 - **Date:** 2026-12-15
 
 ## Context
@@ -18,8 +18,9 @@ The parish already has a Cloudflare account (Web Analytics, 0053; the clock Work
 receive the form without opening any of the parish's own machines to the internet.
 
 ## Decision
-1. **A second Cloudflare Worker receives the form** at one address (e.g. `/contact` on a `workers.dev` or
-   parish subdomain) and does one thing: checks the message and emails it to info@stpeterorthodoxchurch.com.
+1. **A second Cloudflare Worker, `stpeter-contact`, receives the form** at `https://forms.stpeterorthodoxchurch.com/send`
+   (its own custom domain; its `workers.dev` address is off) and does one thing: checks the message and emails it
+   to the inbox that info@stpeterorthodoxchurch.com already forwards to.
    It is separate from the clock Worker (0059) and shares no keys with it.
 2. **It keeps nothing.** No database, no log of messages, no copy. The message exists only in the parish inbox,
    as before. The Worker's own logs record that a request came and whether it was sent, never what it said.
@@ -49,14 +50,13 @@ receive the form without opening any of the parish's own machines to the interne
      KB); a rate limit per visitor (a few a hour) and an overall ceiling per day, above which the Worker stops
      sending and answers "please email us directly" until the next day. A flood costs the parish at most one day's
      ceiling of emails, and nothing else.
-   - **Narrow doors:** only `POST` to the one address; only form or JSON bodies; only from the parish's own pages
+   - **Narrow doors:** only `POST` to the one address; only form bodies; only from the parish's own pages
      (Origin checked, CORS limited to the site); every other request gets 404, like the clock Worker.
    - **Nothing to steal.** The Worker stores no messages (point 2) and holds two secrets that can only verify
      Turnstile and send to info@. Its Cloudflare API token, if any, is limited to this Worker. It uses no outside
      code libraries, so there is no package to be poisoned.
-   - **An off switch.** Paul, Jason or Fr. Hans's helper can disable the Worker in Cloudflare in one click; the page
-     then falls back to showing the address (point 6). Cloudflare's daily email to the account shows if the
-     ceiling was hit.
+   - **An off switch.** Paul or Jason can turn off the Worker's custom domain in Cloudflare in one click; the page
+     then offers the reader's own email (point 6). The Worker's logs show `refused: daily ceiling` when it was hit.
    - **Honest limit:** a person typing by hand can still send one unpleasant note, as they can by email today.
      These measures stop the form from being automated or used against third parties; they don't vet what people
      write.
@@ -70,13 +70,19 @@ receive the form without opening any of the parish's own machines to the interne
 9. The code and setup go in `tools/cloudflare-contact/`, beside `tools/cloudflare-rebuild/`. Free plan.
 
 ## Notes
-- **To confirm before building:**
-  - **How the Worker sends mail.** Cloudflare's own sending (the `send_email` binding, to an address verified in
-    Email Routing) needs the domain's DNS on Cloudflare; the web host (Hostinger) may hold it today. If moving DNS is
-    not wanted, the alternative is a transactional mail service used only for sending (the message passes through it
-    but is not stored as a form service would). Jason or Paul to say which.
-  - **Wording** of the form, the line about private matters, and the thank-you: Fr. Hans to approve.
+- **As set up (2026-12-16):** the parish domain's DNS and mail are already on Cloudflare; Email Routing forwards
+  info@ to a verified inbox. Cloudflare sends only from a domain using Email Routing and, on the free plan, only to
+  verified addresses, so the Worker sends from `website-form@stpeterorthodoxchurch.com` to that inbox, set as the
+  `TO_ADDRESS` secret (the inbox's address stays out of this public repository). The website itself stays "DNS only"
+  at Hostinger: proxying it would put Cloudflare in front of the whole site and of GitHub's SSH publishing.
+- **Limits as built:** 3 notes an hour per visitor, 30 a day in all (`PER_VISITOR_HOURLY`, `DAILY_LIMIT`), counted
+  in a KV namespace that holds only counters, keyed by a one-hour hash of the visitor's address; the note at most
+  5,000 characters, at most 3 links, the post at most 16 KB.
+- **Built in** `tools/cloudflare-contact/` (the Worker, its tests and setup) and the Contact page (`contact.html`,
+  `site.js`, the words in `home.json` under `contact.form`). Without `form.endpoint` the page goes back to 0049's
+  form that opens the reader's own mail.
+- **Wording** of the form, the line about private matters, and the thank-you: Fr. Hans to approve.
 - Replaces H1's choice of the Church Studio: the Studio stays private, and needs no decision of its own for this.
 - The form still never invites texting Fr. Hans (`contact.sms` stays empty); the phone field is for the parish to
   call back if the writer prefers.
-- Depends on 0053 and 0059 (the Cloudflare account). Built only after this record is accepted.
+- Depends on 0053 and 0059 (the Cloudflare account).
