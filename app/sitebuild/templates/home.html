@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import icon %}
 {# The home page, for someone visiting an Orthodox church for the first time. Its words are in home.json. #}
 {% block title %}{{ h.title }}{% endblock %}
 {% block description %}{{ h.description }}{% endblock %}
@@ -20,14 +19,6 @@
       <a class="btn {{ 'gold' if loop.first else 'ghost' }}" href="{{ b.url|href }}">{{ b.label }}</a>
       {% endfor %}
     </p>
-    {% if h.hero.go %}
-    {# On a phone only: the places people look for most, as large buttons near the top (asked 2026-12-15). #}
-    <nav class="go" aria-label="Find your way">
-      {% for g in h.hero.go if exists(g.url) %}
-      <a href="{{ g.url|href }}">{{ icon(g.icon) }}{{ g.label }}</a>
-      {% endfor %}
-    </nav>
-    {% endif %}
   </div>
 </section>
 

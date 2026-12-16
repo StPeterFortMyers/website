@@ -547,7 +547,7 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .foot nav { display: grid; align-content: start; }
 .foot nav a { padding: .3em 0; text-decoration: none; }
 .foot nav a:hover { text-decoration: underline; }
-.bar, .go { display: none; }
+.bar { display: none; }
 .player { position: fixed; inset: auto 0 0; z-index: 45; padding: .6rem 0; border-top: 2px solid var(--gold); background: var(--navy); }
 .player-in { display: flex; align-items: center; gap: 1rem; }
 #player-title { flex: 1; min-width: 0; overflow: hidden; color: var(--ivory); font-weight: 600; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
@@ -594,13 +594,6 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .brand { min-width: 0; }
   .brand b { font-size: clamp(1rem, .1rem + 4.4vw, 1.4rem); text-wrap: balance; }   /* the full name fits beside Menu */
 }
-@media (max-width: 720px) {
-  /* The home page on a phone: the places people look for most, as large buttons under the welcome (asked 2026-12-15). */
-  .go { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: 1.8rem; }
-  .go a { display: flex; align-items: center; gap: .6rem; min-height: 64px; padding: .7rem .9rem; border: 1px solid rgba(227, 197, 127, .55); border-radius: 10px;
-    background: rgba(10, 26, 56, .72); color: var(--ivory); font-weight: 600; font-size: 1.05rem; line-height: 1.2; text-decoration: none; }
-  .go a:hover, .go a:active { border-color: var(--gold-light); background: rgba(10, 26, 56, .9); }
-  .go svg { flex: none; width: 1.8rem; height: 1.8rem; fill: none; stroke: var(--gold-light); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 }
 @media (max-width: 720px) {
   /* Easier to tap and to read on a phone (asked 2026-12-15): every link at least a fingertip tall (44px), and no
