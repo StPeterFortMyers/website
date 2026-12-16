@@ -229,7 +229,7 @@ for consistency."*
 **E4.** *(2026-12-15, Fr. Hans through Jason)* The Live page's list beside the player should show only what will be
 live streamed, headed "Upcoming live streams" with something that says live (tastefully, or not at all); and more
 past services, more pleasingly.
-- **Done (in review, website #PR; needs Semantron Publisher 4.25.0):** decision 0061. Semantron now says what will be
+- **Done (in review, website #73; needs Semantron Publisher 4.25.0):** decision 0061. Semantron now says what will be
   streamed (the Recorder's schedule) and gives 24 past services with their thumbnails. The page lists only the
   calendar's services that will be streamed, under "Upcoming live streams" with a small still red lamp ringed in
   gold (the Live now pill's dot, without its pulse). Past services are picture cards with a gold play button, the
