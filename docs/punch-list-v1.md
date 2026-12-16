@@ -304,9 +304,9 @@ easy to read, with his biography; Fr. Hans doesn't want people led away from the
   Option 1 is recommended. It needs a website decision record (0054) and a Studio one before building. The email
   address stays on the page too, for those who prefer it.
 - **Changed (Jason, 2026-12-15):** a Cloudflare Worker receives it instead of the Studio, so no parish machine is
-  opened to the internet. Fields: name, reply email, phone (optional), topic, note, and a "For Fr. Hans only" box.
-  Written up as decision 0062 (proposed); to confirm before building: how the Worker sends mail, who reads info@,
-  and the wording (Fr. Hans).
+  opened to the internet. Fields: name, reply email, phone (optional), topic, note. Everything goes to info@; no
+  private option (2026-12-16: private matters are for speaking with Fr. Hans in person, not email). Written up as
+  decision 0062 (proposed); to confirm before building: how the Worker sends mail, and the wording (Fr. Hans).
 - **Done:** —
 
 ## I. Give
