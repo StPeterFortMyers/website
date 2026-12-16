@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Iterator
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup
 
-from . import __version__, dates, podcasts, sanitize, schedule
+from . import __version__, dates, live, podcasts, sanitize, schedule
 from .store import MEDIA
 
 if TYPE_CHECKING:
@@ -144,7 +144,10 @@ class Pages:
             email=lambda v: Markup(links.media(sanitize.email(v, links.local))),       # decision 0060
             longdate=lambda v: dates.long(d) if (d := as_date(v)) else "",
             shortdate=lambda v: dates.short(d) if (d := as_date(v)) else "",
-            isodate=lambda v: d.isoformat() if (d := as_date(v)) else "")
+            isodate=lambda v: d.isoformat() if (d := as_date(v)) else "",
+            # a past live stream's day in the parish's time zone: "Sunday", "December 13, 2026" (decision 0061)
+            aired=lambda t: dates.long(t.astimezone(cfg.tz).date()) if isinstance(t, datetime) else "",
+            airday=lambda t: f"{t.astimezone(cfg.tz):%A}" if isinstance(t, datetime) else "")
         chrome = content.get("site", {})
         # Cloudflare Web Analytics (decision 0053): only the live, indexed site counts, and only with a well-formed
         # site token in home.json (site.analytics.cloudflare). Empty means no script on any page.
@@ -198,8 +201,13 @@ class Pages:
                             apps=apps, schema=episode_schema(show, episode, f"{show_page}{episode.slug}/", show_page,
                                                              parish), transcript=site.transcript(episode), newer=show.episodes[i - 1] if i else None,
                             older=show.episodes[i + 1] if i + 1 < len(show.episodes) else None))
-        yield "podcasts/live/index.html", page("live.html", "/podcasts/live/", "live", live=site.live, week=site.week,
-                                               status_url=site.cfg.live_status, channel=site.cfg.live_channel)
+        # Decision 0061: what Semantron says will be streamed, when it knows; otherwise the calendar's week, as before
+        streams = site.live.streams
+        coming = (live.streamed(site.week, streams, site.cfg.tz, site.cfg.time_format, site.today)
+                  if streams is not None else site.week)
+        yield "podcasts/live/index.html", page("live.html", "/podcasts/live/", "live", live=site.live, week=coming,
+                                               only_streams=streams is not None, status_url=site.cfg.live_status,
+                                               channel=site.cfg.live_channel)
 
         if site.issues:
             bodies = [self.body(issue) for issue in site.issues]

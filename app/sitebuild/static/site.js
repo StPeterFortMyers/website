@@ -233,6 +233,14 @@
       stage.scrollIntoView({ block: "nearest" });
     });
 
+    // Recent services (decision 0061): eight at first, the rest with "Show more"; without the script, all of them
+    const replays = $("[data-replays]"), more = $("[data-more-replays]");
+    if (replays && more && replays.children.length > 8) {
+      replays.classList.add("folded");
+      more.hidden = false;
+      more.addEventListener("click", () => { replays.classList.remove("folded"); more.hidden = true; });
+    }
+
     // Follow the Publisher's status each minute, and load the page again when another service is up. It works once
     // both are on the same address; elsewhere the browser may refuse, and the page keeps what it was built with.
     if (stage.dataset.status) {

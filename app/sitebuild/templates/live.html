@@ -5,7 +5,7 @@
    (youtube-nocookie.com). While live it starts muted, as browsers allow a video to start by itself only without
    sound; one tap turns the sound on. Recent services still open only when pressed.
    Nothing goes under the player: the player shows the time and title, YouTube's own button opens it there, and
-   "Coming up" has the schedule (Paul, 2026-12-12). #}
+   "Upcoming live streams" has the schedule (Paul, 2026-12-12; decision 0061). #}
 {% set head = heads.live or {} %}
 {% block title %}{{ head.kicker or 'Live' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
@@ -21,26 +21,51 @@
       <p class="poster">No service is streaming right now.</p>
       {% endif %}
     </div>
-    <div class="two">
-      <div>
-        <h2>Coming up</h2>
-        {% if week %}
-        {% with days = week %}{% include "partials/days.html" %}{% endwith %}
-        <p><a class="more" href="{{ '@calendar'|href }}">Full calendar</a></p>
-        {% else %}
-        <p class="empty">See the parish calendar for the coming services.</p>
-        {% endif %}
-      </div>
-      <div>
-        <h2>Recent services</h2>
-        <ul class="recent">
-          {% for video in live.recent %}
-          <li><a href="{{ video.watch }}" data-video="{{ video.embed }}" rel="noopener">{{ video.title or 'A recent service' }}</a></li>
-          {% endfor %}
-        </ul>
-        {% if channel.startswith('https://') %}<p><a class="more" href="{{ channel }}" rel="noopener">All services on YouTube</a></p>{% endif %}
-      </div>
+    {# Decision 0061: what Semantron says will be streamed (the calendar's week when it doesn't know), then the past
+       services as pictures: eight at first, "Show more" for the rest. #}
+    <div class="coming">
+      {% if only_streams %}
+      <h2 class="on-air-head"><span class="air" aria-hidden="true"></span>Upcoming live streams</h2>
+      {% if week %}
+      {% with days = week %}{% include "partials/days.html" %}{% endwith %}
+      {% else %}
+      <p class="empty">No live streams are planned this week.</p>
+      {% endif %}
+      {% else %}
+      <h2>Coming up</h2>
+      {% if week %}
+      {% with days = week %}{% include "partials/days.html" %}{% endwith %}
+      {% else %}
+      <p class="empty">See the parish calendar for the coming services.</p>
+      {% endif %}
+      {% endif %}
+      <p><a class="more" href="{{ '@calendar'|href }}">Full calendar</a></p>
     </div>
+    {% if live.recent %}
+    <div class="past-streams">
+      <div class="past-head">
+        <h2>Recent services</h2>
+        {% if channel.startswith('https://') %}<a class="more" href="{{ channel }}" rel="noopener">All services on YouTube</a>{% endif %}
+      </div>
+      <ul class="replays" data-replays>
+        {% for video in live.recent %}
+        <li>
+          <a href="{{ video.watch }}" data-video="{{ video.embed }}" rel="noopener">
+            <span class="shot">
+              {% if video.thumb %}<img src="{{ video.thumb }}" alt="" width="640" height="360" loading="lazy" decoding="async">{% endif %}
+              <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+            </span>
+            <b>{{ video.title or 'A recent service' }}</b>
+            {% if video.start %}<small><span class="wd">{{ video.start|airday }}, </span>{{ video.start|aired }}</small>{% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if live.recent|length > 8 %}<p class="replays-more"><button class="btn ghost" type="button" data-more-replays hidden>Show more</button></p>{% endif %}
+    </div>
+    {% elif channel.startswith('https://') %}
+    <p><a class="more" href="{{ channel }}" rel="noopener">All services on YouTube</a></p>
+    {% endif %}
   </div>
 </section>
 {% endblock %}
