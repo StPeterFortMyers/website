@@ -194,7 +194,7 @@ with the arrows to go back; and the calendar should reach 24 months ahead.
   `config.py` so the production settings' older `months_ahead` doesn't override it.
 
 **D8.** *(2026-12-15, Jason)* Tag the calendar's events that will be live streamed.
-- **Done (in review, website #PR):** a service Semantron will stream (decision 0061's `streams`, matched the same
+- **Done (in review, website #77):** a service Semantron will stream (decision 0061's `streams`, matched the same
   way) carries the Live page's still lamp and "LIVE STREAM" after its title in the Calendar's list and the home
   page's week, and the lamp in the month view ("(live stream)" for screen readers). Semantron knows the coming 7
   days, so only those are marked; later weeks get theirs as they come. The Live page's own list, where every one is
