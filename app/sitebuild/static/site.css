@@ -573,8 +573,12 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .bar svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--gold-light); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .bar a[aria-current] { background: rgba(227, 197, 127, .14); color: var(--gold-light); }
   .bar a[aria-current]::before { content: ""; position: absolute; inset: -2px 18% auto; height: 4px; border-radius: 0 0 3px 3px; background: var(--gilt); }
-  .bar .bar-menu[aria-expanded="true"] { background: var(--gilt); color: var(--navy); }
-  .bar .bar-menu[aria-expanded="true"] svg { stroke: var(--navy); }
+  /* Menu: the top's gold button, now here at the bottom, where the thumb is; the top one goes on a phone (2026-12-16) */
+  .menu-btn { display: none; }
+  .bar .bar-menu { margin: .4rem .35rem; min-height: 0; padding: .45rem .15rem .4rem; border-radius: 12px; background: var(--gilt);
+    color: var(--navy); box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .55); }
+  .bar .bar-menu svg { stroke: var(--navy); stroke-width: 2.2; }
+  .bar .bar-menu[aria-expanded="true"] { background: var(--ivory); }
   .bar-live { color: #fff; }
   .bar-live::after { content: ""; position: absolute; top: .55rem; left: calc(50% + .7rem); width: .6rem; height: .6rem; border-radius: 50%;
     background: #d93025; box-shadow: 0 0 0 2px var(--navy); animation: pulse 1.6s ease-in-out infinite; }
