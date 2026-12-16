@@ -171,6 +171,12 @@ class Pages:
                                  sections=home.get("sections") or HOME_SECTIONS, **shared)
         for slug, own in site.own.items():
             yield f"{slug}/index.html", page("sections.html", f"/{slug}/", slug, pg=own, **shared)
+        # Each of our bishops on a page of our own, so no one is sent off the parish's website (Fr. Hans, 2026-12-15)
+        bishops = list(site.bishops.items())
+        for path, person in bishops:
+            yield f"{path}/index.html", page("bishop.html", f"/{path}/", "about", b=person, about=site.own["about"],
+                                             hier=home.get("hierarchs") or {},
+                                             others=[p for q, p in bishops if q != path], **shared)
         for name in ("give", "contact"):
             if site.has_page(name):
                 yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **shared)

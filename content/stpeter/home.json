@@ -6,7 +6,9 @@
     "foot_name": "St. Peter the Apostle",
     "foot_sub": "Antiochian Orthodox Church",
     "mark": "mark.png",
-    "analytics": {"cloudflare": "f63f15e6ebda4d6385892f0c05ec69a6"},
+    "analytics": {
+      "cloudflare": "f63f15e6ebda4d6385892f0c05ec69a6"
+    },
     "menu": [
       {
         "label": "First time?",
@@ -450,7 +452,121 @@
           "title": "Patriarch of Antioch and All the East. Elected by the Holy Synod of Antioch in 2012.",
           "link": {
             "label": "About Patriarch John",
-            "url": "https://www.antiochpatriarchate.org/en/page/1/"
+            "url": "@page:about/patriarch-john"
+          },
+          "slug": "patriarch-john",
+          "short": "Patriarch John X",
+          "bio": {
+            "lead": "His Beatitude, Patriarch of Antioch and All the East: the father and first bishop of our whole Church.",
+            "glance": [
+              [
+                "See",
+                "Antioch and All the East, seated in Damascus"
+              ],
+              [
+                "Born",
+                "1955, Latakia, Syria"
+              ],
+              [
+                "Ordained priest",
+                "1983"
+              ],
+              [
+                "Bishop since",
+                "1995"
+              ],
+              [
+                "Patriarch since",
+                "Elected December 17, 2012; enthroned February 10, 2013"
+              ],
+              [
+                "Name day",
+                "September 26, St. John the Theologian"
+              ]
+            ],
+            "sections": [
+              {
+                "heading": "A home of faith and learning",
+                "paragraphs": [
+                  "Patriarch John was born Hani Yazigi in 1955 in Latakia, on the Syrian coast. His father, Mounah, taught Arabic and wrote poetry; his mother, Rosa, came from Tripoli in Lebanon. He grew up one of four children in a home known for its learning and its faith.",
+                  "He began studying civil engineering at Tishreen University in Latakia, but the Church called him first. In 1978 he graduated in theology from the St. John of Damascus Institute at Balamand, in Lebanon."
+                ]
+              },
+              {
+                "heading": "A scholar of the Church's worship",
+                "paragraphs": [
+                  "Ordained a deacon in 1979 by Metropolitan John (Mansour) of Latakia, he went on to Greece. In Thessaloniki he earned a diploma in Byzantine chant in 1981 and, in 1983, a doctorate in theology with distinction, writing on the service of Holy Baptism. He was ordained a priest that same year and served in the Archdiocese of Latakia.",
+                  "For more than two decades he taught the Church's worship at Balamand, rising to full professor of liturgical studies and twice serving as dean of the Institute. He has written many books on the Church's worship and music, among them editions of the Liturgikon and the Divine Liturgy of St. John Chrysostom, studies of Baptism and Matrimony, and the Principles of Byzantine Music."
+                ]
+              },
+              {
+                "heading": "Abbot, bishop and metropolitan",
+                "paragraphs": [
+                  "He was abbot of the Patriarchal Monastery of St. George al‑Humayrah in Syria from 1993 to 2005, where he gathered a monastic community and founded a school of church studies, and from 2001 to 2005 also abbot of the Patriarchal Monastery of Our Lady of Balamand.",
+                  "In 1995 the Holy Synod of Antioch elected him a bishop, to serve the parishes of Wadi al‑Nasara (al‑Hosn) in the Archdiocese of Akkar. In 2008 he became Metropolitan of Europe, caring for the Antiochian faithful across the continent from Paris."
+                ]
+              },
+              {
+                "heading": "Patriarch of Antioch",
+                "paragraphs": [
+                  "On December 17, 2012, meeting at the Monastery of Balamand, the Holy Synod elected him Patriarch of Antioch and All the East, the successor of the Apostles Peter and Paul in the city where the disciples were first called Christians. He was enthroned on February 10, 2013, at the Mariamite Cathedral in Damascus.",
+                  "He has led the Church of Antioch through years of war and hardship in Syria and Lebanon. He also chairs the Board of Trustees of the University of Balamand."
+                ]
+              }
+            ],
+            "timeline": [
+              [
+                "1955",
+                "Born in Latakia, Syria"
+              ],
+              [
+                "1978",
+                "Graduates in theology from Balamand"
+              ],
+              [
+                "1979",
+                "Ordained deacon"
+              ],
+              [
+                "1983",
+                "Doctorate in theology, Thessaloniki; ordained priest"
+              ],
+              [
+                "1993",
+                "Abbot of St. George al‑Humayrah Monastery"
+              ],
+              [
+                "1995",
+                "Elected bishop, serving Wadi al‑Nasara"
+              ],
+              [
+                "2008",
+                "Metropolitan of Europe"
+              ],
+              [
+                "2012",
+                "Elected Patriarch of Antioch and All the East"
+              ],
+              [
+                "2013",
+                "Enthroned in Damascus"
+              ]
+            ],
+            "books_heading": "Some of his books",
+            "books": [
+              "The Service of Baptism: a historical, theological and liturgical study (1983)",
+              "Principles of Byzantine Music (1990)",
+              "The Life of St. Nectarios the Wonderworker (1990)",
+              "The Liturgikon (2001)",
+              "The Divine Liturgy of St. John Chrysostom (2001)",
+              "Introduction to the Liturgical Families and Rites (2003)",
+              "The Service of Matrimony: Past and Present (2003)",
+              "Liturgical Sources (2005)"
+            ],
+            "sources": [
+              "https://www.antiochpatriarchate.org/en/page/1/",
+              "https://www.balamand.edu.lb/AboutUOB/Pages/ThePatriarch.aspx"
+            ]
           }
         },
         {
@@ -460,7 +576,101 @@
           "title": "Archbishop of New York and Metropolitan of All North America. Elected by the Holy Synod of Antioch in 2023.",
           "link": {
             "label": "About Metropolitan Saba",
-            "url": "https://www.antiochian.org/dashboard?name=MetSaba"
+            "url": "@page:about/metropolitan-saba"
+          },
+          "slug": "metropolitan-saba",
+          "short": "Metropolitan Saba",
+          "bio": {
+            "lead": "His Eminence, Archbishop of New York and Metropolitan of All North America: the chief shepherd of our Archdiocese.",
+            "glance": [
+              [
+                "See",
+                "The Antiochian Orthodox Christian Archdiocese of North America"
+              ],
+              [
+                "Born",
+                "1959, Latakia, Syria"
+              ],
+              [
+                "Ordained priest",
+                "1988"
+              ],
+              [
+                "Bishop since",
+                "1998"
+              ],
+              [
+                "Metropolitan of North America",
+                "Elected February 23, 2023; enthroned May 13, 2023"
+              ],
+              [
+                "Patron saint",
+                "St. Sabbas the Sanctified, December 5"
+              ]
+            ],
+            "sections": [
+              {
+                "heading": "An engineer called to the altar",
+                "paragraphs": [
+                  "Metropolitan Saba was born in 1959 in Latakia, Syria, into an Orthodox Christian family. He trained first as a civil engineer at the university in his home city, and then studied theology at the St. John of Damascus Institute at Balamand.",
+                  "He was ordained a deacon in 1984 and a priest in 1988, and from 1990 to 1998 served the parish of St. Michael in Latakia. He was made an archimandrite in 1994, and for more than a decade taught pastoral care and the Old Testament at Balamand."
+                ]
+              },
+              {
+                "heading": "A shepherd in southern Syria",
+                "paragraphs": [
+                  "In 1998 he was elected and consecrated a bishop, to assist Patriarch Ignatius IV. The next year the Holy Synod of Antioch made him Metropolitan of Bosra, Hauran and Jabal al‑Arab, in southern Syria, and he shepherded that archdiocese for more than twenty years, through the long years of war.",
+                  "His care reached far beyond the church walls: a medical clinic, housing for some 150 women students, a home for the elderly called the House of Love, farming projects, a retreat center named Bethany, and Bread for All and the Good Samaritan, which feed and help those struck by the war."
+                ]
+              },
+              {
+                "heading": "Writer, translator and teacher",
+                "paragraphs": [
+                  "In 1993 he founded Farah (“Joy”), an Orthodox magazine for children, later with an edition for families and, from 2010, one in English. He started a publishing house and has written some eight books, among them the four volumes of On the Way to Salvation, as well as A Life Testimony (2025) in English and Arabic.",
+                  "He has also brought much of the Orthodox writing of the English-speaking world into Arabic, translating works by Metropolitan Kallistos Ware, Metropolitan Anthony Bloom, Fr. Thomas Hopko, Olivier Clément and Metropolitan Hilarion Alfeyev."
+                ]
+              },
+              {
+                "heading": "Metropolitan of North America",
+                "paragraphs": [
+                  "On February 23, 2023, the Holy Synod of Antioch elected him Archbishop of New York and Metropolitan of All North America, and he was enthroned on May 13, 2023. He now leads the Antiochian Archdiocese, of which St. Peter is a parish, together with the bishops who serve its dioceses, among them our own Bishop Nicholas."
+                ]
+              }
+            ],
+            "timeline": [
+              [
+                "1959",
+                "Born in Latakia, Syria"
+              ],
+              [
+                "1984",
+                "Ordained deacon"
+              ],
+              [
+                "1988",
+                "Ordained priest"
+              ],
+              [
+                "1993",
+                "Founds Farah, a magazine for Orthodox children"
+              ],
+              [
+                "1998",
+                "Consecrated bishop"
+              ],
+              [
+                "1999",
+                "Metropolitan of Bosra, Hauran and Jabal al‑Arab"
+              ],
+              [
+                "2023",
+                "Elected and enthroned Metropolitan of North America"
+              ]
+            ],
+            "sources": [
+              "https://domse.org/wp-content/uploads/2022/12/Biography-Met.-Saba-Esber.pdf",
+              "https://www.antiochian.org/dashboard?name=MetSaba"
+            ]
           }
         },
         {
@@ -470,7 +680,96 @@
           "title": "Bishop of the Diocese of Miami and the Southeast, our diocese, since 2017.",
           "link": {
             "label": "About Bishop Nicholas",
-            "url": "https://domse.org/his-grace-bishop-nicholas/"
+            "url": "@page:about/bishop-nicholas"
+          },
+          "slug": "bishop-nicholas",
+          "short": "Bishop Nicholas",
+          "bio": {
+            "lead": "His Grace, Bishop of the Diocese of Miami and the Southeast: the bishop of our own diocese.",
+            "glance": [
+              [
+                "Diocese",
+                "Miami and the Southeast, our diocese"
+              ],
+              [
+                "Born",
+                "January 1963, Damascus, Syria"
+              ],
+              [
+                "Ordained priest",
+                "January 9, 2005"
+              ],
+              [
+                "Bishop since",
+                "December 11, 2011"
+              ],
+              [
+                "Our bishop since",
+                "October 2017"
+              ],
+              [
+                "Name day",
+                "December 6, St. Nicholas the Wonderworker"
+              ]
+            ],
+            "sections": [
+              {
+                "heading": "From Damascus to Boston",
+                "paragraphs": [
+                  "Bishop Nicholas was born in Damascus, Syria, in January 1963, into an Antiochian Orthodox family, and grew up in the Patriarchal Cathedral of the Dormition of the Theotokos there. In February 1981 he came to the United States and studied at Northeastern University in Boston, earning degrees in electrical and computer engineering.",
+                  "For nearly twenty years he worked as an engineer in electronic design software, as a lead software architect and engineering manager, representing his companies at conferences across Europe and America, and he taught electronics at the Wentworth Institute of Technology. He speaks Arabic, English and French, and works in Greek and Hebrew in his study of the Scriptures."
+                ]
+              },
+              {
+                "heading": "A priest in Florida",
+                "paragraphs": [
+                  "He left that career to serve the Church, and earned his Master of Divinity with highest distinction from Holy Cross Greek Orthodox School of Theology in 2005. Metropolitan Philip ordained him a deacon on April 23, 2004, and Bishop Antoun ordained him a priest on January 9, 2005.",
+                  "From 2005 to 2011 he was the pastor of St. Philip Antiochian Orthodox Church in Fort Lauderdale, here in our own diocese. He was made an archimandrite in 2010."
+                ]
+              },
+              {
+                "heading": "Bishop",
+                "paragraphs": [
+                  "On December 11, 2011, Patriarch Ignatius IV consecrated him a bishop at the Patriarchal Monastery of Our Lady of Balamand, in Lebanon. As Bishop of Brooklyn he served at the Archdiocese headquarters in Englewood, New Jersey, assisting Metropolitan Philip and then Metropolitan Joseph, caring for the parishes of New York and Washington, D.C., and serving as spiritual father to the Convent of St. Thekla.",
+                  "Every year from 2000 until the pandemic he went on pilgrimage to the Holy Mountain, Mount Athos."
+                ]
+              },
+              {
+                "heading": "Our bishop",
+                "paragraphs": [
+                  "In October 2017 he became Bishop of the Diocese of Miami and the Southeast, more than forty parishes and missions across nine states, St. Peter among them. He has strengthened its ministries for men, women, young adults and teens, its camps and retreats, a scholarship for graduating seniors and The Light, the diocese's monthly newsletter, and he is spiritual father to several hundred people."
+                ]
+              }
+            ],
+            "timeline": [
+              [
+                "1963",
+                "Born in Damascus, Syria"
+              ],
+              [
+                "1981",
+                "Comes to the United States"
+              ],
+              [
+                "2004",
+                "Ordained deacon"
+              ],
+              [
+                "2005",
+                "Master of Divinity; ordained priest; pastor in Fort Lauderdale"
+              ],
+              [
+                "2011",
+                "Consecrated Bishop of Brooklyn at Balamand"
+              ],
+              [
+                "2017",
+                "Bishop of the Diocese of Miami and the Southeast"
+              ]
+            ],
+            "sources": [
+              "https://domse.org/wp-content/uploads/2022/12/Biography-Bp.-Nicholas-Ozone.pdf"
+            ]
           }
         }
       ]

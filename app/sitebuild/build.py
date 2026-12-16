@@ -72,7 +72,18 @@ class Site:
     def has_page(self, slug: str) -> bool:
         if slug in OPTIONAL:
             return bool(self.content.get(slug))
-        return slug in self.own or slug in self.pages or any(i["slug"] == slug for i in self.issues)
+        return (slug in self.own or slug in self.pages or any(i["slug"] == slug for i in self.issues)
+                or slug in self.bishops)
+
+    @property
+    def bishops(self) -> dict[str, dict]:
+        """Our bishops' own pages, at about/<slug>/ (Fr. Hans, 2026-12-15): those in home.json with a biography,
+        while the About page is there to hold them."""
+        if "about" not in self.own:
+            return {}
+        people = (self.content.get("home", {}).get("hierarchs") or {}).get("people") or []
+        return {f"about/{p['slug']}": p for p in people
+                if p.get("bio") and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", str(p.get("slug") or ""))}
 
     def _good(self, item: dict, kind: str) -> bool:
         """Is the item's slug a safe address: small letters, numbers and dashes only? Anything else (a space, a
