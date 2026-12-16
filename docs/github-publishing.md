@@ -70,6 +70,14 @@ GitHub's own schedule skips most runs, so a Cloudflare Worker starts this workfl
 (decision 0059). Its token is the same kind as the pings' (Actions: Read and write on this repository only), named
 `website clock (Cloudflare)`. Setup, checking and renewal: [`tools/cloudflare-rebuild/README.md`](../tools/cloudflare-rebuild/README.md).
 
+## 7. Only what changed is copied
+Every build writes a fingerprint of all the files it publishes at the end of `sitemap.xml`. Before copying, a run
+reads the live site's sitemap over the web (as it does for the size check); when the fingerprints match, the live site
+already is this build, and the run ends there, "Unchanged … Nothing was copied", without signing in to the web host.
+So the clock's runs cost the host one small web request each, and the host sees an SSH sign-in only when a page,
+a newsletter, the calendar, the live status or a podcast actually changed (Jason, 2026-12-15: the many sign-ins were
+likely what made Hostinger turn some of GitHub's machines away). `--force` copies anyway.
+
 ## When something goes wrong
 - **A run says the build is much smaller than the live site:** a source (the feeds, the calendar) was down. Nothing
   was copied; the next run tries again. If the smaller site is right (pages were retired on purpose), run it by hand
