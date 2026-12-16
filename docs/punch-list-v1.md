@@ -279,7 +279,7 @@ past services, more pleasingly.
 
 **G3.** *(2026-12-15, Fr. Hans through Jason)* Each of our bishops gets his own page on our website, beautiful and
 easy to read, with his biography; Fr. Hans doesn't want people led away from the parish's website.
-- **Done (in review, website #PR):** `/about/patriarch-john/`, `/about/metropolitan-saba/`, `/about/bishop-nicholas/`.
+- **Done (in review, website #76):** `/about/patriarch-john/`, `/about/metropolitan-saba/`, `/about/bishop-nicholas/`.
   Each: the blue band with his title; his portrait and the facts at a glance (see, born, ordained, bishop since,
   name day or patron saint) beside his life in four short parts, in the book serif with a gold initial; his
   milestones on a gold line; the Patriarch's books; then our other bishops, and back to About. The About page's
