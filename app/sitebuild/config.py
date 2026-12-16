@@ -25,9 +25,9 @@ class Config:
     video_titles: bool = True                   # name recent services through YouTube's public oEmbed
     calendar_ics: str = ""                      # the parish calendar's public iCal address
     calendar_exclude: list[str] = field(default_factory=list)
-    # The Calendar shows this month, the 2 before it and the 12 after it, whole (Fr. Hans, 2026-12-15). Set here, not
+    # The Calendar shows this month, the 2 before it and the 24 after it, whole (Fr. Hans, 2026-12-15). Set here, not
     # in site.toml, so an older months_ahead in the production settings doesn't override it.
-    calendar_months: int = 12
+    calendar_months: int = 24
     calendar_months_back: int = 2
     timezone: str = "America/New_York"
     time_format: str = "12h"                    # "12h" (9:30 am) or "24h" (09:30)

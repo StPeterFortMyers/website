@@ -31,7 +31,8 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | D3 | Lent and Holy Week: a page (or a download) of the services, linked at the start of Lent | Waiting: Fr. Hans to put the services in the calendar and say when; then to do (a page and a PDF) |
 | D4 | Month view at the size Fr. Hans found right in his browser (150%) | In review |
 | D5 | An event over several days shown on every one of its days | In review |
-| D6 | Past days off-white; two months back and a year ahead; the calendar opens at today | In review |
+| D6 | Past days off-white; two months back and a year ahead; the calendar opens at today | Done |
+| D7 | List starts at today, back arrow shows earlier days; two years ahead | In review |
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
@@ -180,6 +181,14 @@ still there to look at.
   after it, whole (set in `config.py`, so the production settings' older `months_ahead = 3` doesn't override it). Both views open on
   this month, and the list scrolls to today (or the next day with something on it); the earlier days are above it,
   and the arrows turn back to the two months before.
+
+**D7.** *(2026-12-15, Fr. Hans through Jason, after D6 went live)* In the list, today should always be at the top,
+with the arrows to go back; and the calendar should reach 24 months ahead.
+- **Done (in review, website #PR):** in the list, this month starts at today; its earlier days are hidden until the
+  back arrow (labelled "Earlier this month" for screen readers) shows them, and the next press turns to the month
+  before. Coming back to this month starts at today again. A day chosen in the month view, or a link to an earlier
+  day, still shows that day. The month view is unchanged. The calendar reaches 24 months ahead (and 2 back), set in
+  `config.py` so the production settings' older `months_ahead` doesn't override it.
 
 ## E. Listen and Watch
 
