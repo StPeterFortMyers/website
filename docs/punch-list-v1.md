@@ -43,7 +43,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
 | G3 | A page of our own for each of our bishops; nothing leads off the website | In review (wording to Fr. Hans) |
-| H1 | Contact: a form on the page instead of opening the visitor's email program | To do next (the Church Studio receives it); decision records first |
+| H1 | Contact: a form on the page instead of opening the visitor's email program | Needs a decision: a Cloudflare Worker receives it (decision 0062, proposed) |
 | I1 | Give: Ron is working it out with the new office program | Waiting (Ron and Jason): giving service chosen; how to put it on the site being researched |
 | J1 | A favicon that stands out in a browser tab | Done; asked Fr. Hans to look at it in a tab |
 
@@ -303,6 +303,10 @@ easy to read, with his biography; Fr. Hans doesn't want people led away from the
 
   Option 1 is recommended. It needs a website decision record (0054) and a Studio one before building. The email
   address stays on the page too, for those who prefer it.
+- **Changed (Jason, 2026-12-15):** a Cloudflare Worker receives it instead of the Studio, so no parish machine is
+  opened to the internet. Fields: name, reply email, phone (optional), topic, note, and a "For Fr. Hans only" box.
+  Written up as decision 0062 (proposed); to confirm before building: how the Worker sends mail, who reads info@,
+  and the wording (Fr. Hans).
 - **Done:** —
 
 ## I. Give
