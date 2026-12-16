@@ -12,6 +12,7 @@ Pages are written to a new folder that is swapped in at the end, so a failed bui
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -175,11 +176,43 @@ def run(cfg: Config, now: datetime | None = None) -> dict:
                   "newsletters": len(site.issues), "parish_pages": len(site.pages),
                   "problems": site.fetcher.problems}
         _add_files(site, staging, paths, report)
+        stamp = fingerprint(staging)
+        report["fingerprint"] = stamp
+        _stamp(staging, stamp)
         _swap(staging, cfg.site)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return {"pages": len(paths), "shows": len(site.shows), "newsletters": len(site.issues),
-            "problems": list(site.fetcher.problems), "missing": list(site.fetcher.missing)}
+            "problems": list(site.fetcher.problems), "missing": list(site.fetcher.missing), "fingerprint": stamp}
+
+
+# Publishing skips the copy when the live site already is this build (Jason, 2026-12-15): the fingerprint of every
+# file that is published goes into sitemap.xml, which publishing reads anyway, so a run with nothing new ends after
+# one web request, without signing in to the web host.
+FINGERPRINT = re.compile(r"<!-- fingerprint: ([0-9a-f]{64}) -->")
+UNPUBLISHED = {"build.json", "sitemap.xml"}       # not copied (build.json), or holding the fingerprint (sitemap)
+
+
+def fingerprint(site: Path) -> str:
+    """One SHA-256 over the name and bytes of every published file, in a fixed order."""
+    h = hashlib.sha256()
+    for path in sorted(p for p in site.rglob("*") if p.is_file()):
+        name = path.relative_to(site).as_posix()
+        if name in UNPUBLISHED:
+            continue
+        h.update(name.encode() + b"\0" + path.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def _stamp(site: Path, stamp: str) -> None:
+    sitemap = site / "sitemap.xml"
+    if sitemap.is_file():
+        sitemap.write_text(sitemap.read_text(encoding="utf-8") + f"<!-- fingerprint: {stamp} -->\n", encoding="utf-8")
+
+
+def fingerprint_in(sitemap: str | None) -> str:
+    found = FINGERPRINT.search(sitemap or "")
+    return found.group(1) if found else ""
 
 
 def _add_files(site: Site, staging: Path, paths: list[str], report: dict) -> None:

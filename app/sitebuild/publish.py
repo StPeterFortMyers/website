@@ -121,6 +121,7 @@ def check_sources(cfg: Config, missing: list[str], force: bool = False) -> str:
 
 
 LAST_SITEMAP_PROBLEM = ""                         # why the live sitemap couldn't be read, for the message
+LIVE_FINGERPRINT = ""                             # the live site's build fingerprint, from its sitemap (build.py)
 
 
 def _live_pages(cfg: Config, tries: int = 3, wait: Callable[[float], None] = time.sleep) -> int | None:
@@ -128,7 +129,8 @@ def _live_pages(cfg: Config, tries: int = 3, wait: Callable[[float], None] = tim
 
     The web host is sometimes slow to answer GitHub's runners, so the address is tried a few times, and then the
     file is read over the same SSH login that does the copying: one slow answer shouldn't stop a publish."""
-    global LAST_SITEMAP_PROBLEM
+    global LAST_SITEMAP_PROBLEM, LIVE_FINGERPRINT
+    LIVE_FINGERPRINT = ""
     problems = []
     for attempt in range(tries):
         if attempt:
@@ -147,7 +149,10 @@ def _live_pages(cfg: Config, tries: int = 3, wait: Callable[[float], None] = tim
 
 
 def _sitemap_over_https(cfg: Config) -> tuple[int | None, str]:
-    request = urllib.request.Request(f"{cfg.url}/sitemap.xml", headers={"User-Agent": USER_AGENT})
+    global LIVE_FINGERPRINT
+    # a fresh copy, not one a cache in front of the host kept from before the last publish
+    request = urllib.request.Request(f"{cfg.url}/sitemap.xml?fresh={int(time.time())}",
+                                     headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(request, timeout=20) as reply:  # noqa: S310 - the site's own https address
             text = reply.read().decode("utf-8", "replace")
@@ -157,6 +162,7 @@ def _sitemap_over_https(cfg: Config) -> tuple[int | None, str]:
         return None, f"{type(exc).__name__}: {getattr(exc, 'reason', exc)}"
     if "<urlset" not in text:                    # a block or challenge page instead of the sitemap
         return None, "a web page came back instead of the sitemap"
+    LIVE_FINGERPRINT = build.fingerprint_in(text)
     return pages_in(text), ""
 
 
@@ -173,6 +179,8 @@ def _sitemap_over_ssh(cfg: Config) -> tuple[int | None, str]:
         return None, f"exit {done.returncode}"
     if "<urlset" not in done.stdout:
         return None, "the file isn't a sitemap"
+    global LIVE_FINGERPRINT
+    LIVE_FINGERPRINT = build.fingerprint_in(done.stdout)
     return pages_in(done.stdout), ""
 
 
@@ -188,6 +196,9 @@ def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, producti
     if cfg.publish_production:
         say("Sources: " + check_sources(cfg, result.get("missing", []), force))
         live = _live_pages(cfg)
+        if result.get("fingerprint") and LIVE_FINGERPRINT == result["fingerprint"] and not force:
+            say("Unchanged: the live site already is this build. Nothing was copied.")
+            return 0
         say("Size check: " + check_size(pages_in((cfg.site / "sitemap.xml").read_text(encoding="utf-8")),
                                         live, force, LAST_SITEMAP_PROBLEM))
     remote = f"{cfg.publish_user}@{cfg.publish_host}"

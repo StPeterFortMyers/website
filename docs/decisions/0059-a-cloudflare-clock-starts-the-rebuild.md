@@ -30,3 +30,6 @@ computer being on.
 - Replaces 0051's "every few hours as a catch-up" and next-steps' "slow the schedule": the clock is the regular
   rhythm.
 - Publishing rules are unchanged: nothing is deleted, and a much smaller build is refused.
+- 2026-12-15: a run copies only when the build differs from the live site (its fingerprint, in `sitemap.xml`), so
+  the clock's runs cost the web host one web request each and an SSH sign-in only when something changed
+  (`docs/github-publishing.md` §7).

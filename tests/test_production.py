@@ -209,3 +209,42 @@ def test_a_moments_hiccup_at_a_source_is_tried_again(tmp_path, monkeypatch):
     assert len(calls) == 2 and f.missing == [] and f.problems == []
     monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda r, timeout: (_ for _ in ()).throw(OSError("down")))
     assert f.get("https://down.example/x.ics", max_age=0) is None and f.missing == ["https://down.example/x.ics"]
+
+
+def test_the_build_carries_a_fingerprint_that_changes_only_with_what_is_published(cfg):
+    """Jason, 2026-12-15: the same words and sources build the same site, byte for byte; the fingerprint of every
+    published file goes into sitemap.xml."""
+    c = live(cfg)
+    first = build.run(c, NOW)["fingerprint"]
+    sitemap = (c.site / "sitemap.xml").read_text(encoding="utf-8")
+    assert build.fingerprint_in(sitemap) == first and len(first) == 64 and sitemap.rstrip().endswith("-->")
+    assert publish.pages_in(sitemap) > 0                                         # still a sitemap search engines read
+    assert build.run(c, NOW)["fingerprint"] == first                             # build.json's time doesn't count
+    assert build.fingerprint(c.site) == first
+    (c.site / "about" / "index.html").write_text("changed", encoding="utf-8")   # any published file counts
+    assert build.fingerprint(c.site) != first
+    assert build.fingerprint_in("<urlset></urlset>") == ""                       # a sitemap from before
+
+
+def test_a_run_with_nothing_new_neither_signs_in_nor_copies(cfg, tmp_path, monkeypatch):
+    c = _key(live(cfg), tmp_path)
+    stamp = build.run(c, NOW)["fingerprint"]
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")                                 # GitHub's workflow on main
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    ran = []
+    monkeypatch.setattr(publish, "_run", lambda args: ran.append(args) or pytest.fail("signed in or copied"))
+    monkeypatch.setattr(publish.build, "run", lambda _c, *a: {"pages": 1, "problems": [], "missing": [],
+                                                              "fingerprint": stamp})
+
+    def live_sitemap(_c):
+        publish.LIVE_FINGERPRINT = stamp
+        return 9, ""
+    monkeypatch.setattr(publish, "_sitemap_over_https", live_sitemap)
+    said = []
+    assert publish.run(c, dry_run=False, say=said.append, production=True, unattended=True) == 0
+    assert said[-1].startswith("Unchanged") and ran == []
+    # something new: it goes on to the size check and the copy
+    monkeypatch.setattr(publish.build, "run", lambda _c, *a: {"pages": 1, "problems": [], "missing": [],
+                                                              "fingerprint": "f" * 64})
+    with pytest.raises(BaseException, match="signed in or copied"):
+        publish.run(c, dry_run=False, say=said.append, production=True, unattended=True, force=True)
