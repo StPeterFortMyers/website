@@ -51,7 +51,10 @@ def ssh(cfg: Config) -> list[str]:
 
 
 def rsync(cfg: Config, dry_run: bool) -> list[str]:
-    args = ["rsync", "-rtz", "--partial", "--chmod=D755,F644", "--stats", "--itemize-changes",
+    # By content, not time (Jason, 2026-12-15): every build gives every file a new time, so comparing times sent the
+    # whole site each copy. --checksum compares what the files hold: only the ones that changed are sent, and the
+    # rest on the web host are left as they are (their times too, so browsers keep their copies of them).
+    args = ["rsync", "-rz", "--checksum", "--partial", "--chmod=D755,F644", "--stats", "--itemize-changes",
             "--exclude", "build.json", "-e", shlex.join(ssh(cfg))]
     if dry_run:
         args.append("--dry-run")
