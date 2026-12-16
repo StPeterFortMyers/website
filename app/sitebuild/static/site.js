@@ -307,4 +307,31 @@
       }
     });
   }
+
+  // The newsletter's subscribe form (0063). Mailchimp's signup address answers with a short JSON-with-callback reply
+  // when given `c`, so the reader stays here; its words are shown as text only. No answer: Mailchimp's own page.
+  const subscribe = $(".subscribe");
+  if (subscribe) {
+    subscribe.hidden = false;
+    $(".sub-link")?.remove();
+    const note = $(".sub-note", subscribe), button = $("button", subscribe);
+    subscribe.addEventListener("submit", event => {
+      event.preventDefault();
+      button.disabled = true;
+      const name = `mc${Date.now()}`, script = document.createElement("script");
+      const away = () => { cleanup(); location.href = subscribe.dataset.fallback; };
+      const timer = setTimeout(away, 8000);
+      const cleanup = () => { clearTimeout(timer); delete window[name]; script.remove(); button.disabled = false; };
+      window[name] = reply => {
+        cleanup();
+        const ok = reply?.result === "success", already = /already subscribed/i.test(reply?.msg || "");
+        note.textContent = ok ? note.dataset.ok : already ? note.dataset.already : note.dataset.error;
+        note.classList.toggle("done", ok || already);
+        if (ok || already) for (const el of subscribe.querySelectorAll("input, button")) el.hidden = true;
+      };
+      script.onerror = away;
+      script.src = `${subscribe.dataset.action}&${new URLSearchParams(new FormData(subscribe))}&c=${name}`;
+      document.head.append(script);
+    });
+  }
 })();

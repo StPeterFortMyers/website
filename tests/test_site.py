@@ -542,6 +542,23 @@ def test_the_newsletter_search_reads_every_word_of_every_issue(cfg):
     assert "All issues of St. Peter News" in listing
 
 
+def test_subscribing_to_the_newsletter_stays_on_the_page(cfg):
+    """Decision 0063: an email box and the gold button in the Newsletter band, sending only the address and Mailchimp's
+    trap field to the parish audience; without the script, the button to Mailchimp's own page. No Mailchimp script or
+    style is on any page, and the footer keeps its link."""
+    import json
+    build.run(cfg, NOW)
+    listing, home = page(cfg, "newsletter/index.html"), page(cfg, "index.html")
+    su = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))["newsletter"]["signup"]
+    assert su["action"].startswith("https://stpeterorthodoxchurch.us5.list-manage.com/subscribe/post?u=")
+    assert f'data-action="{su["action"].replace("&", "&amp;")}"' in listing and 'name="EMAIL" type="email"' in listing
+    assert f'name="{su["trap"]}" tabindex="-1"' in listing and su["trap"].startswith("b_")
+    assert 'class="actions sub-link"' in listing and 'href="http://eepurl.com/hvjMLL"' in home   # without the script; the footer
+    for html in (listing, home):
+        assert "mc-validate" not in html and "chimpstatic" not in html and "<script src=\"https://" not in html
+    assert 'class="subscribe"' not in home                                                      # the form is on one page
+
+
 def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     """Decision 0054: the JSON copy beside the feed adds the class notes and the class video; only https is used."""
     result = build.run(cfg, NOW)

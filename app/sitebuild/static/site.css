@@ -681,3 +681,14 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .email-issue .em-frame { padding: 22px 14px !important; }
 }
 
+
+/* ---------- the newsletter's subscribe form, just under the band like the Calendar's buttons (0063) ---------- */
+.subscribe { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 36rem; margin: 0 0 2.4rem; }
+.sec .sub-link { margin: 0 0 2.4rem; }
+.subscribe input[type=email] { flex: 1 1 15rem; min-height: 44px; padding: .6em 1.1em; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: 1rem var(--sans); }
+.subscribe .btn { flex: none; }
+.subscribe .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.subscribe .sub-note { flex-basis: 100%; margin: .1rem 0 0; color: var(--muted); font-size: var(--small); }
+.subscribe .sub-note.done { color: var(--ink); font: 400 1.15rem/1.5 var(--serif); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
