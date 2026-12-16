@@ -24,9 +24,9 @@ receive the form without opening any of the parish's own machines to the interne
 2. **It keeps nothing.** No database, no log of messages, no copy. The message exists only in the parish inbox,
    as before. The Worker's own logs record that a request came and whether it was sent, never what it said.
 3. **The form asks for:** name (required), email for the reply (required), phone (optional), what it is about (the
-   present topic menu), the note (required), and a box **"For Fr. Hans only"**. A ticked box puts
-   "For Fr. Hans only" at the start of the email's subject, so whoever opens info@ knows to leave it for him. It is a
-   label on the email, not a lock: the page says so plainly (wording for Fr. Hans to approve).
+   present topic menu) and the note (required). **Every note goes to info@ and nowhere else.** There is no
+   private or "for Fr. Hans only" option (Jason, 2026-12-16): someone who wants to speak with Fr. Hans about a
+   private matter should do so in person, not by email. A short line by the form may say so (wording for Fr. Hans).
 4. **The reply goes to the writer.** The email comes from the Worker's sending address, with the writer's address
    as Reply-To, so Fr. Hans answers with one click.
 5. **It cannot be turned against anyone** (asked by Jason, 2026-12-15). These are requirements, not options; the
@@ -75,9 +75,7 @@ receive the form without opening any of the parish's own machines to the interne
     Email Routing) needs the domain's DNS on Cloudflare; the web host (Hostinger) may hold it today. If moving DNS is
     not wanted, the alternative is a transactional mail service used only for sending (the message passes through it
     but is not stored as a form service would). Jason or Paul to say which.
-  - **Who reads info@.** If anyone besides Fr. Hans reads that inbox, "For Fr. Hans only" needs Fr. Hans's say on
-    whether a label is enough or those notes should go to an address only he reads.
-  - **Wording** of the form, the "For Fr. Hans only" line and the thank-you: Fr. Hans to approve.
+  - **Wording** of the form, the line about private matters, and the thank-you: Fr. Hans to approve.
 - Replaces H1's choice of the Church Studio: the Studio stays private, and needs no decision of its own for this.
 - The form still never invites texting Fr. Hans (`contact.sms` stays empty); the phone field is for the parish to
   call back if the writer prefers.
