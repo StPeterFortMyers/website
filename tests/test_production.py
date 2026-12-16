@@ -57,7 +57,9 @@ def test_live_folder_needs_production_settings(cfg, tmp_path):
     beta = _key(dataclasses.replace(cfg, publish_host="h", publish_user="u", publish_dir="websites/X/public_html"), tmp_path)
     with pytest.raises(publish.NotReady, match="live website"):
         publish.rsync(beta, dry_run=True)
-    assert publish.rsync(_key(live(cfg), tmp_path), dry_run=True)[-1].endswith(":websites/site-id/public_html/")
+    args = publish.rsync(_key(live(cfg), tmp_path), dry_run=True)
+    assert args[-1].endswith(":websites/site-id/public_html/")
+    assert "--checksum" in args and "-rz" in args and not any(a.startswith("-") and "t" in a[1:] and not a.startswith("--") for a in args)
     podcast_folder = dataclasses.replace(_key(live(cfg), tmp_path), publish_dir="websites/X/public_html/podcasts")
     with pytest.raises(publish.NotReady, match="podcast"):
         publish.rsync(podcast_folder, dry_run=True)
