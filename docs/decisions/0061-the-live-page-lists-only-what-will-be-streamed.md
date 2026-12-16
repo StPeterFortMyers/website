@@ -29,4 +29,7 @@ Semantron knows what will be streamed: the Recorder's schedule. Since Semantron 
 ## Notes
 - Built in `app/sitebuild/live.py` (`read`, `streamed`), `pages.py`, `templates/live.html`, `static/site.css` and
   `site.js`.
-- Matching is by start time, not title: the calendar's and the Recorder's titles differ.
+- Matching is by start time, not title: the calendar's and the Recorder's titles differ. One exception (2026-12-15,
+  seen in the first real `status.json`): a stream may carry the next service too, e.g. "Orthros and Divine Liturgy"
+  from 8:15 covers the 9:30 Liturgy. A later service that day, within 3 hours of the stream's start, is kept when
+  its title is in the stream's name.
