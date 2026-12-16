@@ -184,7 +184,7 @@ still there to look at.
 
 **D7.** *(2026-12-15, Fr. Hans through Jason, after D6 went live)* In the list, today should always be at the top,
 with the arrows to go back; and the calendar should reach 24 months ahead.
-- **Done (in review, website #PR):** in the list, this month starts at today; its earlier days are hidden until the
+- **Done (in review, website #72):** in the list, this month starts at today; its earlier days are hidden until the
   back arrow (labelled "Earlier this month" for screen readers) shows them, and the next press turns to the month
   before. Coming back to this month starts at today again. A day chosen in the month view, or a link to an earlier
   day, still shows that day. The month view is unchanged. The calendar reaches 24 months ahead (and 2 back), set in
