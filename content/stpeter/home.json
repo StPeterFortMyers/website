@@ -110,7 +110,9 @@
   "newsletter": {
     "name": "St. Peter News",
     "signup": {
-      "label": "Get it by email",
+      "heading": "Subscribe to the Newsletter",
+      "label": "Subscribe",
+      "footer_label": "Get it by email",
       "url": "http://eepurl.com/hvjMLL",
       "action": "https://stpeterorthodoxchurch.us5.list-manage.com/subscribe/post?u=98c280f556fd91400d7f0f31d&id=a499a44aa7",
       "trap": "b_98c280f556fd91400d7f0f31d_a499a44aa7",

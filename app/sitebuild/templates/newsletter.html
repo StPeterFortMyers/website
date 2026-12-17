@@ -9,11 +9,14 @@
 <section class="sec">
   <div class="wrap">
     {% set su = newsletter.signup or {} %}
+    {% if (su.action or su.url) and su.heading %}
+    <h2 class="sub-head" id="subscribe">{{ su.heading }}</h2>
+    {% endif %}
     {% if su.action %}
     {# Subscribing stays on this page (decision 0063): the script sends the address to the parish's Mailchimp audience,
        which emails a confirmation first, and shows Mailchimp's answer here. Without the script, or if Mailchimp doesn't
        answer, the reader gets the button to Mailchimp's own signup page instead. #}
-    <form class="subscribe" data-action="{{ su.action }}" data-fallback="{{ su.url|href }}" hidden>
+    <form class="subscribe" aria-labelledby="subscribe" data-action="{{ su.action }}" data-fallback="{{ su.url|href }}" hidden>
       <label class="sr-only" for="sub-email">Your email</label>
       <input id="sub-email" name="EMAIL" type="email" autocomplete="email" placeholder="Your email" maxlength="254" required>
       <div class="trap" aria-hidden="true"><input name="{{ su.trap }}" tabindex="-1" value="" autocomplete="off"></div>

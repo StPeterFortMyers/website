@@ -557,6 +557,11 @@ def test_subscribing_to_the_newsletter_stays_on_the_page(cfg):
     for html in (listing, home):
         assert "mc-validate" not in html and "chimpstatic" not in html and "<script src=\"https://" not in html
     assert 'class="subscribe"' not in home                                                      # the form is on one page
+    # Jason, 2026-12-16: a heading over the box, and the button says just Subscribe (the fallback link too)
+    assert '<h2 class="sub-head" id="subscribe">Subscribe to the Newsletter</h2>' in listing
+    assert listing.index('class="sub-head"') < listing.index('class="subscribe"')
+    assert '<button class="btn gold">Subscribe</button>' in listing and ">Subscribe</a>" in listing
+    assert listing.count("Get it by email") == 1 and '>Get it by email</a>\n      </nav>' in listing   # only the footer's
 
 
 def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
