@@ -16,7 +16,15 @@
   {% endif %}
   <section class="sec">
     <div class="wrap narrow">
-      {% if kind == 'newsletter' and (item.parts or {}).email_html %}<div class="as-email">{{ body }}</div>{# 0060 #}
+      {% set pp = item.parts or {} %}
+      {% if kind == 'newsletter' and (pp.pdf_grayscale or pp.pdf_color) %}{# 0065: the Studio's two PDFs #}
+      <p class="notice print-copies">Print this newsletter:
+        {% if pp.pdf_grayscale %}<a href="{{ pp.pdf_grayscale|pic }}">Black and white, for home printers</a>{% if pp.pdf_grayscale|mediasize %} <small>(PDF, {{ pp.pdf_grayscale|mediasize }})</small>{% endif %}{% endif %}
+        {% if pp.pdf_grayscale and pp.pdf_color %} · {% endif %}
+        {% if pp.pdf_color %}<a href="{{ pp.pdf_color|pic }}">Color</a>{% if pp.pdf_color|mediasize %} <small>(PDF, {{ pp.pdf_color|mediasize }})</small>{% endif %}{% endif %}
+      </p>
+      {% endif %}
+      {% if kind == 'newsletter' and pp.email_html %}<div class="as-email">{{ body }}</div>{# 0060 #}
       {% else %}<div class="prose">{{ body }}</div>{% endif %}
       {% if kind == 'newsletter' %}
       <nav class="pager" aria-label="More issues">

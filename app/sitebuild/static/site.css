@@ -655,14 +655,15 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 /* ---------------------------------------------------------------- an issue as the email looks (decision 0060)
    The Church Studio's drawing of the email, its classes renamed em-*. Its look is its own (inline styles); these are
    the email's few rules from its <style> and what keeps the site's own rules off it. */
-.email-issue { margin: 0 calc(-1 * var(--gutter)); padding: 14px 8px 28px; background: #ece3d0; border-radius: 6px; }
+.email-issue { margin: 0 calc(-1 * var(--gutter)); padding: 14px 8px 28px; background: var(--sand); border-radius: 6px; }
 .email-issue table { border-collapse: separate; }
 .email-issue .em-wrap { margin: 0 auto; }
 .email-issue h1, .email-issue h2 { letter-spacing: normal; text-wrap: wrap; }
 .email-issue img { max-width: 100%; }
-.email-issue a { color: #8c1d1d; }
+.email-issue a { color: var(--link); }
+.print-copies { margin-bottom: 1.4rem; }                 /* the issue's two PDFs (decision 0065) */
 .email-issue .em-prose p { margin: 0 0 14px; }
-.email-issue .em-prose a { color: #8c1d1d; }
+.email-issue .em-prose a { color: var(--link); }
 .email-issue .em-prose img { display: block; margin: 10px auto; max-width: 100%; height: auto; }
 .email-issue .em-prose ul { margin: 0 0 14px; padding-left: 22px; }
 .email-issue .em-btn { text-decoration: none; }

@@ -135,8 +135,18 @@ class Pages:
                 return ""
             return links.media(value) if value.startswith(MEDIA) else f"{cfg.root}/assets/{value}"
 
+        def media_size(value: str | None) -> str:
+            """A file's size in stpeter-content's media/ (KiB or MiB), or "" when it isn't there (decision 0065)."""
+            if not value or not value.startswith(MEDIA) or ".." in value:
+                return ""
+            path = Path(cfg.media) / value[len(MEDIA):]
+            if not path.is_file():
+                return ""
+            n = path.stat().st_size
+            return f"{n / 1048576:.1f} MiB" if n >= 1048576 else f"{max(1, round(n / 1024))} KiB"
+
         env.filters.update(
-            inline=links.inline, href=links.url, day=dates.day, pic=picture, excerpt=sanitize.text, duration=podcasts.duration,
+            mediasize=media_size, inline=links.inline, href=links.url, day=dates.day, pic=picture, excerpt=sanitize.text, duration=podcasts.duration,
             filesize=podcasts.size,
             # Semantron decision 0055: ?download=1 asks its host to have the browser save the file, not open it
             saved=lambda url: f"{url}{'&' if '?' in url else '?'}download=1" if url else "",

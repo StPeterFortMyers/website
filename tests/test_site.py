@@ -777,6 +777,32 @@ def test_an_issue_from_the_studio_looks_like_the_email(cfg):
     assert '<div class="prose">' in other and "email-issue" not in other
 
 
+def test_an_issue_offers_its_color_and_grayscale_pdfs(cfg):
+    """Decision 0065 (church-studio 0019): an issue the Studio sent with its two PDFs links to them above the
+    newsletter, with their sizes; an issue without them is unchanged."""
+    content = cfg.data / "content"
+    issue = content / "newsletters" / "st-peter-news-november-24-2026.json"
+    old = json.loads(issue.read_text(encoding="utf-8"))
+    year = cfg.media / "newsletters" / "2026"
+    year.mkdir(parents=True, exist_ok=True)
+    (year / "St-Peter-News-20261124-grayscale.pdf").write_bytes(b"%PDF-1.7\n" + b"0" * 300_000)
+    (year / "St-Peter-News-20261124-color.pdf").write_bytes(b"%PDF-1.7\n" + b"0" * 2_000_000)
+    issue.write_text(json.dumps({**old, "parts": {**old.get("parts", {}),
+                                                  "pdf_color": "/__media__/newsletters/2026/St-Peter-News-20261124-color.pdf",
+                                                  "pdf_grayscale": "/__media__/newsletters/2026/St-Peter-News-20261124-grayscale.pdf"}}),
+                     encoding="utf-8")
+    build.run(cfg, now=NOW)
+    page = (cfg.site / "st-peter-news-november-24-2026" / "index.html").read_text()
+    line = page[page.index('class="notice print-copies"'):]
+    line = line[:line.index("</p>")]
+    assert f'href="{cfg.root}/media/newsletters/2026/St-Peter-News-20261124-grayscale.pdf"' in line
+    assert "Black and white, for home printers" in line and "(PDF, 293 KiB)" in line
+    assert f'href="{cfg.root}/media/newsletters/2026/St-Peter-News-20261124-color.pdf"' in line and "(PDF, 1.9 MiB)" in line
+    assert (cfg.site / "media" / "newsletters" / "2026" / "St-Peter-News-20261124-color.pdf").exists()
+    other = (cfg.site / "st-peter-news-november-17-2026" / "index.html").read_text()
+    assert "print-copies" not in other
+
+
 def test_the_email_cleaner_renames_classes_and_keeps_safe_styles():
     out = sanitize.email('<table class="wrap Pad"><tr><td class="x&quot;y" style="padding:4px;color:#8c1d1d;'
                          'position:absolute" onmouseover="x()">a</td></tr></table><img src="/__media__/a.jpg">',
