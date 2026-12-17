@@ -25,12 +25,13 @@ in the pull request that finishes it, with the date. Newest decisions win over t
         earlier log (2026-12-04 to 06 03:44) imported: 4,667 lines, 100 audio requests.
 - [x] **The first automatic updates** (2026-12-06): Semantron's pings started four publish runs that day (the live
       status around Orthros, the stream ending and the next one set up, the homily), each on the site within minutes.
-- [ ] **Scheduled runs.** GitHub can take a while to start a new repository's scheduled runs: check that runs with
-      event `schedule` appear every 15 minutes.
+- [x] **Scheduled runs** (2026-12-12): GitHub skips most of its own scheduled runs; the Cloudflare clock (decision
+      0059) replaced them as the regular rebuild, and GitHub's schedule stays only as a backup.
 
 ## This month
-- [ ] **Set up the Cloudflare clock** (decision 0059): the token and the Worker, as in
-      `tools/cloudflare-rebuild/README.md`; then check that runs with reason "Cloudflare clock" appear every 15 minutes.
+- [x] **Set up the Cloudflare clock** (decision 0059; checked 2026-12-16): runs with reason "Cloudflare clock
+      (1-56/5 * * * *)" appear every 5 minutes. About 3 in 10 stop because Hostinger is slow to answer the first check
+      (`docs/github-publishing.md`, "When something goes wrong"); watch whether that grows.
 - [ ] **Fr. Hans's first newsletter with Claude**, in `stpeter-content` (its `CLAUDE.md`), on the beta first. Then
       the weekly routine: a draft, his corrections, "publish it".
 - [x] **Remove the old admin** (decision 0051; done 2026-12-12): its code (`app/sitebuild/admin/`, `uploads.py`, its tests), the

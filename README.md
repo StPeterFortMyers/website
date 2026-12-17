@@ -30,14 +30,14 @@ One small Python program builds the whole site as plain files, in one design.
 | `/newsletter/`, `/<issue>/`, `/<page>/` | `stpeter-content` (newsletters, pages, announcements) |
 
 Audio, artwork and transcripts stay at `https://podcasts.semantron.app/stpeter/`. Semantron never changes this
-website; it publishes the data and (from Publisher 4.20) tells GitHub when something changed.
+website; it publishes the data and tells GitHub when something changed (Publisher 4.20, since 2026-12-06).
 
 ## How the live site is updated
 **GitHub builds and publishes it** (decision 0051):
-- every 15 minutes,
+- every 5 minutes, from a Cloudflare clock (decision 0059),
 - when `main` changes,
 - when a newsletter or page is saved in `stpeter-content`,
-- and when Semantron publishes (once 4.20 is installed).
+- and right after Semantron publishes (a new homily, the live status).
 
 A run copies only when something changed: a build identical to the live site ends after reading its sitemap, without
 signing in to the web host. A build much smaller than the live site, or one made without the calendar, the live

@@ -27,6 +27,8 @@ computer being on.
    Analytics (0053). The code and setup are in `tools/cloudflare-rebuild/`.
 
 ## Notes
+- **Changed by 2026-12-16:** the Worker's Cron Trigger runs every 5 minutes (`1-56/5 * * * *`, 288 requests a day),
+  not 15. `tools/cloudflare-rebuild/` and the docs now say so; the decision above is otherwise unchanged.
 - Replaces 0051's "every few hours as a catch-up" and next-steps' "slow the schedule": the clock is the regular
   rhythm.
 - Publishing rules are unchanged: nothing is deleted, and a much smaller build is refused.
