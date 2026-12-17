@@ -959,3 +959,71 @@ def test_the_stylesheet_has_no_stray_braces():
             depth += {"{": 1, "}": -1}.get(ch, 0)
             assert depth >= 0, f"a stray }} near line {n}"
     assert depth == 0
+
+
+def _post_bulletin(cfg, day: str, title: str, status: str = "published", large: bool = False, **more) -> None:
+    """A bulletin as the Church Studio posts it to stpeter-content: its entry, and its PDFs in media/bulletins/."""
+    folder = cfg.data / "media" / "bulletins" / day[:4]
+    folder.mkdir(parents=True, exist_ok=True)
+    entry = {"kind": "bulletin", "date": day, "title": title, "status": status, **more}
+    for key in ("color", "grayscale") + (("large_print",) if large else ()):
+        name = f"St-Peter-Bulletin-{day.replace('-', '')}-{key}.pdf"
+        (folder / name).write_bytes(b"%PDF-1.7\n" + b"x" * 300 * 1024)
+        entry[key] = f"/__media__/bulletins/{day[:4]}/{name}"
+    (cfg.data / "content" / "bulletins").mkdir(parents=True, exist_ok=True)
+    (cfg.data / "content" / "bulletins" / f"{day}.json").write_text(json.dumps(entry), encoding="utf-8")
+
+
+def test_no_bulletin_posted_means_no_bulletins_page_and_no_links(cfg):
+    build.run(cfg, NOW)
+    assert not (cfg.site / "bulletins").exists()
+    for path in ("index.html", "newsletter/index.html", "calendar/index.html"):
+        assert "/bulletins/" not in page(cfg, path)
+
+
+def test_the_bulletins_page_shows_this_week_first_then_the_past_year_by_month(cfg):
+    """Decision 0064: only what Fr. Hans blessed and the Studio posted; this week's soonest first, then the ones
+    before by month, newest first; each with Read, Print and (when sent) Large print, and the files' sizes."""
+    _post_bulletin(cfg, "2026-12-06", "The 27th Sunday after Pentecost", large=True, edition="sunday",
+                   commemorations="St. Nicholas the Wonderworker")
+    _post_bulletin(cfg, "2026-12-25", "The Nativity of Christ", edition="feast")
+    _post_bulletin(cfg, "2026-11-29", "The 26th Sunday after Pentecost")
+    _post_bulletin(cfg, "2026-11-22", "The 25th Sunday after Pentecost")
+    _post_bulletin(cfg, "2026-10-04", "An October Sunday")
+    _post_bulletin(cfg, "2026-12-13", "Not blessed yet", status="draft")
+    _post_bulletin(cfg, "2025-06-01", "Too old to show")
+    (cfg.data / "content" / "bulletins" / "2026-11-15.json").write_text(json.dumps(
+        {"date": "2026-11-15", "title": "Its file is missing", "status": "published",
+         "color": "/__media__/bulletins/2026/nowhere.pdf"}), encoding="utf-8")
+    (cfg.data / "content" / "bulletins" / "2026-11-08.json").write_text(json.dumps(
+        {"date": "2026-11-08", "title": "Reaches outside", "status": "published",
+         "color": "/__media__/bulletins/../../secrets.pdf"}), encoding="utf-8")
+    result = build.run(cfg, NOW)
+    html = page(cfg, "bulletins/index.html")
+    assert "The Sunday bulletin" in html and 'class="kicker">Bulletin<' in html
+    order = [html.index(t) for t in ("The 27th Sunday", "The Nativity of Christ", "November 2026",
+                                     "The 26th Sunday", "The 25th Sunday", "October 2026", "An October Sunday")]
+    assert order == sorted(order)
+    assert "<b>This Sunday</b>" in html and "St. Nicholas the Wonderworker" in html and "Feast edition" in html
+    assert 'href="/stpeter-beta/media/bulletins/2026/St-Peter-Bulletin-20261206-color.pdf"' in html
+    assert ">Read <small>PDF · 300 KiB</small>" in html and ">Print <small>" in html and ">Large print <small>" in html
+    for gone in ("Not blessed yet", "Too old to show", "Its file is missing", "Reaches outside", "secrets"):
+        assert gone not in html
+    said = " ".join(result["problems"])
+    assert "2026-11-15" in said and "2026-11-08" in said
+    assert (cfg.site / "media/bulletins/2026/St-Peter-Bulletin-20261206-grayscale.pdf").is_file()
+    assert "https://batt.org/stpeter-beta/bulletins/" not in page(cfg, "robots.txt")   # noindex: no sitemap, as before
+    # reaching it (point 6): the home page while this Sunday's is posted, the Newsletter and Calendar pages
+    home = page(cfg, "index.html")
+    assert "This Sunday's bulletin</b> The 27th Sunday after Pentecost" in home
+    assert 'href="/stpeter-beta/bulletins/"' in home
+    assert 'href="/stpeter-beta/bulletins/"' in page(cfg, "newsletter/index.html")
+    assert 'href="/stpeter-beta/bulletins/"' in page(cfg, "calendar/index.html")
+    assert json.loads(page(cfg, "build.json"))["bulletins"] == 5
+
+
+def test_the_home_page_names_only_this_sundays_bulletin(cfg):
+    _post_bulletin(cfg, "2026-11-29", "Last Sunday's")
+    build.run(cfg, NOW)
+    assert "bulletin</b>" not in page(cfg, "index.html")
+    assert "This week&#39;s bulletin isn&#39;t posted yet." in page(cfg, "bulletins/index.html")

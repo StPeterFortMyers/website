@@ -3,6 +3,8 @@
     newsletters/<slug>.json   an issue: title, date, status and its parts (or, for an issue kept as one piece, html)
     announcements/<id>.json   an announcement, shown in issues (and on the home page) between two dates
     pages/<slug>.json         a parish page (Our Story, Worship, …)
+    bulletins/<YYYY-MM-DD>.json  a Sunday bulletin the Church Studio posted once Fr. Hans blessed it: read only here
+                              (decision 0064); its PDFs are in media/bulletins/<year>/
     settings.json             the home page basics that change now and then (Sunday times, notes, pictures)
 
 Every write goes to a temporary file first and is then renamed, so a reader never sees half a file.
@@ -17,10 +19,10 @@ import time
 from datetime import date
 from pathlib import Path
 
-KINDS = ("newsletters", "announcements", "pages")
+KINDS = ("newsletters", "announcements", "pages", "bulletins")
 MEDIA = "/__media__/"                           # how an uploaded picture is written inside stored text
 _KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")
-_SORT = {"newsletters": "date", "announcements": "show_from", "pages": "title"}
+_SORT = {"newsletters": "date", "announcements": "show_from", "pages": "title", "bulletins": "date"}
 
 
 def write_json(path: Path, obj: object, private: bool = False) -> None:

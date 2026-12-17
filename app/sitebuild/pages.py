@@ -62,6 +62,28 @@ def episode_schema(show: podcasts.Show, ep: podcasts.Episode, page: str, show_pa
     return found
 
 
+def kib(n: int) -> str:
+    """A file's size in binary units, as the parish writes them: 240 KiB, 1.3 MiB (decision 0064)."""
+    if not n:
+        return ""
+    if n < 1024 * 1024:
+        return f"{max(1, round(n / 1024))} KiB"
+    return f"{n / 1024 / 1024:.1f} MiB"
+
+
+def next_sunday(today: date) -> date:
+    """Today, on a Sunday; otherwise the coming Sunday."""
+    return today + timedelta(days=(6 - today.weekday()) % 7)
+
+
+def bulletin_weeks(bulletins: list[dict], today: date) -> tuple[list[dict], list[tuple[str, list[dict]]]]:
+    """Decision 0064: the bulletins dated today or later, soonest first, and the ones before, newest first by month."""
+    coming = sorted((b for b in bulletins if b["date"] >= today.isoformat()), key=lambda b: b["date"])
+    past = [b for b in bulletins if b["date"] < today.isoformat()]          # already newest first
+    months = [(name, list(group)) for name, group in groupby(past, lambda b: f"{date.fromisoformat(b['date']):%B %Y}")]
+    return coming, months
+
+
 def month_grids(days: list, today: date, reach: int, back: int = 0) -> list[tuple[str, list[list[dict]]]]:
     """The Calendar page's month view: each month from `back` months before this one to the end of the calendar's
     reach (counted from today), as weeks of
@@ -137,7 +159,7 @@ class Pages:
 
         env.filters.update(
             inline=links.inline, href=links.url, day=dates.day, pic=picture, excerpt=sanitize.text, duration=podcasts.duration,
-            filesize=podcasts.size,
+            filesize=podcasts.size, kib=kib,
             # Semantron decision 0055: ?download=1 asks its host to have the browser save the file, not open it
             saved=lambda url: f"{url}{'&' if '?' in url else '?'}download=1" if url else "",
             rich=lambda v: Markup(links.media(sanitize.html(v))),
@@ -155,7 +177,8 @@ class Pages:
         beacon = token if re.fullmatch(r"[0-9a-f]{32}", token) and not cfg.noindex else ""
         env.globals.update(beacon=beacon,
             root=cfg.root, site_url=cfg.url, noindex=cfg.noindex, version=__version__, v=asset_version(),
-            today=site.today, exists=links.exists, heads=content.get("heads", {}),
+            today=site.today, sunday=next_sunday(site.today).isoformat(), has_bulletins=bool(site.bulletins),
+            exists=links.exists, heads=content.get("heads", {}),
             newsletter=content.get("newsletter", {}), mark=picture(chrome.get("mark")),
             chrome=chrome, on_air=site.live.state == "live" and site.live.featured is not None,
             og_image=cfg.url.removesuffix(cfg.root) + picture(content.get("home", {}).get("hero", {}).get("image")))
@@ -167,7 +190,9 @@ class Pages:
         latest = next(((s, s.episodes[0]) for s in site.shows if s.episodes), None)
         shared = {"h": home, "week": site.week, "live": site.live, "latest": latest}
 
-        yield "index.html", page("home.html", "/", "home", notices=site.notices,
+        sunday = next_sunday(site.today).isoformat()
+        this_sunday = next((b for b in site.bulletins if b["date"] == sunday), None)
+        yield "index.html", page("home.html", "/", "home", notices=site.notices, this_sunday=this_sunday,
                                  sections=home.get("sections") or HOME_SECTIONS, **shared)
         for slug, own in site.own.items():
             yield f"{slug}/index.html", page("sections.html", f"/{slug}/", slug, pg=own, **shared)
@@ -228,6 +253,9 @@ class Pages:
                 yield f"{issue['slug']}/index.html", self.article(
                     issue, "newsletter", bodies[i], newer=site.issues[i - 1] if i else None,
                     older=site.issues[i + 1] if i + 1 < len(site.issues) else None)
+        if site.bulletins:
+            coming, past = bulletin_weeks(site.bulletins, site.today)
+            yield "bulletins/index.html", page("bulletins.html", "/bulletins/", "bulletins", coming=coming, past=past)
         for slug, parish_page in site.pages.items():
             yield f"{slug}/index.html", self.article(parish_page, "page")
         yield "404.html", page("404.html", "/404.html", "")

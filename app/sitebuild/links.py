@@ -1,6 +1,6 @@
 """Addresses on the site.
 
-The parish's words name pages by what they are, not where they live: "@home", "@calendar", "@newsletter",
+The parish's words name pages by what they are, not where they live: "@home", "@calendar", "@newsletter", "@bulletins",
 "@podcasts", "@live", "@give", "@contact", "@show:<slug>", "@page:<slug>" (with an optional "#part"), "#part" of the home page, or a
 full address. Text may use **bold** and [label](link); everything else in it is escaped.
 """
@@ -15,7 +15,7 @@ from markupsafe import Markup
 from .store import MEDIA
 
 _INLINE = re.compile(r"\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)")
-_FIXED = {"": "/", "@home": "/", "@calendar": "/calendar/", "@newsletter": "/newsletter/", "@podcasts": "/podcasts/",
+_FIXED = {"": "/", "@home": "/", "@calendar": "/calendar/", "@newsletter": "/newsletter/", "@bulletins": "/bulletins/", "@podcasts": "/podcasts/",
           "@live": "/podcasts/live/", "@give": "/give/", "@contact": "/contact/"}
 _OUTSIDE = ("https://", "http://", "tel:", "sms:", "mailto:")
 

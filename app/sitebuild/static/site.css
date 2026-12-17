@@ -476,6 +476,13 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .eps h3, .issues h3 { margin: .1em 0 .3em; }
 .eps p, .issues p { margin: 0; }
 .issues .hit { margin-top: .5rem; padding-left: .8rem; border-left: 2px solid var(--gold); color: var(--muted); font-size: var(--small); }
+/* bulletins (decision 0064): the same boxes as the newsletter's issues, with their files under the title */
+.bulletins + .month, .bulletins + h2 { margin-top: 2.5rem; }
+.bulletins .bul-saints { color: var(--muted); font-style: italic; }
+.bulletins .actions { margin-top: .9rem; }
+.bulletins .btn small { font-weight: 400; opacity: .8; }
+.bulletins .bul-files { margin-top: .5rem; }
+.bulletins .bul-files small { color: var(--muted); }
 .issues .hit mark { background: rgba(227, 197, 127, .45); color: var(--ink); }
 .play { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--gilt); box-shadow: var(--shadow); color: var(--navy); cursor: pointer; }
 .play { transition: transform .15s; }

@@ -8,6 +8,7 @@ timezone = "America/New_York"
 time_format = "12h"                          # how times read on the website: "12h" (9:30 am) or "24h" (09:30)
 noindex = true                               # a beta: keep search engines away
 newsletter_months = 12                       # older issues stay in stpeter-content but leave the website
+bulletin_months = 12                         # the same for past Sunday bulletins (decision 0064)
 content = "/work/content"
 out = "/work/out"
 parish_content = "/work/parish"              # newsletters and pages: the stpeter-content clone, mounted here (0051)

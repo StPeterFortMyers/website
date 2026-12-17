@@ -20,10 +20,14 @@
       <button class="view" type="button" data-view="month" aria-pressed="false">Month</button>
     </div>
     {% endif %}
-    {% if ics.startswith('https://') %}
+    {% if ics.startswith('https://') or has_bulletins %}
     <p class="actions">
+      {% if ics.startswith('https://') %}
       <a class="btn gold" href="webcal://{{ ics[8:] }}">Add to your calendar</a>
       <button class="btn ghost" type="button" data-copy="{{ ics }}">Copy the calendar address</button>
+      {% endif %}
+      {# Decision 0064 #}
+      {% if has_bulletins %}<a class="btn ghost" href="{{ '@bulletins'|href }}">Sunday bulletins</a>{% endif %}
     </p>
     {% endif %}
     </div>

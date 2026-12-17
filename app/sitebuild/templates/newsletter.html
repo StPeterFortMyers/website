@@ -24,6 +24,9 @@
     {% if su.url %}
     <p class="actions sub-link"><a class="btn gold" href="{{ su.url|href }}" rel="noopener">{{ su.label }}</a></p>
     {% endif %}
+    {% if has_bulletins %}
+    <p class="note">{{ head.bulletins_line or 'The bulletin for each Sunday’s Divine Liturgy is on its own page:' }} <a class="more" href="{{ '@bulletins'|href }}">Sunday bulletins</a></p>
+    {% endif %}
     <div class="sec-row">
       <h2>{{ head.list_heading or 'Every issue' }} <span class="count">{{ issues|length }}</span></h2>
       <input class="search" type="search" placeholder="Search every issue" aria-label="Search every issue of the newsletter" data-filter="issues" data-index="{{ root }}/newsletter/search.json">

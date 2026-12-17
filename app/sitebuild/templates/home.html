@@ -41,11 +41,15 @@
   </div>
 </section>
 
-{% if notices or (live.state == 'live' and live.featured) %}
+{% if notices or this_sunday or (live.state == 'live' and live.featured) %}
 <section class="notices" aria-label="Parish news">
   <div class="wrap">
     {% if live.state == 'live' and live.featured %}
     <p class="notice now"><b>Live now</b> {{ live.featured.title }} <a href="{{ '@live'|href }}">Watch</a></p>
+    {% endif %}
+    {% if this_sunday %}
+    {# Decision 0064: while this Sunday's bulletin is posted #}
+    <p class="notice"><b>{{ 'Today' if this_sunday.date == today|isodate else 'This Sunday' }}'s bulletin</b> {{ this_sunday.title }} <a href="{{ this_sunday.files[0].url }}" rel="noopener">Read it</a> · <a href="{{ '@bulletins'|href }}">All bulletins</a></p>
     {% endif %}
     {% for n in notices %}
     <p class="notice"><b>{{ n.title }}</b> {{ n.summary }} <a href="{{ '@newsletter'|href }}">More in the newsletter</a></p>
