@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# An issue's printable format (decision 0066): the Studio's grayscale layout of the newsletter (parts.print_html).
+   On screen: the band, a Print button and printer tips. On paper: only the newsletter, on Letter pages. #}
+{% block title %}{{ item.title }}, printable format · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ item.title }}, laid out for black-and-white home printers.{% endblock %}
+{% block main %}
+<article class="print-page">
+  {% call band(newsletter.name, 'Printable format', kicker_url='@newsletter'|href) %}
+  <p class="meta"><a href="{{ root }}/{{ item.slug }}/">{{ item.title }}</a> · <time datetime="{{ item.date|isodate }}">{{ item.date|longdate }}</time></p>
+  {% endcall %}
+  <section class="sec">
+    <div class="wrap narrow">
+      <div class="notice print-help">
+        <p class="print-actions">
+          <button class="btn" type="button" data-print hidden>Print this newsletter</button>
+          <a href="{{ root }}/{{ item.slug }}/">Back to the newsletter</a>
+        </p>
+        <h2>Printer settings</h2>
+        <p>This page is laid out for black-and-white home printers. In your printer window, choose:</p>
+        <ul>
+          <li><strong>Paper:</strong> Letter, portrait. The page asks for these.</li>
+          <li><strong>Color:</strong> Black and white (some printers say Grayscale or Monochrome).</li>
+          <li><strong>Scale</strong> and <strong>Margins:</strong> Default.</li>
+          <li><strong>Headers and footers:</strong> off, so the date and web address aren't printed on each page.</li>
+          <li><strong>Background graphics:</strong> off; nothing here needs them.</li>
+          <li><strong>Two-sided:</strong> on both sides, flip on the long edge, to save paper.</li>
+        </ul>
+        <p class="meta">In Chrome or Edge, most of these are under <i>More settings</i>; in Safari, under <i>Show Details</i>. On a phone: Share, then Print. No Print button? Press Ctrl+P (⌘P on a Mac).</p>
+      </div>
+      <div class="print-issue">{{ item.parts.print_html|email }}</div>
+    </div>
+  </section>
+</article>
+{% endblock %}

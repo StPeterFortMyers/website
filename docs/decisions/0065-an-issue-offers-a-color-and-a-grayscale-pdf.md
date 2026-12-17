@@ -1,6 +1,6 @@
 # 0065. An issue's page offers its color PDF and a grayscale PDF for printing
 
-- **Status:** Proposed (Jason, 2026-12-16, at Fr. Hans's request; for Paul)
+- **Status:** Superseded by 0066 for the PDFs (a printable page instead); point 4, the banners' gradient, stands
 - **Date:** 2026-12-16
 - **Builds on:**
   - 0060 (an issue from the Church Studio looks like the email);

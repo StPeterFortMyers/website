@@ -29,6 +29,12 @@
     });
   }
 
+  // an issue's printable format (decision 0066): the Print button opens the browser's own print window
+  for (const button of $$("[data-print]")) {
+    button.hidden = false;
+    button.addEventListener("click", () => window.print());
+  }
+
   // photographs: a [data-zoom] link opens its picture large; arrows move between them, Esc or a click closes
   const zooms = $$("[data-zoom]");
   if (zooms.length) {

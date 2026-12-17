@@ -661,7 +661,34 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 .email-issue h1, .email-issue h2 { letter-spacing: normal; text-wrap: wrap; }
 .email-issue img { max-width: 100%; }
 .email-issue a { color: var(--link); }
-.print-copies { margin-bottom: 1.4rem; }                 /* the issue's two PDFs (decision 0065) */
+.print-copies { margin-bottom: 1.4rem; }                 /* "See the printable format" (decision 0066) */
+
+/* ---------------------------------------------------------------- an issue's printable format (decision 0066)
+   The Church Studio's grayscale layout (parts.print_html, classes renamed em-*). On screen: a white sheet on the
+   page, under the Print button and the printer tips. On paper: only the sheet, on Letter pages. */
+.print-help { margin-bottom: 2rem; }
+.print-help h2 { margin: .6rem 0 .4rem; font-size: var(--h3); font-weight: 700; }
+.print-help ul { margin: 0 0 .8rem; padding-left: 1.2rem; }
+.print-help li { margin-bottom: .25rem; }
+.print-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
+.print-issue { margin: 0 calc(-1 * var(--gutter)); padding: 24px 8px; background: #fff; border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); }
+.print-issue table { border-collapse: separate; }
+.print-issue .em-wrap { margin: 0 auto; }
+.print-issue h1, .print-issue h2 { letter-spacing: normal; text-wrap: wrap; }
+.print-issue img { max-width: 100%; filter: grayscale(1) brightness(1.06); }     /* the pictures, as they will print */
+.print-issue a { color: #000; }
+.print-issue td[width="90"] { width: 90px; } .print-issue td[width="70"] { width: 70px; } .print-issue td[width="50"] { width: 50px; }
+@page newsletter { size: letter portrait; margin: 0.5in; }
+@media print {
+  .print-page { page: newsletter; }
+  .print-page .band, .print-help { display: none !important; }
+  .print-page .sec, .print-page .wrap { padding: 0; margin: 0; max-width: none; }
+  .print-issue { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .print-issue .em-wrap { width: 100% !important; max-width: none !important; }
+  .print-issue .em-pad tr, .print-issue img, .print-issue li, .print-issue .em-prose p { break-inside: avoid; }
+  .print-issue h2, .print-issue .em-lbl { break-after: avoid; }
+  .print-issue a { text-decoration: none; }
+}
 .email-issue .em-prose p { margin: 0 0 14px; }
 .email-issue .em-prose a { color: var(--link); }
 .email-issue .em-prose img { display: block; margin: 10px auto; max-width: 100%; height: auto; }
