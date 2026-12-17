@@ -682,6 +682,7 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 
 
 /* ---------- the newsletter's subscribe form, just under the band like the Calendar's buttons (0063) ---------- */
+.sub-head { margin: 0 0 .8rem; }                         /* "Subscribe to the Newsletter", the size of "Every issue" */
 .subscribe { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 36rem; margin: 0 0 2.4rem; }
 .sec .sub-link { margin: 0 0 2.4rem; }
 .subscribe input[type=email] { flex: 1 1 15rem; min-height: 44px; padding: .6em 1.1em; border: 1px solid var(--rule); border-radius: 999px;
