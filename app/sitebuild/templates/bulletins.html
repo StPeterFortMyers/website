@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# Decision 0064: the Sunday bulletins Fr. Hans blessed and the Church Studio posted. This week's first, soonest
+   first; then the past year's, newest first by month. The same band, boxes and buttons as every page. #}
+{% set head = heads.bulletins or {} %}
+{% block title %}{{ head.kicker or 'Bulletin' }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% macro files(b, buttons) %}
+{% if buttons %}
+<p class="actions">
+  {% for f in b.files %}
+  <a class="btn {{ 'gold' if loop.first else 'ghost' }}" href="{{ f.url }}" rel="noopener">{{ f.label }} <small>PDF · {{ f.bytes|kib }}</small></a>
+  {% endfor %}
+</p>
+{% else %}
+<p class="bul-files">
+  {% for f in b.files %}<a href="{{ f.url }}" rel="noopener">{{ f.label }}</a> <small>PDF · {{ f.bytes|kib }}</small>{% if not loop.last %} · {% endif %}{% endfor %}
+</p>
+{% endif %}
+{% endmacro %}
+{% macro item(b, buttons=false) %}
+<li>
+  <p class="meta">
+    {% if b.date == today|isodate %}<b>Today</b> · {% elif b.date == sunday %}<b>This Sunday</b> · {% endif %}
+    <time datetime="{{ b.date }}">{{ b.date|longdate }}</time>
+    {% if b.edition == 'feast' %} · Feast edition{% elif b.edition == 'holy-week' %} · Holy Week schedule{% endif %}
+  </p>
+  <h3>{{ b.title }}</h3>
+  {% if b.commemorations %}<p class="bul-saints">{{ b.commemorations }}</p>{% endif %}
+  {{ files(b, buttons) }}
+</li>
+{% endmacro %}
+{% block main %}
+{{ band(head.kicker or 'Bulletin', head.heading or 'The Sunday bulletin', head.lead) }}
+<section class="sec">
+  <div class="wrap narrow">
+    <h2 class="month">{{ head.coming_heading or 'This week' }}</h2>
+    {% if coming %}
+    <ol class="issues bulletins">
+      {% for b in coming %}{{ item(b, true) }}{% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty">{{ head.none_yet or "This week's bulletin isn't posted yet." }}</p>
+    {% endif %}
+    {% for month, found in past %}
+    <h2 class="month">{{ month }}</h2>
+    <ol class="issues bulletins">
+      {% for b in found %}{{ item(b) }}{% endfor %}
+    </ol>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

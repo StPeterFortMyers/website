@@ -1,6 +1,7 @@
 # 0064. A Bulletins page: this week's bulletins and the ones before
 
-- **Status:** Accepted (2026-12-16; merged in PR #87)
+- **Status:** Accepted (2026-12-16; merged in PR #87). Built 2026-12-16: the page, its links and the
+  `bulletins` kind; large print shows once the Studio sends it.
 - **Date:** 2026-12-16
 - **Builds on:**
   - 0051 (the site is built from `stpeter-content`);

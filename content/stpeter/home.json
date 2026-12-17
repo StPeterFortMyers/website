@@ -146,6 +146,14 @@
       "lead": "Each week: the saints we remember, the services ahead, and what's happening in the parish. The past year's issues are here.",
       "description": "The weekly newsletter of St. Peter the Apostle Orthodox Church: the saint of the day, the week's services and parish news."
     },
+    "bulletins": {
+      "kicker": "Bulletin",
+      "heading": "The Sunday bulletin",
+      "lead": "What you need for each Sunday's Divine Liturgy, with the week's announcements. Read it before you come, or print your own.",
+      "description": "The Sunday bulletins of St. Peter the Apostle Orthodox Church: this week's and the past year's, to read or print.",
+      "coming_heading": "This week",
+      "none_yet": "This week's bulletin isn't posted yet."
+    },
     "page": {
       "kicker": "About St. Peter",
       "url": "@page:about"

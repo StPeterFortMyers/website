@@ -5,6 +5,7 @@
     /podcasts/                 every show; /podcasts/<show>/ and /podcasts/<show>/<episode>/ keep the Publisher's paths
     /podcasts/live/            the live stream (the Publisher's status.json) and the coming services
     /newsletter/               every issue of the past year, newest first
+    /bulletins/                this week's Sunday bulletins, then the past year's (decision 0064), once one is posted
     /give/, /contact/          giving and reaching the parish (home.json)
     /<slug>/                   each newsletter issue and parish page
 
@@ -29,12 +30,15 @@ from . import __version__, live, pages, podcasts, schedule
 from .config import Config
 from .fetch import Fetcher
 from .links import Links
-from .store import Store
+from .store import MEDIA, Store
 
 _KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")  # a page's or issue's address (as the store checks its file names)
 _ADDRESS = re.compile(r"[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")   # a path on the site, for home.json moved
+_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+_PDF = re.compile(r"/__media__/bulletins/[A-Za-z0-9][A-Za-z0-9._/-]*\.pdf")      # a bulletin's file, as the Studio names it
+EDITIONS = ("sunday", "feast", "holy-week")    # church-studio decision 0018
 OPTIONAL = ("give", "contact")                 # pages that exist once home.json has their words
-RESERVED = {"podcasts", "newsletter", "calendar", "assets", "media", "feeds", "live", *OPTIONAL}
+RESERVED = {"podcasts", "newsletter", "bulletins", "calendar", "assets", "media", "feeds", "live", *OPTIONAL}
 
 
 class Site:
@@ -64,6 +68,7 @@ class Site:
                 self.fetcher.problems.append(f"home.json moved: {old!r} → {new!r} may only use small letters, "
                                              "numbers, dashes and slashes; left out")
         self.notices: list[dict] = []            # announcements for the home page
+        self.bulletins: list[dict] = []          # bulletins on the website, newest first (decision 0064)
         self.shows: list[podcasts.Show] = []
         self.live = live.Live()
         self.days: list[schedule.Day] = []       # the calendar's days, from the first of this month
@@ -142,6 +147,7 @@ class Site:
             else:
                 self.retired.append(issue["slug"])
         self.notices = self.store.current_announcements(self.today, home_only=True)
+        self.bulletins = self._bulletins()
 
         def title_of(video_id: str) -> str:      # from YouTube's public oEmbed: no key, no cookie
             found = fetcher.json("https://www.youtube.com/oembed?format=json&url="
@@ -161,6 +167,42 @@ class Site:
             found = schedule.events(ics, first, reach, cfg.tz)
             self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
                                         (first.date(), first.date() + timedelta(days=reach - 1)))
+
+    def _bulletins(self) -> list[dict]:
+        """Decision 0064: the bulletins Fr. Hans blessed and the Studio posted (status "published"), from this week
+        back to bulletin_months ago, newest first. Each keeps only the files that are really in media/, with their
+        sizes; one with no file at all is left out and reported."""
+        cutoff = (self.today.replace(day=1) - relativedelta(months=max(1, self.cfg.bulletin_months))).isoformat()
+        found = []
+        for entry in self.store.all("bulletins"):
+            day = entry.get("date") if isinstance(entry.get("date"), str) else ""
+            if entry.get("status") != "published" or not _DAY.fullmatch(day) or day < cutoff:
+                continue
+            files = []
+            for key, label in (("color", "Read"), ("grayscale", "Print"), ("large_print", "Large print")):
+                value = entry.get(key)
+                if not value:
+                    continue
+                path = self._media_file(value)
+                if path is None:
+                    self.fetcher.problems.append(f"bulletin {day}: its {key} file {value!r} isn't in media/; left out")
+                    continue
+                files.append({"kind": key, "label": label, "url": self.links.media(value), "bytes": path.stat().st_size})
+            if not files:
+                self.fetcher.problems.append(f"bulletin {day}: none of its PDFs are in media/; left off the website")
+                continue
+            found.append({"date": day, "title": str(entry.get("title") or "").strip() or "Sunday bulletin",
+                          "commemorations": str(entry.get("commemorations") or "").strip(),
+                          "edition": entry.get("edition") if entry.get("edition") in EDITIONS else "sunday",
+                          "files": files})
+        return found
+
+    def _media_file(self, value: object) -> Path | None:
+        """The PDF a bulletin names (/__media__/bulletins/…pdf), when it is a plain path inside media/ and there."""
+        if not isinstance(value, str) or not _PDF.fullmatch(value) or ".." in value:
+            return None
+        path = self.cfg.media / value.removeprefix(MEDIA)
+        return path if path.is_file() else None
 
     def transcript(self, episode: podcasts.Episode) -> list[str]:
         vtt = self.fetcher.text(episode.transcript, max_age=7 * 86400)
@@ -185,7 +227,7 @@ def run(cfg: Config, now: datetime | None = None) -> dict:
             paths.append(path)
         report = {"version": __version__, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                   "pages": len(paths), "shows": [{"title": s.title, "episodes": len(s.episodes)} for s in site.shows],
-                  "newsletters": len(site.issues), "parish_pages": len(site.pages),
+                  "newsletters": len(site.issues), "bulletins": len(site.bulletins), "parish_pages": len(site.pages),
                   "problems": site.fetcher.problems}
         _add_files(site, staging, paths, report)
         stamp = fingerprint(staging)

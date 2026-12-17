@@ -33,6 +33,7 @@ class Config:
     time_format: str = "12h"                    # "12h" (9:30 am) or "24h" (09:30)
     noindex: bool = True                        # a beta: keep search engines away
     newsletter_months: int = 12                 # older issues stay in stpeter-content but leave the website
+    bulletin_months: int = 12                   # the same for past bulletins (decision 0064)
     publish_host: str = ""
     publish_port: int = 22
     publish_user: str = ""
@@ -92,6 +93,7 @@ def load(path: Path | None = None) -> Config:
         time_format=site.get("time_format", "12h"),
         noindex=bool(site.get("noindex", True)),
         newsletter_months=int(site.get("newsletter_months", 12)),
+        bulletin_months=int(site.get("bulletin_months", 12)),
         publish_host=pub.get("host", ""),
         publish_port=int(pub.get("port", 22)),
         publish_user=pub.get("user", ""),
