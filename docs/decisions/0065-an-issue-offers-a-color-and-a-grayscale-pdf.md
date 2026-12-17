@@ -28,7 +28,9 @@ line saying that a black-and-white copy for home printers is on the website. It 
    linked from nowhere until it is published.
 3. **The email's frame in the site's colors.** The ground around the email's drawing (`.email-issue`) becomes the
    site's sand (`--sand`), and its links the site's blue (`--link`), matching church-studio 0019. The drawing keeps
-   its own inline colors, which the Studio now sets in the site's palette.
+   its own inline colors, which the Studio now sets in the site's palette, with the site's blue banners.
+4. **The banners' gradient is kept.** `sanitize.email` now allows `background-image`, so the Studio's banners keep
+   the site's navy-to-blue gradient. A gradient loads nothing; anything with `url(` is still removed, as before.
 
 ## Notes
 - The PDFs reach the site with the rest of `media/` (`build.py` copies it whole); nothing new is needed to publish.

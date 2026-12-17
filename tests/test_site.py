@@ -803,6 +803,15 @@ def test_an_issue_offers_its_color_and_grayscale_pdfs(cfg):
     assert "print-copies" not in other
 
 
+def test_the_email_cleaner_keeps_the_banners_gradient_but_never_a_picture():
+    """Decision 0065: the Studio's blue banners are a gradient (church-studio 0019); a gradient loads nothing, url() still goes."""
+    from sitebuild import sanitize
+    ok = sanitize.email('<table><tr><td style="background-color:#102a56;background-image:linear-gradient(135deg,#0a1a38,#102a56 55%,#173d78)">x</td></tr></table>')
+    assert "linear-gradient(135deg" in ok and "#102a56" in ok
+    bad = sanitize.email('<table><tr><td style="background-image:url(https://x.test/t.png)">x</td></tr></table>')
+    assert "url(" not in bad
+
+
 def test_the_email_cleaner_renames_classes_and_keeps_safe_styles():
     out = sanitize.email('<table class="wrap Pad"><tr><td class="x&quot;y" style="padding:4px;color:#8c1d1d;'
                          'position:absolute" onmouseover="x()">a</td></tr></table><img src="/__media__/a.jpg">',
