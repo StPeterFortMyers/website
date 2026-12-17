@@ -22,7 +22,7 @@ line saying that a black-and-white copy for home printers is on the website. It 
 1. **An issue's page offers the two PDFs** when the Studio sent them. A line above the newsletter reads "Print this
    newsletter:" and links to the black-and-white copy (for home printers) and the color copy, each with its size
    in KiB or MiB. The line uses the site's usual notice style (gold band on the left), so the page keeps Fr. Hans's
-   consistency rule. Without the PDFs (imported issues, and issues made before church-studio 1.15.0) nothing
+   consistency rule. Without the PDFs (imported issues, and issues made before church-studio 1.16.0) nothing
    changes.
 2. **Only what `stpeter-content` holds.** The website writes no PDF. A draft issue has no page, so its PDFs are
    linked from nowhere until it is published.
