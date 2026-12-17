@@ -17,12 +17,8 @@
   <section class="sec">
     <div class="wrap narrow">
       {% set pp = item.parts or {} %}
-      {% if kind == 'newsletter' and (pp.pdf_grayscale or pp.pdf_color) %}{# 0065: the Studio's two PDFs #}
-      <p class="notice print-copies">Print this newsletter:
-        {% if pp.pdf_grayscale %}<a href="{{ pp.pdf_grayscale|pic }}">Black and white, for home printers</a>{% if pp.pdf_grayscale|mediasize %} <small>(PDF, {{ pp.pdf_grayscale|mediasize }})</small>{% endif %}{% endif %}
-        {% if pp.pdf_grayscale and pp.pdf_color %} · {% endif %}
-        {% if pp.pdf_color %}<a href="{{ pp.pdf_color|pic }}">Color</a>{% if pp.pdf_color|mediasize %} <small>(PDF, {{ pp.pdf_color|mediasize }})</small>{% endif %}{% endif %}
-      </p>
+      {% if kind == 'newsletter' and pp.print_html %}{# 0066: its printable format #}
+      <p class="notice print-copies">Printing at home? <a href="{{ root }}/{{ item.slug }}/print/">See the printable format</a>, made for black-and-white home printers.</p>
       {% endif %}
       {% if kind == 'newsletter' and pp.email_html %}<div class="as-email">{{ body }}</div>{# 0060 #}
       {% else %}<div class="prose">{{ body }}</div>{% endif %}

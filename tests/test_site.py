@@ -782,30 +782,35 @@ def test_an_issue_from_the_studio_looks_like_the_email(cfg):
     assert '<div class="prose">' in other and "email-issue" not in other
 
 
-def test_an_issue_offers_its_color_and_grayscale_pdfs(cfg):
-    """Decision 0065 (church-studio 0019): an issue the Studio sent with its two PDFs links to them above the
-    newsletter, with their sizes; an issue without them is unchanged."""
+def test_an_issue_has_a_printable_page_with_a_print_button_and_printer_tips(cfg):
+    """Decision 0066 (church-studio 0020): an issue the Studio sent with its printable format gets a print page,
+    linked from the issue's page; on paper only the newsletter prints, on Letter pages. Without it, nothing changes."""
     content = cfg.data / "content"
     issue = content / "newsletters" / "st-peter-news-november-24-2026.json"
     old = json.loads(issue.read_text(encoding="utf-8"))
-    year = cfg.media / "newsletters" / "2026"
-    year.mkdir(parents=True, exist_ok=True)
-    (year / "St-Peter-News-20261124-grayscale.pdf").write_bytes(b"%PDF-1.7\n" + b"0" * 300_000)
-    (year / "St-Peter-News-20261124-color.pdf").write_bytes(b"%PDF-1.7\n" + b"0" * 2_000_000)
-    issue.write_text(json.dumps({**old, "parts": {**old.get("parts", {}),
-                                                  "pdf_color": "/__media__/newsletters/2026/St-Peter-News-20261124-color.pdf",
-                                                  "pdf_grayscale": "/__media__/newsletters/2026/St-Peter-News-20261124-grayscale.pdf"}}),
-                     encoding="utf-8")
+    drawing = ('<table class="wrap" width="640"><tr><td class="pad"><p class="lbl" style="color:#3a3a3a">Living the week</p>'
+               '<h2 style="color:#000000">Each day\'s feast</h2><img src="/__media__/design/cross-gold.png" alt="">'
+               '<script>alert(1)</script></td></tr></table>')
+    issue.write_text(json.dumps({**old, "parts": {**old.get("parts", {}), "print_html": drawing}}), encoding="utf-8")
     build.run(cfg, now=NOW)
-    page = (cfg.site / "st-peter-news-november-24-2026" / "index.html").read_text()
-    line = page[page.index('class="notice print-copies"'):]
-    line = line[:line.index("</p>")]
-    assert f'href="{cfg.root}/media/newsletters/2026/St-Peter-News-20261124-grayscale.pdf"' in line
-    assert "Black and white, for home printers" in line and "(PDF, 293 KiB)" in line
-    assert f'href="{cfg.root}/media/newsletters/2026/St-Peter-News-20261124-color.pdf"' in line and "(PDF, 1.9 MiB)" in line
-    assert (cfg.site / "media" / "newsletters" / "2026" / "St-Peter-News-20261124-color.pdf").exists()
-    other = (cfg.site / "st-peter-news-november-17-2026" / "index.html").read_text()
-    assert "print-copies" not in other
+    page = (cfg.site / "st-peter-news-november-24-2026" / "print" / "index.html").read_text()
+    sheet = page[page.index('<div class="print-issue">'):]
+    assert 'class="em-wrap"' in sheet and 'class="em-lbl"' in sheet and "Each day&#39;s feast" in sheet.replace("'", "&#39;")
+    assert f'src="{cfg.root}/media/design/cross-gold.png"' in sheet and "<script" not in sheet and "alert(1)" not in sheet
+    assert '<meta name="robots" content="noindex, nofollow">' in page                  # the issue's page is the one to find
+    assert '<button class="btn" type="button" data-print hidden>Print this newsletter</button>' in page
+    for tip in ("Letter, portrait", "Black and white", "Headers and footers:</strong> off", "flip on the long edge", "Ctrl+P"):
+        assert tip in page, tip
+    assert f'href="{cfg.root}/st-peter-news-november-24-2026/"' in page                  # back to the newsletter
+    issue_page = (cfg.site / "st-peter-news-november-24-2026" / "index.html").read_text()
+    assert f'<a href="{cfg.root}/st-peter-news-november-24-2026/print/">See the printable format</a>' in issue_page
+    css = (Path(__file__).resolve().parents[1] / "app" / "sitebuild" / "static" / "site.css").read_text()
+    assert "@page newsletter { size: letter portrait; margin: 0.5in; }" in css and ".print-page { page: newsletter; }" in css
+    js = (Path(__file__).resolve().parents[1] / "app" / "sitebuild" / "static" / "site.js").read_text()
+    assert 'button.addEventListener("click", () => window.print())' in js
+    # an issue without a printable format has neither the page nor the link
+    assert not (cfg.site / "st-peter-news-november-17-2026" / "print").exists()
+    assert "printable format" not in (cfg.site / "st-peter-news-november-17-2026" / "index.html").read_text()
 
 
 def test_the_email_cleaner_keeps_the_banners_gradient_but_never_a_picture():
