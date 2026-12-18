@@ -21,14 +21,14 @@
         "key": "calendar"
       },
       {
-        "label": "Listen & Watch",
-        "url": "@podcasts",
-        "key": "listen"
-      },
-      {
         "label": "Watch live",
         "url": "@live",
         "key": "live"
+      },
+      {
+        "label": "Listen & Watch",
+        "url": "@podcasts",
+        "key": "listen"
       },
       {
         "label": "Newsletter",
