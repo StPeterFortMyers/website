@@ -8,20 +8,6 @@
 <section class="sec">
   <div class="wrap">
     <ul class="shows">
-      <li>
-        <a class="art live-art" href="{{ '@live'|href }}" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
-        <div>
-          <h2><a href="{{ '@live'|href }}">Live stream</a></h2>
-          {% if live.state == 'live' and live.featured %}
-          <p><strong>Live now:</strong> {{ live.featured.title }}.</p>
-          {% elif live.featured and live.upcoming %}
-          <p>Next: {{ live.featured.title }}, {{ live.featured.label.split('·')[-1]|trim }}.</p>
-          {% else %}
-          <p>Watch services as they happen, and recent services.</p>
-          {% endif %}
-          <p><a class="more" href="{{ '@live'|href }}">Watch</a></p>
-        </div>
-      </li>
       {% for show in shows %}
       {% set page = root ~ '/podcasts/' ~ show.slug ~ '/' %}
       <li>
