@@ -589,7 +589,6 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
   .playing { padding-bottom: 11.5rem; }
   .shows li { grid-template-columns: 1fr; }
   .shows .art { width: min(100%, 200px); }        /* on a phone: a picture, not the whole screen (2026-12-16) */
-  .shows .live-art svg { width: 34%; }
   .tiles:has(.pic) { grid-template-columns: 1fr; }
   .tile.pic { min-height: 230px; }
   .agenda li { grid-template-columns: 3.5rem 1fr; gap: 0 1rem; padding-inline: .25rem; }

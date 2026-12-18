@@ -1004,3 +1004,11 @@ def test_the_stylesheet_has_no_stray_braces():
             depth += {"{": 1, "}": -1}.get(ch, 0)
             assert depth >= 0, f"a stray }} near line {n}"
     assert depth == 0
+
+
+def test_listen_and_watch_has_no_live_stream_card(cfg):
+    """2026-12-18 (Jason): the Live stream card at the top of Listen & Watch repeated Watch live in the menu and the
+    bar; the page lists the podcasts only."""
+    build.run(cfg, NOW)
+    main = page(cfg, "podcasts/index.html").split("<main", 1)[1].split("</main>", 1)[0]
+    assert "live-art" not in main and ">Live stream</a></h2>" not in main and 'class="shows"' in main
