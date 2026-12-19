@@ -1025,7 +1025,9 @@
       "source": "St. Peter the Apostle · John 6:68"
     },
     "prayers": {
+      "kicker": "Prayers at the Divine Liturgy",
       "text": "May we pray for someone you love?",
+      "sub": "Send us their names. They are read at the next four Sunday Divine Liturgies.",
       "go": "Ask for Prayers"
     }
   },
