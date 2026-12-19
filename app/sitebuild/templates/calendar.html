@@ -60,7 +60,7 @@
             <td class="{{ 'out' if not c.in_month }}{{ ' past' if c.past }}{{ ' beyond' if c.beyond and c.in_month }}{{ ' today' if c.date == today }}{{ ' sunday' if c.date.weekday() == 6 }}{{ ' has' if busy }}">
               {% if c.in_month %}
               {% if busy %}
-              <a class="cell" href="#d-{{ c.date.isoformat() }}" aria-label="{{ c.date.strftime('%A, %B') }} {{ c.date.day }}: {% for sp in d.spans %}{{ sp.title }} ({{ sp.note(c.date) }}); {% endfor %}{% for s in d.services %}{{ s.time }} {{ s.title }}{{ '; ' if not loop.last }}{% endfor %}{% if not d.services %}{{ d.feasts|join('; ') }}{% endif %}">
+              <a class="cell" href="#d-{{ c.date.isoformat() }}" aria-label="{{ c.date.strftime('%A, %B') }} {{ c.date.day }}: {% for sp in d.spans %}{{ sp.title }} ({{ sp.note(c.date) }}); {% endfor %}{% for s in d.services %}{{ s.time }} {{ s.title }}{{ ' (live stream)' if stream_key(s) in streaming }}{{ '; ' if not loop.last }}{% endfor %}{% if not d.services %}{{ d.feasts|join('; ') }}{% endif %}">
                 <span class="n">{{ c.date.day }}</span>
                 {% for slot in c.lanes %}
                 {% if slot and slot.head %}
@@ -70,7 +70,7 @@
                 {% endif %}
                 {% endfor %}
                 {% for feast in d.feasts[:1] %}<span class="cf">{{ feast }}</span>{% endfor %}
-                {% for s in d.services %}<span class="cs"><b>{{ s.time }}</b> {{ s.title }}</span>{% endfor %}
+                {% for s in d.services %}<span class="cs"><b>{{ s.time }}</b> {{ s.title }}{% if stream_key(s) in streaming %}<span class="air" title="Live stream"></span><span class="vh"> (live stream)</span>{% endif %}</span>{% endfor %}
                 <span class="dots" aria-hidden="true">{% for s in (d.spans + d.services)[:4] %}<i></i>{% endfor %}</span>
               </a>
               {% else %}

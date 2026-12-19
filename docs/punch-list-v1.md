@@ -33,6 +33,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | D5 | An event over several days shown on every one of its days | In review |
 | D6 | Past days off-white; two months back and a year ahead; the calendar opens at today | Done |
 | D7 | List starts at today, back arrow shows earlier days; two years ahead | Done |
+| D8 | The calendar marks the services that will be live streamed | In review |
 | E1 | The live stream easy to find (it is two levels down today) | Done |
 | E2 | Listen & Watch more intuitive; the YouTube page better organized | In progress (Jason): channel tidied, Fr. Hans to give feedback; Jason reviewing other channels |
 | E3 | Boxes: brown band on the left only, not brown on all sides | Done |
@@ -42,7 +43,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | F3 | A more descriptive title than "Every issue" | Done |
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
-| G3 | A page of our own for each of our bishops; nothing leads off the website | In review (wording to Fr. Hans) |
+| G3 | A page of our own for each of our bishops; nothing leads off the website | Done |
 | H1 | Contact: a form on the page instead of opening the visitor's email program | In review: built (decision 0062, accepted); Worker setup and Fr. Hans's wording to finish |
 | I1 | Give: Ron is working it out with the new office program | Waiting (Ron and Jason): giving service chosen; how to put it on the site being researched |
 | J1 | A favicon that stands out in a browser tab | Done; asked Fr. Hans to look at it in a tab |
@@ -191,6 +192,13 @@ with the arrows to go back; and the calendar should reach 24 months ahead.
   before. Coming back to this month starts at today again. A day chosen in the month view, or a link to an earlier
   day, still shows that day. The month view is unchanged. The calendar reaches 24 months ahead (and 2 back), set in
   `config.py` so the production settings' older `months_ahead` doesn't override it.
+
+**D8.** *(2026-12-15, Jason)* Tag the calendar's events that will be live streamed.
+- **Done (in review, website #77):** a service Semantron will stream (decision 0061's `streams`, matched the same
+  way) carries the Live page's still lamp and "LIVE STREAM" after its title in the Calendar's list and the home
+  page's week, and the lamp in the month view ("(live stream)" for screen readers). Semantron knows the coming 7
+  days, so only those are marked; later weeks get theirs as they come. The Live page's own list, where every one is
+  streamed, doesn't repeat it.
 
 ## E. Listen and Watch
 

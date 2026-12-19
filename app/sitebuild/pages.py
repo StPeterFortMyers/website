@@ -158,6 +158,8 @@ class Pages:
             today=site.today, exists=links.exists, heads=content.get("heads", {}),
             newsletter=content.get("newsletter", {}), mark=picture(chrome.get("mark")),
             chrome=chrome, on_air=site.live.state == "live" and site.live.featured is not None,
+            # the services Semantron says will be streamed, marked wherever the calendar shows them (2026-12-15)
+            streaming=live.on_stream(site.days, site.live.streams or [], cfg.tz), stream_key=live.stream_key,
             og_image=cfg.url.removesuffix(cfg.root) + picture(content.get("home", {}).get("hero", {}).get("image")))
 
     def all(self) -> Iterator[tuple[str, str]]:

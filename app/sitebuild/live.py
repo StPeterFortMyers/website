@@ -86,6 +86,38 @@ def _words(value: object) -> str:
     return " ".join(str(value or "").split())[:120]
 
 
+def _pick(services: list[Service], t: datetime, name: str, taken: set[int]) -> list[Service]:
+    """The calendar's services one stream carries: the one within NEAR of its start; and a later one that day, within
+    SPAN, whose title is in the stream's name ("Orthros and Divine Liturgy" from 8:15 covers the 9:30 Liturgy)."""
+    out = []
+    first = next((s for s in services if s.start and id(s) not in taken and abs(s.start - t) <= NEAR), None)
+    if first:
+        out.append(first)
+    said = _plain(name)
+    for s in services:
+        if s.start and id(s) not in taken and s is not first and t < s.start <= t + SPAN and _plain(s.title) \
+                and _plain(s.title) in said:
+            out.append(s)
+    taken.update(id(s) for s in out)
+    return out
+
+
+def on_stream(days: list[Day], streams: list[tuple[datetime, str]], tz: tzinfo) -> set[str]:
+    """The calendar's services that will be streamed, each as stream_key(service), so the pages can mark them (Fr.
+    Hans, 2026-12-15). Only what Semantron knows: the coming 7 days."""
+    by_date = {d.date: d for d in days}
+    out: set[str] = set()
+    for t, name in streams:
+        day = by_date.get(t.astimezone(tz).date())
+        if day:
+            out.update(stream_key(s) for s in _pick(day.services, t, name, set()))
+    return out
+
+
+def stream_key(service: Service) -> str:
+    return f"{service.start.isoformat() if service.start else ''} {service.title}"
+
+
 def _plain(value: str) -> str:
     """Lower case, letters and digits only, single spaces: "DIVINE LITURGY" and "Divine Liturgy" are the same."""
     return " ".join(re.sub(r"[^0-9a-z]+", " ", (value or "").lower()).split())
@@ -114,20 +146,8 @@ def streamed(week: list[Day], streams: list[tuple[datetime, str]], tz: tzinfo, t
                 continue
             day = days[local.date()] = Day(local.date())
         source = next((d for d in week if d.date == local.date()), None)
-        match = next((s for s in (source.services if source else []) if s.start and id(s) not in taken
-                      and abs(s.start - t) <= NEAR), None)
-        if match:
-            taken.add(id(match))
-            day.services.append(match)
-        else:
-            day.services.append(Service(dates.clock(local, time_format), name or "Live stream", start=local))
-        # One stream can carry the next service too ("Orthros and Divine Liturgy" from 8:15 covers the 9:30
-        # Liturgy): a later service that day, within SPAN, whose title is in the stream's name.
-        said = _plain(name)
-        for s in source.services if source else []:
-            if s.start and id(s) not in taken and t < s.start <= t + SPAN and _plain(s.title) and _plain(s.title) in said:
-                taken.add(id(s))
-                day.services.append(s)
+        found = _pick(source.services if source else [], t, name, taken)
+        day.services.extend(found or [Service(dates.clock(local, time_format), name or "Live stream", start=local)])
     for day in days.values():
         day.services.sort(key=lambda s: s.start or datetime.min.replace(tzinfo=tz))
     return [days[d] for d in sorted(days) if days[d].services]

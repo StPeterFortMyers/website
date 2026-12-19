@@ -1,6 +1,7 @@
 {# Days from the parish calendar as an agenda: the date at the left, then the day's commemorations in italics, the
    events running over several days (on each of their days, with how long they go on), and its services with their
-   times. #}
+   times; a service that will be streamed carries a small lamp and "Live stream" (not on the Live page's list,
+   where every one is). #}
 <ol class="agenda">
   {% for d in days %}
   <li id="d-{{ d.date.isoformat() }}" class="{{ 'today' if d.date == today }}{{ ' past' if d.date < today }}{{ ' sunday' if d.date.weekday() == 6 }}">
@@ -13,7 +14,7 @@
       <p class="svc span"><span>{{ sp.time(d.date) }}</span> <span class="what">{{ sp.title }} <small>{{ sp.note(d.date) }}</small></span></p>
       {% endfor %}
       {% for s in d.services %}
-      <p class="svc"><span>{{ s.time }}</span> {{ s.title }}</p>
+      <p class="svc"><span>{{ s.time }}</span> <span class="what">{{ s.title }}{% if not only_streams and stream_key(s) in streaming %} <span class="streamed"><span class="air" aria-hidden="true"></span>Live stream</span>{% endif %}</span></p>
       {% endfor %}
     </div>
   </li>
