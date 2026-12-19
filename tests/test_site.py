@@ -1032,6 +1032,58 @@ def test_the_contact_worker_refuses_every_kind_of_misuse():
 PRAYERS_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-prayers"
 
 
+def _with_prayers_key(cfg, tmp_path, key="0x4AAAAAAATestPrayersKey"):
+    """home.json as it is, with the prayers form's Turnstile key set (it stays empty until the Worker is in place)."""
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    words["prayers"]["form"]["turnstile"] = key
+    folder = tmp_path / "with-prayers"
+    folder.mkdir()
+    (folder / "home.json").write_text(json.dumps(words), encoding="utf-8")
+    for other in CONTENT.iterdir():
+        if other.name != "home.json" and not (folder / other.name).exists():
+            (folder / other.name).symlink_to(other)
+    cfg.content = folder
+    return words
+
+
+def test_the_prayers_page_waits_for_its_worker_and_turnstile_key(cfg):
+    """0067: no page, menu link or pointer from Contact until the form's endpoint and Turnstile key are both set."""
+    build.run(cfg, NOW)
+    assert not (cfg.site / "prayers").exists()
+    home, contact = page(cfg, "index.html"), page(cfg, "contact/index.html")
+    assert "/prayers/" not in home and "/prayers/" not in contact and "topic-note" not in contact
+
+
+def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_to_its_worker(cfg, tmp_path):
+    words = _with_prayers_key(cfg, tmp_path)
+    build.run(cfg, NOW)
+    pray, home, contact = page(cfg, "prayers/index.html"), page(cfg, "index.html"), page(cfg, "contact/index.html")
+    f = words["prayers"]["form"]
+    # in the menu, and the Contact form's "A prayer request" topic points here (0067 points 1 and 9)
+    assert 'href="/stpeter-beta/prayers/"' in home
+    assert 'class="note topic-note" data-topic="A prayer request"' in contact and 'href="/stpeter-beta/prayers/"' in contact
+    # Fr. Hans's words, as he gave them (points 3 and 5)
+    assert words["prayers"]["words"][0] in pray.replace("&#39;", "'")
+    assert f["thanks"] in pray.replace("&#39;", "'")
+    assert "only the order in which we pray differs" in pray and "for the three weeks that follow" in pray
+    # the form: names with Orthodox / non-Orthodox and no default, the requester, an optional email, the checks
+    assert 'data-endpoint="https://prayers.stpeterorthodoxchurch.com/send"' in pray
+    assert 'data-sitekey="0x4AAAAAAATestPrayersKey"' in pray and 'data-action="prayers"' in pray
+    assert "challenges.cloudflare.com/turnstile" in pray and "challenges.cloudflare.com" not in home
+    assert 'value="orthodox"' in pray and 'value="non-orthodox"' in pray and " checked" not in pray
+    assert 'name="name"' in pray and 'maxlength="60"' in pray and 'name="from"' in pray and 'name="website"' in pray
+    assert re.search(r'<input name="email" type="email"[^>]*>', pray) and not re.search(r'name="email"[^>]*required', pray)
+    assert 'data-max="10"' in pray
+    # the living only: the page says nothing about the reposed (Fr. Hans, 2026-12-19), and asks for no note,
+    # Liturgy or offering
+    for word in ("repose", "Repose", "departed", "memory", "textarea", "offering", "Offering"):
+        assert word not in pray, word
+    # without script, or if sending fails: email info@ instead (point 8)
+    assert 'class="fact pray-fallback"' in pray and "mailto:info@stpeterorthodoxchurch.com" in pray
+
+
+
+
 def test_the_prayers_worker_holds_nothing_private_and_sends_no_email():
     """0067: the Worker stores ciphertext only; its setup file holds no secret and never the Studio's private key."""
     config = _jsonc(PRAYERS_WORKER / "wrangler.jsonc")

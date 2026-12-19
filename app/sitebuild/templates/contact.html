@@ -31,6 +31,7 @@
           {% for topic in f.topics %}<option>{{ topic }}</option>{% endfor %}
         </select>
       </label>
+      {% if f.prayers and exists('@prayers') %}<p class="note topic-note" data-topic="{{ f.prayers.topic }}" hidden>{{ f.prayers.text|inline }}</p>{% endif %}
       <label>Your note <textarea name="note" rows="5" maxlength="5000" required></textarea></label>
       {% if f.endpoint %}
       <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>

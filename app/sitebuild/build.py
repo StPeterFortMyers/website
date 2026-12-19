@@ -33,7 +33,7 @@ from .store import Store
 
 _KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")  # a page's or issue's address (as the store checks its file names)
 _ADDRESS = re.compile(r"[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")   # a path on the site, for home.json moved
-OPTIONAL = ("give", "contact")                 # pages that exist once home.json has their words
+OPTIONAL = ("give", "contact", "prayers")      # pages that exist once home.json has their words
 RESERVED = {"podcasts", "newsletter", "calendar", "assets", "media", "feeds", "live", *OPTIONAL}
 
 
@@ -70,6 +70,9 @@ class Site:
         self.links = Links(cfg.root, self.has_page)
 
     def has_page(self, slug: str) -> bool:
+        if slug == "prayers":                    # 0067: only once its Worker and Turnstile widget are in place
+            form = (self.content.get("prayers") or {}).get("form") or {}
+            return bool(form.get("endpoint") and form.get("turnstile"))
         if slug in OPTIONAL:
             return bool(self.content.get(slug))
         return (slug in self.own or slug in self.pages or any(i["slug"] == slug for i in self.issues)
