@@ -262,10 +262,10 @@ address { font-style: normal; }
    its ends are square where it carries on into another week or month. */
 .cal .cb { --n: 1; --in: calc(var(--px) * .5); position: relative; z-index: 1; align-self: flex-start; box-sizing: border-box;
   width: calc(var(--n) * (100% + 2 * var(--px) + 1px) - 1px - 2 * var(--in)); height: 1.55em; margin: 0 0 0 calc(var(--in) - var(--px));
-  padding: 0 .5em; overflow: hidden; border-radius: 4px; background: linear-gradient(180deg, #f6e7c2, #ecd391);
-  box-shadow: inset 3px 0 0 var(--gold); color: var(--navy); font-size: .8125em; font-weight: 600; line-height: 1.55em;
+  padding: 0 .5em; overflow: hidden; border-radius: 4px; background: #f0daa3;   /* flat, not a gradient (Fr. Hans, 2026-12-18) */
+  box-shadow: inset 3px 0 0 var(--gold); color: var(--navy); font-size: .8125em; font-weight: 400; line-height: 1.55em;
   white-space: nowrap; text-overflow: ellipsis; }
-.cal .cb b { color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.cal .cb b { color: var(--gold-ink); font-weight: 400; font-variant-numeric: tabular-nums; }   /* the span is the only highlight */
 .cal .cb.before { margin-left: calc(-1 * var(--px)); width: calc(var(--n) * (100% + 2 * var(--px) + 1px) - 1px - var(--in));
   border-top-left-radius: 0; border-bottom-left-radius: 0; box-shadow: none; }
 .cal .cb.after { width: calc(var(--n) * (100% + 2 * var(--px) + 1px) - 1px - var(--in)); border-top-right-radius: 0; border-bottom-right-radius: 0; }
