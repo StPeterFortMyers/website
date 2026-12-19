@@ -62,7 +62,7 @@
   // a note to the parish: written here, sent from the reader's own messages or mail; this page sends nothing
   // With data-endpoint (decision 0062), the note is posted to the contact Worker, which emails it to the parish; if that
   // fails, the note stays on the page and the second button hands it to the reader's own mail.
-  const compose = $(".compose");
+  const compose = $("form.compose[data-email]");
   if (compose) {
     compose.hidden = false;
     const { sms, email, endpoint } = compose.dataset, status = $(".status", compose);
@@ -96,6 +96,76 @@
       if (result === "check") return say(status.dataset.retry, true);
       say(status.dataset.fallback, true);
       own.hidden = false;
+    });
+  }
+
+  // Ask for Prayers (decision 0067): names of the living, each marked Orthodox or non-Orthodox, posted to the prayers
+  // Worker, which encrypts them for the Church Studio and answers with the four Sundays. The page then shows Fr.
+  // Hans's thanks, the Sundays and the names as they were typed here (they don't come back from the server). If it
+  // can't be sent, the page asks the reader to email info@ instead.
+  const pray = $("form.pray");
+  if (pray) {
+    const list = $(".who-list", pray), row = $(".who-row", pray), add = $(".add", pray), status = $(".status", pray);
+    const fallback = $(".pray-fallback"), done = $(".pray-done"), send = $('[value="send"]', pray);
+    const max = Number(pray.dataset.max) || 10;
+    pray.hidden = false;
+    fallback.hidden = true;
+    pray.elements.t.value = Date.now();
+    const rows = () => $$(".who", list);
+    const say = (text, bad) => { status.textContent = text; status.hidden = !text; status.classList.toggle("bad", !!bad); };
+    // a name typed means its Orthodox / non-Orthodox must be chosen (no default, 0067 point 2)
+    const need = who => {
+      const name = $('[name="name"]', who), first = who === rows()[0];
+      for (const radio of $$('[type="radio"]', who)) radio.required = first || !!name.value.trim();
+    };
+    list.addEventListener("input", event => need(event.target.closest(".who")));
+    add.addEventListener("click", () => {
+      const n = rows().length;
+      if (n >= max) return;
+      const who = row.content.firstElementChild.cloneNode(true);
+      const label = `${pray.dataset.name} ${n + 1}`;
+      $('[name="name"]', who).setAttribute("aria-label", label);
+      $(".faith", who).setAttribute("aria-label", `${label}: ${pray.dataset.or}`);
+      for (const radio of $$('[type="radio"]', who)) radio.name = `faith-${n}`;
+      list.append(who);
+      $('[name="name"]', who).focus();
+      add.hidden = n + 1 >= max;
+    });
+    const sunday = day => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    const fill = (ul, items) => ul.replaceChildren(...items.map(text => Object.assign(document.createElement("li"), { textContent: text })));
+    pray.addEventListener("submit", async event => {
+      event.preventDefault();
+      const names = rows().map(who => [$('[name="name"]', who).value.trim(), $('[type="radio"]:checked', who)?.value || ""])
+        .filter(([name]) => name);
+      if (names.some(([, faith]) => !faith)) return say(status.dataset.choose, true);
+      const body = new URLSearchParams();
+      for (const [name, faith] of names) { body.append("name", name); body.append("faith", faith); }
+      for (const key of ["from", "email", "website", "t", "cf-turnstile-response"]) body.set(key, pray.elements[key]?.value ?? "");
+      send.disabled = true;
+      say("");
+      let answer = { result: "unavailable" };
+      try {
+        const reply = await fetch(pray.dataset.endpoint, { method: "POST", body });
+        answer = await reply.json();
+      } catch { /* offline, blocked or down: email info@ instead */ }
+      if (answer.result === "stored" && Array.isArray(answer.sundays)) {
+        fill($(".sundays", done), answer.sundays.map(sunday));
+        for (const group of $$(".group", done)) {
+          const mine = names.filter(([, faith]) => faith === group.dataset.faith).map(([name]) => name);
+          fill($("ul", group), mine);
+          group.hidden = !mine.length;
+        }
+        pray.hidden = true;
+        done.hidden = false;
+        done.focus();
+        return;
+      }
+      window.turnstile?.reset();                          // a token works once
+      send.disabled = false;
+      if (answer.result === "check") return say(status.dataset.retry, true);
+      if (answer.result === "invalid") return say(status.dataset.invalid, true);
+      fallback.hidden = false;
+      fallback.scrollIntoView({ block: "nearest" });
     });
   }
 

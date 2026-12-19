@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import band %}
-{# How to reach the parish. Its words are in home.json ("contact"). With `form.endpoint` set, the note is posted to the
+{# How to reach the parish. Its words are in home.json ("contact"). Once the Ask for Prayers page exists (0067), the band
+   gains its button and the form no longer offers "A prayer request" (the contact Worker still accepts it). With `form.endpoint` set, the note is posted to the
    contact Worker (decision 0062; tools/cloudflare-contact/), which emails it to info@ and keeps nothing; Turnstile's
    script is loaded on this page only. Without it, or if sending fails, the note is handed to the reader's own mail. #}
 {% set head = heads.contact or {} %}
@@ -8,7 +9,14 @@
 {% block description %}{{ head.description }}{% endblock %}
 {% block head %}{% if c.form and c.form.endpoint %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}
 {% block main %}
+{% set praying = c.form and c.form.prayers and exists('@prayers') %}
+{% if praying %}
+{% call band(head.kicker, head.heading, head.lead_prayers or head.lead) %}
+<p class="actions"><a class="btn" href="{{ '@prayers'|href }}">{{ c.form.prayers.button }}</a></p>
+{% endcall %}
+{% else %}
 {{ band(head.kicker, head.heading, head.lead) }}
+{% endif %}
 <section class="sec">
   <div class="wrap two">
     <dl class="reach">
@@ -28,7 +36,7 @@
       {% endif %}
       <label>About
         <select name="topic">
-          {% for topic in f.topics %}<option>{{ topic }}</option>{% endfor %}
+          {% for topic in f.topics if not (praying and topic == f.prayers.topic) %}<option>{{ topic }}</option>{% endfor %}
         </select>
       </label>
       <label>Your note <textarea name="note" rows="5" maxlength="5000" required></textarea></label>
