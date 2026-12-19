@@ -159,6 +159,7 @@ address { font-style: normal; }
 .pray .add { justify-self: start; }
 .pray-words p:first-child { margin-top: 0; }
 .pray-line { text-align: center; }
+.actions.under-band { margin: 0 0 2.4rem; }
 .pray-line .big { margin: 0 0 1rem; font-family: var(--serif); }
 .pray-line .actions { justify-content: center; margin: 0; }
 .pray-fallback { margin: 0; }
