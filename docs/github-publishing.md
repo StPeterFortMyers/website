@@ -65,8 +65,8 @@ needs a token that can only start workflows here:
 Semantron's ping (a new homily, the live status) is the same kind of token, made separately and kept in the
 Publisher; that comes with its own Semantron decision and release.
 
-## 6. The clock: a rebuild every 15 minutes
-GitHub's own schedule skips most runs, so a Cloudflare Worker starts this workflow every 15 minutes instead
+## 6. The clock: a rebuild every 5 minutes
+GitHub's own schedule skips most runs, so a Cloudflare Worker starts this workflow every 5 minutes instead
 (decision 0059). Its token is the same kind as the pings' (Actions: Read and write on this repository only), named
 `website clock (Cloudflare)`. Setup, checking and renewal: [`tools/cloudflare-rebuild/README.md`](../tools/cloudflare-rebuild/README.md).
 
@@ -79,6 +79,11 @@ a newsletter, the calendar, the live status or a podcast actually changed (Jason
 likely what made Hostinger turn some of GitHub's machines away). `--force` copies anyway.
 
 ## When something goes wrong
+- **A run says it couldn't read the live site's sitemap.xml** ("timed out … over SSH: exit 255"): the web host
+  didn't answer the first check in time. Nothing was copied; the next clock run tries again a few minutes later.
+  This is the most common red run (about 3 in 10 runs on 2026-12-16). Only worth a look if every run fails for an
+  hour or more; if it gets worse, the host may be turning GitHub's machines away, and a slower clock
+  (`tools/cloudflare-rebuild/`) is the first thing to try.
 - **A run says the build is much smaller than the live site:** a source (the feeds, the calendar) was down. Nothing
   was copied; the next run tries again. If the smaller site is right (pages were retired on purpose), run it by hand
   once with `--force`, from the laptop: `docker compose run --rm -e SITE_CONFIG=/work/data/site.production.toml site

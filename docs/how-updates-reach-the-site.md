@@ -24,15 +24,18 @@ short "something's new" message. That's all.
 ### Since 2026-12-06 (decision 0051)
 
 1. Semantron puts the new homily in the storeroom: the audio and an updated feed. Podcast apps pick it up there.
-2. **GitHub rebuilds the website every 15 minutes** (started by a small Cloudflare timer, decision 0059) from this
-   repository: it reads the storeroom (homilies, live
-   status), the parish calendar (services) and the newsletters and pages (the private `stpeter-content`), and makes
-   every page in St. Peter's design. It also rebuilds whenever the site's code or a newsletter or page changes.
-3. GitHub sends the new pages to the church's web host (Hostinger). Within about 15 minutes of the homily being
-   posted, it is on stpeterorthodoxchurch.com with its own page and player. The same for the next live stream.
+2. **Semantron sends GitHub a short "something's new" message** (Semantron decision 0049, Publisher 4.20, working
+   since 2026-12-06). It carries no content; it only asks GitHub to rebuild.
+3. **GitHub rebuilds the website** from this repository: it reads the storeroom (homilies, live status), the parish
+   calendar (services) and the newsletters and pages (the private `stpeter-content`), and makes every page in
+   St. Peter's design.
+4. GitHub sends the changed pages to the church's web host (Hostinger). Usually within a minute or two of the homily
+   being published, it is on stpeterorthodoxchurch.com with its own page and player. The same for the next live
+   stream.
 
-**Next (not built yet):** Semantron sends GitHub a short "something's new" message after it publishes, so the
-website follows within a minute or two; then the 15-minute schedule can slow to every few hours.
+GitHub also rebuilds whenever the site's code or a newsletter or page changes, and **every 5 minutes** from a small
+Cloudflare clock (decision 0059), which catches what nothing sends a message about: a change to the parish calendar,
+the day turning over, or a message from Semantron that went astray. A rebuild that finds nothing new copies nothing.
 
 Publishing by hand from the laptop still works (`docs/go-live.md`), and nobody needs to. Setup and what to do when
 something goes wrong: `docs/github-publishing.md`.
