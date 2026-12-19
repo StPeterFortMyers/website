@@ -158,6 +158,10 @@ address { font-style: normal; }
 .compose input[type="radio"] { width: 1.15em; height: 1.15em; min-height: 0; margin: 0; padding: 0; accent-color: var(--blue); }
 .pray .add { justify-self: start; }
 .pray-words p:first-child { margin-top: 0; }
+.pray-words .pray-open { margin-bottom: 1.4rem; color: var(--ink); font: 400 clamp(1.45rem, 1.25rem + .8vw, 1.85rem)/1.35 var(--serif); text-wrap: balance; }
+.pray-words p { max-width: 32em; }
+.pray-signed { margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--gold); width: fit-content; color: var(--gold-ink);
+  font: 700 var(--label)/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 .pray-line { text-align: center; }
 .contact-side { display: grid; gap: 2.4rem; align-content: start; }
 .pray-card h2 { margin: 0 0 .5rem; color: var(--ink); font: 400 1.6rem/1.2 var(--serif); letter-spacing: 0; text-transform: none; }

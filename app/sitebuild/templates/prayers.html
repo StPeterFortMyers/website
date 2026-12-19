@@ -25,8 +25,10 @@
 {{ band(head.kicker, head.heading, head.lead) }}
 <section class="sec pray-sec">
   <div class="wrap two">
+    {# Fr. Hans's words, exactly as he gave them (0067 point 3): the first sentence set as an opening line, then the rest #}
     <div class="prose pray-words">
-      {% for para in c.words %}<p>{{ para|inline }}</p>{% endfor %}
+      {% for para in c.words %}<p{% if loop.first %} class="pray-open"{% endif %}>{{ para|inline }}</p>{% endfor %}
+      {% if c.signed %}<p class="pray-signed">{{ c.signed }}</p>{% endif %}
     </div>
     <div class="pray-side">
       <form class="compose fact pray" data-endpoint="{{ f.endpoint }}" data-max="10" data-name="{{ f.name }}" data-or="{{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}" hidden>
