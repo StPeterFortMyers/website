@@ -99,14 +99,6 @@
     });
   }
 
-  // the Contact form's "A prayer request" topic points to the Ask for Prayers page (decision 0067)
-  const topicNote = $(".topic-note");
-  if (topicNote && compose) {
-    const show = () => { topicNote.hidden = compose.elements.topic.value !== topicNote.dataset.topic; };
-    compose.elements.topic.addEventListener("change", show);
-    show();
-  }
-
   // Ask for Prayers (decision 0067): names of the living, each marked Orthodox or non-Orthodox, posted to the prayers
   // Worker, which encrypts them for the Church Studio and answers with the four Sundays. The page then shows Fr.
   // Hans's thanks, the Sundays and the names as they were typed here (they don't come back from the server). If it

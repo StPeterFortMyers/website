@@ -158,6 +158,9 @@ address { font-style: normal; }
 .compose input[type="radio"] { width: 1.15em; height: 1.15em; min-height: 0; margin: 0; padding: 0; accent-color: var(--blue); }
 .pray .add { justify-self: start; }
 .pray-words p:first-child { margin-top: 0; }
+.pray-line { text-align: center; }
+.pray-line .big { margin: 0 0 1rem; font-family: var(--serif); }
+.pray-line .actions { justify-content: center; margin: 0; }
 .pray-fallback { margin: 0; }
 .pray-done { outline: 0; }
 .pray-done .thanks { margin: 0 0 1.2rem; color: var(--ink); font: 400 1.25rem/1.5 var(--serif); }

@@ -41,11 +41,6 @@
         "key": "about"
       },
       {
-        "label": "Prayers",
-        "url": "@prayers",
-        "key": "prayers"
-      },
-      {
         "label": "Contact",
         "url": "@contact",
         "key": "contact"
@@ -66,6 +61,10 @@
       {
         "label": "Watch live",
         "url": "@live"
+      },
+      {
+        "label": "Ask for Prayers",
+        "url": "@prayers"
       },
       {
         "label": "YouTube",
@@ -166,7 +165,8 @@
       "kicker": "Contact",
       "heading": "We'd be glad to hear from you.",
       "lead": "A question, a visit you're planning, a prayer request: write below, or email info@stpeterorthodoxchurch.com.",
-      "description": "How to reach St. Peter the Apostle Orthodox Church in Fort Myers: email, the church office, the address and a map."
+      "description": "How to reach St. Peter the Apostle Orthodox Church in Fort Myers: email, the church office, the address and a map.",
+      "lead_prayers": "A question or a visit you're planning: write below, or email info@stpeterorthodoxchurch.com. To ask for prayers, use Ask for Prayers."
     },
     "give": {
       "kicker": "Give",
@@ -217,7 +217,7 @@
       "fallback": "Your note couldn't be sent from here, but it's still on this page. The button below opens your own email with it, or you can copy it and write to info@stpeterorthodoxchurch.com.",
       "prayers": {
         "topic": "A prayer request",
-        "text": "For names to be read at the Divine Liturgy, please use [Ask for Prayers](@prayers)."
+        "button": "Ask for Prayers"
       }
     }
   },
@@ -856,6 +856,7 @@
     "sections": [
       "cards",
       "week",
+      "prayers",
       "quote",
       "visit"
     ],
@@ -1022,6 +1023,10 @@
     "quote": {
       "text": "Lord, to whom shall we go? You have the words of eternal life.",
       "source": "St. Peter the Apostle · John 6:68"
+    },
+    "prayers": {
+      "text": "May we pray for someone you love?",
+      "go": "Ask for Prayers"
     }
   },
   "pages": [

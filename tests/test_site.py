@@ -1051,7 +1051,8 @@ def test_the_prayers_page_waits_for_its_worker_and_turnstile_key(cfg):
     build.run(cfg, NOW)
     assert not (cfg.site / "prayers").exists()
     home, contact = page(cfg, "index.html"), page(cfg, "contact/index.html")
-    assert "/prayers/" not in home and "/prayers/" not in contact and "topic-note" not in contact
+    assert "/prayers/" not in home and "/prayers/" not in contact
+    assert "<option>A prayer request</option>" in contact                  # still a topic on Contact until then
 
 
 def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_to_its_worker(cfg, tmp_path):
@@ -1059,9 +1060,14 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     build.run(cfg, NOW)
     pray, home, contact = page(cfg, "prayers/index.html"), page(cfg, "index.html"), page(cfg, "contact/index.html")
     f = words["prayers"]["form"]
-    # in the menu, and the Contact form's "A prayer request" topic points here (0067 points 1 and 9)
-    assert 'href="/stpeter-beta/prayers/"' in home
-    assert 'class="note topic-note" data-topic="A prayer request"' in contact and 'href="/stpeter-beta/prayers/"' in contact
+    # easy to find without crowding the header (2026-12-19): a line on the home page, the footer, and a button on
+    # Contact, whose form no longer offers "A prayer request" (0067 points 1 and 9)
+    header = home.split('<nav class="menu"')[1].split("</nav>")[0]
+    assert "/prayers/" not in header
+    assert 'class="sec pray-line"' in home and home.count('href="/stpeter-beta/prayers/"') >= 2   # the line and the footer
+    band = contact.split('class="band"')[1].split("</section>")[0]
+    assert 'href="/stpeter-beta/prayers/"' in band and "To ask for prayers" in band
+    assert "<option>A prayer request</option>" not in contact and "<option>A question</option>" in contact
     # Fr. Hans's words, as he gave them (points 3 and 5)
     assert words["prayers"]["words"][0] in pray.replace("&#39;", "'")
     assert f["thanks"] in pray.replace("&#39;", "'")
