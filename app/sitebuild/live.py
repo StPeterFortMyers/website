@@ -18,6 +18,7 @@ _CLOCK = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")       # the Publisher wri
 _THUMB = re.compile(r"live/thumbs/[A-Za-z0-9_-]{6,20}\.jpg")    # Semantron's own copy of a replay's thumbnail
 NEAR = timedelta(minutes=15)                                 # a calendar service and a stream this close are one
 SPAN = timedelta(hours=3)                                    # how long one stream may run on into a next service
+EXACT = timedelta(minutes=2)                                 # a stream's calendar part and a calendar service: the same
 
 
 @dataclass
@@ -27,6 +28,7 @@ class Video:
     label: str = ""                             # e.g. "Next · Friday, December 4, 9:00 am"
     start: datetime | None = None               # when it began (recent services)
     thumb: str = ""                             # its thumbnail on Semantron's host, or ""
+    parts: tuple[datetime, ...] = ()            # Semantron 0060: the calendar services' starts it covered
 
     @property
     def watch(self) -> str:
@@ -44,7 +46,9 @@ class Live:
     upcoming: bool = False                      # featured hasn't started yet
     note: str = ""
     recent: list[Video] = field(default_factory=list)
-    streams: list[tuple[datetime, str]] | None = None   # (start, name) of what will be streamed; None: not known
+    # (start, name, parts) of what will be streamed; parts: the starts of the calendar services it covers (Semantron
+    # 0060), () when Semantron didn't say. None: not known
+    streams: list[tuple[datetime, str, tuple[datetime, ...]]] | None = None
 
 
 def read(status: object, title_of: Callable[[str], str] | None = None, time_format: str = "12h",
@@ -69,7 +73,8 @@ def read(status: object, title_of: Callable[[str], str] | None = None, time_form
             thumb = str(item.get("thumb") or "")
             live.recent.append(Video(item["video_id"], _words(item.get("name") or item.get("title")),
                                      start=_when(item.get("start")),
-                                     thumb=urljoin(base, "../" + thumb) if base and _THUMB.fullmatch(thumb) else ""))
+                                     thumb=urljoin(base, "../" + thumb) if base and _THUMB.fullmatch(thumb) else "",
+                                     parts=_parts(item.get("parts"))))
     else:
         past = status.get("past")
         for video_id in past if isinstance(past, list) else []:
@@ -77,18 +82,37 @@ def read(status: object, title_of: Callable[[str], str] | None = None, time_form
                 live.recent.append(Video(video_id, title_of(video_id) if title_of else ""))
     streams = status.get("streams")
     if isinstance(streams, list):
-        live.streams = sorted((t, _words(s.get("name"))) for s in streams
+        live.streams = sorted((t, _words(s.get("name")), _parts(s.get("parts"))) for s in streams
                               if isinstance(s, dict) and (t := _when(s.get("start"))))
     return live
+
+
+def _parts(value: object) -> tuple[datetime, ...]:
+    """Semantron 0060: a stream's calendar parts, [{"title", "start"}], as their starts."""
+    if not isinstance(value, list):
+        return ()
+    return tuple(t for p in value[:12] if isinstance(p, dict) and (t := _when(p.get("start"))))
+
+
+def past_streams(live: "Live") -> list[tuple[datetime, str, tuple[datetime, ...]]]:
+    """The recent services, as streams that were: the Calendar marks what was streamed too (2026-12-18)."""
+    return [(v.start, v.title, v.parts) for v in live.recent if v.start]
 
 
 def _words(value: object) -> str:
     return " ".join(str(value or "").split())[:120]
 
 
-def _pick(services: list[Service], t: datetime, name: str, taken: set[int]) -> list[Service]:
-    """The calendar's services one stream carries: the one within NEAR of its start; and a later one that day, within
-    SPAN, whose title is in the stream's name ("Orthros and Divine Liturgy" from 8:15 covers the 9:30 Liturgy)."""
+def _pick(services: list[Service], t: datetime, name: str, taken: set[int],
+          parts: tuple[datetime, ...] = ()) -> list[Service]:
+    """The calendar's services one stream carries. When Semantron names its parts (0060), those whose start is a
+    part's start. Otherwise: the one within NEAR of its start; and a later one that day, within SPAN, whose title is
+    in the stream's name ("Orthros and Divine Liturgy" from 8:15 covers the 9:30 Liturgy)."""
+    if parts:
+        out = [s for s in services if s.start and id(s) not in taken and any(abs(s.start - p) <= EXACT for p in parts)]
+        if out:
+            taken.update(id(s) for s in out)
+            return out
     out = []
     first = next((s for s in services if s.start and id(s) not in taken and abs(s.start - t) <= NEAR), None)
     if first:
@@ -104,14 +128,19 @@ def _pick(services: list[Service], t: datetime, name: str, taken: set[int]) -> l
 
 def on_stream(days: list[Day], streams: list[tuple[datetime, str]], tz: tzinfo) -> set[str]:
     """The calendar's services that will be streamed, each as stream_key(service), so the pages can mark them (Fr.
-    Hans, 2026-12-15). Only what Semantron knows: the coming 7 days."""
+    Hans, 2026-12-15). Only what Semantron knows: the coming month (0060; a week before), and what it streamed."""
     by_date = {d.date: d for d in days}
     out: set[str] = set()
-    for t, name in streams:
+    for stream in streams:
+        t, name, parts = _unpack(stream)
         day = by_date.get(t.astimezone(tz).date())
         if day:
-            out.update(stream_key(s) for s in _pick(day.services, t, name, set()))
+            out.update(stream_key(s) for s in _pick(day.services, t, name, set(), parts))
     return out
+
+
+def _unpack(stream: tuple) -> tuple[datetime, str, tuple[datetime, ...]]:
+    return stream[0], stream[1], tuple(stream[2]) if len(stream) > 2 else ()
 
 
 def stream_key(service: Service) -> str:
@@ -138,7 +167,8 @@ def streamed(week: list[Day], streams: list[tuple[datetime, str]], tz: tzinfo, t
     events over several days are left out."""
     days = {d.date: replace(d, services=[], spans=[]) for d in week}
     taken: set[int] = set()
-    for t, name in streams:
+    for stream in streams:
+        t, name, parts = _unpack(stream)
         local = t.astimezone(tz)
         day = days.get(local.date())
         if day is None:
@@ -146,7 +176,7 @@ def streamed(week: list[Day], streams: list[tuple[datetime, str]], tz: tzinfo, t
                 continue
             day = days[local.date()] = Day(local.date())
         source = next((d for d in week if d.date == local.date()), None)
-        found = _pick(source.services if source else [], t, name, taken)
+        found = _pick(source.services if source else [], t, name, taken, parts)
         day.services.extend(found or [Service(dates.clock(local, time_format), name or "Live stream", start=local)])
     for day in days.values():
         day.services.sort(key=lambda s: s.start or datetime.min.replace(tzinfo=tz))

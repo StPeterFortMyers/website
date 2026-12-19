@@ -200,6 +200,10 @@ with the arrows to go back; and the calendar should reach 24 months ahead.
   days, so only those are marked; later weeks get theirs as they come. The Live page's own list, where every one is
   streamed, doesn't repeat it.
 
+- *(2026-12-18, Jason)* The lamp alone, no words; every live stream of the month (Semantron 0060: a month ahead, and
+  what was streamed); a stream marks exactly the calendar services it covers (Christmas morning's Orthros and
+  Liturgy). Website #PR; needs Publisher 4.27.0 and Recorder 3.25.0 for the month ahead and the exact match.
+
 ## E. Listen and Watch
 
 **E1.** *"I'd like the Live Stream to be easier to find. Right now it is hidden two levels down."*

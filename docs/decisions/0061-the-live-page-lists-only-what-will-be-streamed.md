@@ -33,3 +33,8 @@ Semantron knows what will be streamed: the Recorder's schedule. Since Semantron 
   seen in the first real `status.json`): a stream may carry the next service too, e.g. "Orthros and Divine Liturgy"
   from 8:15 covers the 9:30 Liturgy. A later service that day, within 3 hours of the stream's start, is kept when
   its title is in the stream's name.
+- 2026-12-18 (Semantron decision 0060, Recorder 3.25.0, Publisher 4.27.0): each stream may name its calendar `parts`
+  (their starts). When it does, the services whose start is a part's start are the ones streamed, whatever their
+  names (Nativity Orthros 8:00 and the Nativity Divine Liturgy 9:00 on December 25, which the name rule missed); the
+  rules above stay for a stream without parts. `streams` now reaches a month ahead, and the Calendar also marks what
+  was streamed (from `recent`). The mark is the lamp alone, "Live stream" for screen readers (Jason).

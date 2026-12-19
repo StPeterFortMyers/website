@@ -10,7 +10,7 @@ import stat
 import threading
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -993,7 +993,8 @@ def test_the_calendar_marks_what_will_be_streamed(cfg, tmp_path):
     listed = cal[cal.index('data-panel="list"'):cal.index('data-panel="month"')]
     assert listed.count('class="streamed"') == 3                    # St. Barbara; Sunday's Orthros and Liturgy
     day = listed.split('id="d-2026-12-04"', 1)[1].split("</li>", 1)[0]
-    assert re.search(r"St\. Barbara[^<]*<span class=\"streamed\"><span class=\"air\"", day, re.I)
+    assert re.search(r"St\. Barbara[^<]*<span class=\"streamed\" title=\"Live stream\"><span class=\"air\"[^>]*></span>"
+                     r"<span class=\"vh\">Live stream</span>", day, re.I)          # the lamp alone (2026-12-18)
     assert "Brotherhood" in day and day.count('class="streamed"') == 1
     month = cal[cal.index('data-panel="month"'):]
     assert month.count('<span class="air" title="Live stream">') == 3 and "(live stream)" in month
@@ -1062,3 +1063,34 @@ def test_the_home_page_offers_where_to_begin_before_this_week(cfg):
     build.run(cfg, NOW)
     html = page(cfg, "index.html")
     assert html.index("Where would you like to begin?") < html.index("This week at St. Peter")
+
+
+def test_the_calendar_marks_a_streams_calendar_parts_and_what_was_streamed(cfg, tmp_path):
+    """2026-12-18 (Semantron 0060): a stream that names its parts marks exactly those services, whatever their names
+    (Nativity Orthros at 8:00 and the Nativity Divine Liturgy at 9:00, not the brunch at 11:00); a recent service
+    marks what was streamed; the lamp stands alone."""
+    import dataclasses
+    from datetime import date
+    from zoneinfo import ZoneInfo
+    from sitebuild.schedule import Day, Service
+    tz = ZoneInfo("America/New_York")
+    at = lambda h, m=0: datetime(2026, 12, 25, h, m, tzinfo=tz)  # noqa: E731
+    day = Day(date(2026, 12, 25), services=[Service("8:00 am", "Nativity Orthros (Matins)", start=at(8)),
+                                            Service("9:00 am", "Nativity Divine Liturgy", start=at(9)),
+                                            Service("11:00 am", "Christmas Brunch in Fellowship Hall", start=at(11))])
+    stream = (at(8).astimezone(timezone.utc), "Great Feast: Nativity of Christ Orthros and Divine Liturgy",
+              (at(8), at(9)))
+    marked = live.on_stream([day], [stream], tz)
+    assert marked == {live.stream_key(day.services[0]), live.stream_key(day.services[1])}
+    status = json.loads((FX / "status.json").read_text(encoding="utf-8"))
+    status["streams"] = []
+    status["recent"] = [{"video_id": "Past0000001", "name": "St. Barbara Divine Liturgy", "start": "2026-12-04T14:00:00+00:00",
+                         "parts": [{"title": "Divine Liturgy St. Barbara", "start": "2026-12-04T14:00:00+00:00"}]}]
+    (tmp_path / "s.json").write_text(json.dumps(status), encoding="utf-8")
+    c = dataclasses.replace(cfg, live_status=(tmp_path / "s.json").as_uri())
+    build.run(c, now=NOW + timedelta(days=1))
+    cal = page(c, "calendar/index.html")
+    listed = cal[cal.index('data-panel="list"'):cal.index('data-panel="month"')]
+    barbara = listed.split('id="d-2026-12-04"', 1)[1].split("</li>", 1)[0]
+    assert barbara.count('class="streamed"') == 1 and "Brotherhood</span></p>" in barbara
+    assert ">Live stream</span></span>" in barbara and "LIVE STREAM" not in cal
