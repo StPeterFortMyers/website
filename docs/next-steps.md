@@ -4,6 +4,7 @@ What is still open after the launch (2026-12-05) and the move to GitHub publishi
 in the pull request that finishes it, with the date. Newest decisions win over this list.
 
 - **Fr. Hans's punch list v.1 (2026-12-08):** [punch-list-v1.md](punch-list-v1.md), every item with its plan and status.
+- **Prayer requests and the church's Cloudflare account (2026-12-19):** [status-prayers-and-cloudflare.md](status-prayers-and-cloudflare.md).
 
 ## Soon
 - [ ] **Class notes and class videos (decision 0054).** The site shows them as soon as Semantron's JSON feeds carry
