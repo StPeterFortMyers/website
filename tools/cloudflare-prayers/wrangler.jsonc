@@ -10,7 +10,7 @@
   "observability": { "enabled": true },
   "vars": {
     "ALLOWED_ORIGINS": "https://stpeterorthodoxchurch.com,https://www.stpeterorthodoxchurch.com",
-    "STUDIO_PUBLIC_KEY": "",
+    "STUDIO_PUBLIC_KEY": "{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"pWbBR6oYOVootiRNaP5s_i5_STEoehnbwMHuSnZX31c\",\"y\":\"PvE6IJf7Ppl0sh8q6JnhGVjEPppJNIByqDMAOrz8YCA\"}",   // the Church Studio's, made 2026-12-19 (Settings → Prayers)
     "PER_VISITOR_HOURLY": "3",
     "DAILY_LIMIT": "30"
   },
