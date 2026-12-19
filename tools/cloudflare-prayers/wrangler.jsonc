@@ -15,9 +15,9 @@
     "DAILY_LIMIT": "30"
   },
   "kv_namespaces": [
-    // The encrypted requests, each kept 14 days; the Studio's token may read and delete this namespace only.
-    { "binding": "INBOX", "id": "SET_ME_FROM_README_STEP_2" },
-    // Counters for the hourly and daily limits, kept apart so the Studio's token never sees them.
-    { "binding": "LIMITS", "id": "SET_ME_FROM_README_STEP_2" }
+    // The encrypted requests, each kept 14 days (namespace "stpeter-prayers-inbox", made 2026-12-19); the Studio's token may read and delete this namespace only.
+    { "binding": "INBOX", "id": "eb50c4dbd41f4b2f8296dc4322d4719b" },
+    // Counters for the hourly and daily limits ("stpeter-prayers-limits", made 2026-12-19), kept apart so the Studio's token never sees them.
+    { "binding": "LIMITS", "id": "0a0f57682fbf43cda48608201f8462b4" }
   ]
 }
