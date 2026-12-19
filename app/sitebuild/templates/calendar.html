@@ -34,6 +34,7 @@
       <button class="step" type="button" data-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
     {% endif %}
+    {% include "partials/stream-legend.html" %}
     <div data-panel="list">
       {% for month, days in months %}
       <div class="mo" data-mo="{{ loop.index0 }}" data-name="{{ month }}">

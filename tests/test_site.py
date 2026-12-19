@@ -1094,3 +1094,19 @@ def test_the_calendar_marks_a_streams_calendar_parts_and_what_was_streamed(cfg, 
     barbara = listed.split('id="d-2026-12-04"', 1)[1].split("</li>", 1)[0]
     assert barbara.count('class="streamed"') == 1 and "Brotherhood</span></p>" in barbara
     assert ">Live stream</span></span>" in barbara and "LIVE STREAM" not in cal
+
+
+def test_the_lamp_has_a_legend_where_it_is_shown(cfg, tmp_path):
+    """2026-12-19 (Jason): where the calendar's services carry the lamp (the Calendar, the home page's week), a legend
+    says what it means; with nothing marked, no legend."""
+    import dataclasses
+    build.run(cfg, now=NOW)
+    assert 'class="stream-legend"' not in page(cfg, "calendar/index.html")
+    status = json.loads((FX / "status.json").read_text(encoding="utf-8"))
+    status["streams"] = [{"start": "2026-12-04T14:05:00+00:00", "name": "Divine Liturgy"}]
+    (tmp_path / "s.json").write_text(json.dumps(status), encoding="utf-8")
+    c = dataclasses.replace(cfg, live_status=(tmp_path / "s.json").as_uri())
+    build.run(c, now=NOW)
+    for path in ("calendar/index.html", "index.html"):
+        html = page(c, path)
+        assert re.search(r'class="stream-legend"><span class="air" aria-hidden="true"></span>Live streamed<span class="sep" aria-hidden="true">·</span><a href="[^"]*/podcasts/live/">Watch live</a>', html), path
