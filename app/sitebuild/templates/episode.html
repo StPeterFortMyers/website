@@ -33,7 +33,8 @@
       {% if ep.video %}
       {# The video's screen is always here (Fr. Hans, 2026-12-12; it replaced the Watch button): a poster with a play
          button, like the Live page's used to be. The player loads and plays only when the reader presses it; nothing
-         of YouTube's loads before (decision 0057). Without the script, or for a video not on YouTube, it is a link. #}
+         of YouTube's loads before (decision 0057). Without the script, or for a video not on YouTube, it is a link. No "Open on YouTube"
+         under it (Jason, 2026-12-19): the video plays here. #}
       <div class="screen" id="screen">
         <div class="stage">
           <a class="poster" href="{{ ep.video }}"{% if ep.embed %} data-watch="{{ ep.embed }}"{% else %} target="_blank"{% endif %} rel="noopener">
@@ -42,7 +43,6 @@
             <span class="btn gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch</span>
           </a>
         </div>
-        {% if ep.embed %}<p class="meta"><a href="{{ ep.video }}" target="_blank" rel="noopener">Open on YouTube</a></p>{% endif %}
       </div>
       {% endif %}
       <div class="prose">{{ ep.html|rich }}</div>

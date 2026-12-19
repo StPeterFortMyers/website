@@ -576,7 +576,7 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     # there when pressed (decision 0057); without the script it is still the link
     embed = "https://www.youtube-nocookie.com/embed/AbCdEf12345?autoplay=1&amp;rel=0&amp;playsinline=1&amp;enablejsapi=1"
     assert "Watch" not in actions and "data-watch" not in actions
-    assert '<div class="screen" id="screen">' in ep and "Open on YouTube" in ep
+    assert '<div class="screen" id="screen">' in ep and "Open on YouTube" not in ep      # 2026-12-19: no link under it
     assert f'<a class="poster" href="https://www.youtube.com/watch?v=AbCdEf12345" data-watch="{embed}"' in ep
     assert "The class on video" in ep
     assert '>MP3<svg class="dl"' in actions and "Download audio" not in ep
@@ -587,7 +587,7 @@ def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
     order = [actions.index(w) for w in ("Listen", ">MP3<", "Class 4 notes", "A short prayer rule")]
     assert order == sorted(order)
     assert "javascript:" not in ep and "Not a file" not in ep
-    assert ep.count("AbCdEf12345") == 3 and "This class" not in ep      # the poster's link and player, Open on YouTube
+    assert ep.count("AbCdEf12345") == 2 and "This class" not in ep      # the poster's link and player
     assert 'class="extras"' not in ep and "<h2 class=\"kicker\">Downloads</h2>" not in ep
     # the playlist, once, as a button under the follow row (this show's follow row doesn't have it)
     assert ep.count("PLclassesOnly") == 1 and "Watch on YouTube: all classes" in ep
