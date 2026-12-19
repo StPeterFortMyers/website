@@ -45,7 +45,6 @@
     <div class="past-streams">
       <div class="past-head">
         <h2>Recent services</h2>
-        {% if channel.startswith('https://') %}<a class="more" href="{{ channel }}" rel="noopener">All services on YouTube</a>{% endif %}
       </div>
       <ul class="replays" data-replays>
         {% for video in live.recent %}
@@ -63,8 +62,6 @@
       </ul>
       {% if live.recent|length > 8 %}<p class="replays-more"><button class="btn ghost" type="button" data-more-replays hidden>Show more</button></p>{% endif %}
     </div>
-    {% elif channel.startswith('https://') %}
-    <p><a class="more" href="{{ channel }}" rel="noopener">All services on YouTube</a></p>
     {% endif %}
   </div>
 </section>

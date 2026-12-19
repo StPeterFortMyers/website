@@ -1094,3 +1094,10 @@ def test_the_calendar_marks_a_streams_calendar_parts_and_what_was_streamed(cfg, 
     barbara = listed.split('id="d-2026-12-04"', 1)[1].split("</li>", 1)[0]
     assert barbara.count('class="streamed"') == 1 and "Brotherhood</span></p>" in barbara
     assert ">Live stream</span></span>" in barbara and "LIVE STREAM" not in cal
+
+
+def test_the_live_page_has_no_youtube_channel_link(cfg):
+    """2026-12-19 (Jason): no "All services on YouTube" link under the player; the page keeps people here."""
+    build.run(cfg, now=NOW)
+    main = page(cfg, "podcasts/live/index.html").split("<main", 1)[1].split("</main>", 1)[0]
+    assert "All services on YouTube" not in main and "youtube.com/@" not in main
