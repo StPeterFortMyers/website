@@ -1012,3 +1012,10 @@ def test_listen_and_watch_has_no_live_stream_card(cfg):
     build.run(cfg, NOW)
     main = page(cfg, "podcasts/index.html").split("<main", 1)[1].split("</main>", 1)[0]
     assert "live-art" not in main and ">Live stream</a></h2>" not in main and 'class="shows"' in main
+
+
+def test_the_home_page_offers_where_to_begin_before_this_week(cfg):
+    """Fr. Hans, 2026-12-18: "Where would you like to begin?" comes before "This week at St. Peter"."""
+    build.run(cfg, NOW)
+    html = page(cfg, "index.html")
+    assert html.index("Where would you like to begin?") < html.index("This week at St. Peter")

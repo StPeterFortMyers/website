@@ -840,8 +840,8 @@
       ]
     },
     "sections": [
-      "week",
       "cards",
+      "week",
       "quote",
       "visit"
     ],
