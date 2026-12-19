@@ -1,6 +1,6 @@
 # 0067. An "Ask for Prayers" page; requests reach the Church Studio encrypted
 
-- **Status:** Proposed
+- **Status:** Accepted (Jason and Fr. Hans, 2026-12-19)
 - **Date:** 2026-12-19
 
 ## Context
@@ -31,7 +31,9 @@ and that requests are encrypted, sent to Cloudflare and picked up by the Church 
      punctuation only. First (baptismal) names are enough, as the old newsletter said.
    - the requester's name (required), so Fr. Hans knows who asked; their email (optional), for the parish to reply
      if needed. Neither is shown anywhere.
-   - nothing else: no reposed names, no notes, no choice of Liturgy, no offering.
+   - nothing else: no reposed names, no notes, no choice of Liturgy, no offering. **The page says nothing about the
+     reposed** (Fr. Hans, 2026-12-19): the reposed list is St. Peter's own and those who asked him personally, and
+     advertising it would draw names that belong with their own parishes.
 3. **Fr. Hans's words above the form:** *"Prayer for those we love is important, and prayers in the Church are
    particularly strong. The names you submit will be read at the next four Divine Liturgies on Sunday. If you would
    like them to be read longer, please send us another request after the fourth Sunday. Please indicate if the person
@@ -44,12 +46,13 @@ and that requests are encrypted, sent to Cloudflare and picked up by the Church 
    submitting the names of your loved ones who need prayer. The prayers begin this coming Sunday and will continue
    for the three weeks that follow. God bless you."* ("who need" for "who needs", confirmed 2026-12-19), followed by the four dates and the names as sent, grouped
    Orthodox / non-Orthodox, with a Print button. The names come from the page itself, not from the server.
-6. **A third Cloudflare Worker, `stpeter-prayers`,** at `forms.stpeterorthodoxchurch.com/prayers` (same custom
-   domain, its own Worker, no keys shared with 0062's). It has **every protection in 0062 point 5**: one fixed
+6. **A third Cloudflare Worker, `stpeter-prayers`,** at `https://prayers.stpeterorthodoxchurch.com/send` (its own
+   custom domain, since 0062's Worker holds `forms.`; no keys shared with it). It has **every protection in 0062 point 5**: one fixed
    destination, no mail to anyone, Turnstile, the hidden field, Origin and method checks, length and rate limits,
    a daily ceiling, no outside libraries, an off switch. It never sends email at all.
 7. **Encrypted at the door, read only in the Studio.**
-   - The Worker encrypts each checked request with the Studio's **public key** (X25519 + AES-256-GCM, Web Crypto)
+   - The Worker encrypts each checked request with the Studio's **public key** (ECDH P-256 + HKDF-SHA-256 +
+     AES-256-GCM, Web Crypto)
      and stores only the ciphertext in a KV namespace (`INBOX`), each entry expiring after **14 days**.
    - The private key exists only in the Studio's vault. Cloudflare, the Worker, this repository and anyone who
      reads the KV see only ciphertext; a stolen Worker secret can't read a request.
@@ -67,6 +70,7 @@ and that requests are encrypted, sent to Cloudflare and picked up by the Church 
 - Built in `tools/cloudflare-prayers/` (Worker, tests, setup) and the page (`prayers.html`, `site.js`, words in
   `home.json` under `prayers`). Free plan: KV writes are well within its daily allowance.
 - **Not built until accepted** by Jason, with Fr. Hans's approval of the words (points 3 and 5).
-- Open: does the page also offer a way to ask for prayer for the reposed (e.g. "email us"), or say nothing? Should
-  the Studio's emailed newsletter include names that came through this form? (Default: no, until Fr. Hans says.)
+- **Names from this form never go into the newsletter**, email or website (Fr. Hans, 2026-12-19); they are read at
+  the Liturgy only.
+- Built in the church's own Cloudflare account, once the parish's Cloudflare setup has moved there.
 - Depends on 0059/0062 (Cloudflare account, forms domain) and Church Studio 0021.
