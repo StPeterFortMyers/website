@@ -89,16 +89,16 @@
         "icon": "calendar"
       },
       {
-        "label": "Listen & Watch",
-        "url": "@podcasts",
-        "key": "listen",
-        "icon": "play"
-      },
-      {
         "label": "Watch live",
         "url": "@live",
         "key": "live",
         "icon": "live"
+      },
+      {
+        "label": "Listen & Watch",
+        "url": "@podcasts",
+        "key": "listen",
+        "icon": "play"
       },
       {
         "label": "Menu",
