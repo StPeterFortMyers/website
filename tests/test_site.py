@@ -1109,4 +1109,4 @@ def test_the_lamp_has_a_legend_where_it_is_shown(cfg, tmp_path):
     build.run(c, now=NOW)
     for path in ("calendar/index.html", "index.html"):
         html = page(c, path)
-        assert re.search(r'class="stream-legend"><span class="air" aria-hidden="true"></span>Live streamed<span class="sep" aria-hidden="true">·</span><a href="[^"]*/podcasts/live/">Watch live</a>', html), path
+        assert re.search(r'class="stream-legend"><span class="air" aria-hidden="true"></span>Live streamed</p>', html), path
