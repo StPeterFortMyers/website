@@ -36,7 +36,7 @@ and that requests are encrypted, sent to Cloudflare and picked up by the Church 
    particularly strong. The names you submit will be read at the next four Divine Liturgies on Sunday. If you would
    like them to be read longer, please send us another request after the fourth Sunday. Please indicate if the person
    for whom you are requesting prayers is Orthodox or non-Orthodox. We pray for everyone; only the order in which we
-   pray differs."* (Lightly tidied from his note; he approves the final wording.)
+   pray differs."* (From his note; "after the fourth Sunday" in place of "after 30 days", confirmed 2026-12-19.)
 4. **Which Sundays.** A request received before **Sunday 00:00, Fort Myers time** is read from that Sunday; one
    received on a Sunday starts the next Sunday (Fr. Hans prints the list Sunday morning). The Worker works out the
    four dates and sends them with the request, so the page and the Studio always agree.
