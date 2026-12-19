@@ -1113,7 +1113,7 @@
     "form": {
       "heading": "Names for prayer",
       "endpoint": "https://prayers.stpeterorthodoxchurch.com/send",
-      "turnstile": "",
+      "turnstile": "0x4AAAAAAG4A8yenOOKEpPdG",
       "names": "Names",
       "name": "Name",
       "orthodox": "Orthodox",
