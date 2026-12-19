@@ -369,6 +369,8 @@ def test_give_and_contact_exist_only_once_the_parish_has_written_them(cfg, tmp_p
     assert 'data-sitekey="0x4AAAAAAGyGzhcvzp7UescX"' in contact and 'data-action="contact"' in contact
     assert "challenges.cloudflare.com/turnstile" in contact and "challenges.cloudflare.com" not in home
     assert "Fr. Hans only" not in contact and "speak with him in person" in contact    # no private notes by email (2026-12-16)
+    # the mailing address on its own lines (Paul, 2026-12-19)
+    assert "<address>St. Peter the Apostle Orthodox Church<br>7470 Hickory Drive<br>Fort Myers, FL 33967</address>" in contact
 
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
     del words["give"], words["contact"]
@@ -1054,6 +1056,7 @@ def test_the_prayers_page_waits_for_its_worker_and_turnstile_key(cfg, tmp_path):
     home, contact = page(cfg, "index.html"), page(cfg, "contact/index.html")
     assert "/prayers/" not in home and "/prayers/" not in contact
     assert "<option>A prayer request</option>" in contact                  # still a topic on Contact until then
+    assert "pray-card" not in contact
 
 
 def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_to_its_worker(cfg, tmp_path):
@@ -1067,8 +1070,11 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     assert "/prayers/" not in header
     assert 'class="sec pray-line"' in home and home.count('href="/stpeter-beta/prayers/"') >= 2   # the line and the footer
     band, rest = contact.split('class="band"')[1].split("</section>", 1)
-    assert "To ask for prayers" in band and 'class="btn' not in band       # buttons sit under the band (2026-12-15)
-    assert 'class="actions under-band"><a class="btn" href="/stpeter-beta/prayers/"' in rest
+    assert "To ask for prayers" in band and 'class="btn' not in band       # buttons never in the band (2026-12-15)
+    # a card of its own, with a heading, above the ways to reach us, beside the form (Paul, 2026-12-19)
+    card = rest.split('class="fact pray-card"')[1].split("</section>")[0]
+    assert "<h2>Prayers at the Divine Liturgy</h2>" in card and 'class="btn" href="/stpeter-beta/prayers/"' in card
+    assert rest.index("pray-card") < rest.index('class="reach"') < rest.index('class="compose')
     assert "<option>A prayer request</option>" not in contact and "<option>A question</option>" in contact
     # Fr. Hans's words, as he gave them (points 3 and 5)
     assert words["prayers"]["words"][0] in pray.replace("&#39;", "'")

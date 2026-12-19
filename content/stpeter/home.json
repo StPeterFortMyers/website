@@ -166,7 +166,7 @@
       "heading": "We'd be glad to hear from you.",
       "lead": "A question, a visit you're planning, a prayer request: write below, or email info@stpeterorthodoxchurch.com.",
       "description": "How to reach St. Peter the Apostle Orthodox Church in Fort Myers: email, the church office, the address and a map.",
-      "lead_prayers": "A question or a visit you're planning: write below, or email info@stpeterorthodoxchurch.com. To ask for prayers, use Ask for Prayers."
+      "lead_prayers": "A question or a visit you're planning: write below, or email info@stpeterorthodoxchurch.com. To ask for prayers at the Liturgy, use Ask for Prayers."
     },
     "give": {
       "kicker": "Give",
@@ -192,7 +192,11 @@
       },
       {
         "label": "By mail",
-        "text": "St. Peter the Apostle Orthodox Church, 7470 Hickory Drive, Fort Myers, FL 33967"
+        "lines": [
+          "St. Peter the Apostle Orthodox Church",
+          "7470 Hickory Drive",
+          "Fort Myers, FL 33967"
+        ]
       }
     ],
     "sms": "",
@@ -217,6 +221,8 @@
       "fallback": "Your note couldn't be sent from here, but it's still on this page. The button below opens your own email with it, or you can copy it and write to info@stpeterorthodoxchurch.com.",
       "prayers": {
         "topic": "A prayer request",
+        "heading": "Prayers at the Divine Liturgy",
+        "text": "Send us the names of those you would like us to pray for. They are read at the next four Sunday Divine Liturgies.",
         "button": "Ask for Prayers"
       }
     }
