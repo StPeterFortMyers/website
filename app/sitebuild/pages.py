@@ -180,7 +180,7 @@ class Pages:
             yield f"{path}/index.html", page("bishop.html", f"/{path}/", "about", b=person, about=site.own["about"],
                                              hier=home.get("hierarchs") or {},
                                              others=[p for q, p in bishops if q != path], **shared)
-        for name in ("give", "contact"):
+        for name in ("give", "contact", "prayers"):
             if site.has_page(name):
                 yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **shared)
         # Two months back and a year ahead, whole; the page shows one at a time with arrows and opens on this month

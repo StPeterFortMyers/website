@@ -1,0 +1,23 @@
+// For deploying the prayers Worker with Wrangler (README.md), in the church's own Cloudflare account. Nothing private
+// is in this file: the Turnstile secret (TURNSTILE_SECRET) is a Worker secret, and STUDIO_PUBLIC_KEY is the public
+// half of the Church Studio's key (Studio decision 0021), which is not secret. Empty, the Worker refuses every request.
+{
+  "name": "stpeter-prayers",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "prayers.stpeterorthodoxchurch.com", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://stpeterorthodoxchurch.com,https://www.stpeterorthodoxchurch.com",
+    "STUDIO_PUBLIC_KEY": "",
+    "PER_VISITOR_HOURLY": "3",
+    "DAILY_LIMIT": "30"
+  },
+  "kv_namespaces": [
+    // The encrypted requests, each kept 14 days; the Studio's token may read and delete this namespace only.
+    { "binding": "INBOX", "id": "SET_ME_FROM_README_STEP_2" },
+    // Counters for the hourly and daily limits, kept apart so the Studio's token never sees them.
+    { "binding": "LIMITS", "id": "SET_ME_FROM_README_STEP_2" }
+  ]
+}

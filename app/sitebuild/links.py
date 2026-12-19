@@ -1,7 +1,7 @@
 """Addresses on the site.
 
 The parish's words name pages by what they are, not where they live: "@home", "@calendar", "@newsletter",
-"@podcasts", "@live", "@give", "@contact", "@show:<slug>", "@page:<slug>" (with an optional "#part"), "#part" of the home page, or a
+"@podcasts", "@live", "@give", "@contact", "@prayers", "@show:<slug>", "@page:<slug>" (with an optional "#part"), "#part" of the home page, or a
 full address. Text may use **bold** and [label](link); everything else in it is escaped.
 """
 from __future__ import annotations
@@ -16,7 +16,8 @@ from .store import MEDIA
 
 _INLINE = re.compile(r"\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)")
 _FIXED = {"": "/", "@home": "/", "@calendar": "/calendar/", "@newsletter": "/newsletter/", "@podcasts": "/podcasts/",
-          "@live": "/podcasts/live/", "@give": "/give/", "@contact": "/contact/"}
+          "@live": "/podcasts/live/", "@give": "/give/", "@contact": "/contact/",
+          "@prayers": "/prayers/"}
 _OUTSIDE = ("https://", "http://", "tel:", "sms:", "mailto:")
 
 
@@ -39,10 +40,10 @@ class Links:
         return t if t.startswith(_OUTSIDE) else "#"
 
     def exists(self, target: str | None) -> bool:
-        """False only for a link to a page the site doesn't have: a @page:, or @give and @contact before the
-        parish has filled them in."""
+        """False only for a link to a page the site doesn't have: a @page:, or @give, @contact and @prayers before
+        the parish has filled them in."""
         t = target or ""
-        if t in ("@give", "@contact"):
+        if t in ("@give", "@contact", "@prayers"):
             return self.has_page(t[1:])
         return not t.startswith("@page:") or self.has_page(t[6:].partition("#")[0])
 

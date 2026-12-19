@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band %}
+{# Ask for Prayers (decision 0067). Its words are in home.json ("prayers"); Fr. Hans's own above the form and after it.
+   The names are posted to the prayers Worker (tools/cloudflare-prayers/), which encrypts them for the Church Studio
+   and sends no email; Turnstile's script is loaded on this page only. The page exists only once the Worker's address
+   and the Turnstile key are set. Without script, or if sending fails, it asks the reader to email info@ instead.
+   Names of the living only; the page says nothing about the reposed (0067 point 2). #}
+{% set head = heads.prayers or {} %}
+{% set f = c.form %}
+{% set pattern = "\\p{L}[\\p{L}\\p{M} .,'’\\(\\)\\-]*" %}
+{% macro who(i) %}
+<li class="who">
+  <input name="name" aria-label="{{ f.name }} {{ i + 1 }}" placeholder="{{ f.name }}" maxlength="60" autocomplete="off"
+         pattern="{{ pattern }}" title="{{ f.letters }}"{% if i == 0 %} required{% endif %}>
+  <span class="faith" role="radiogroup" aria-label="{{ f.name }} {{ i + 1 }}: {{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}">
+    <label><input type="radio" name="faith-{{ i }}" value="orthodox"{% if i == 0 %} required{% endif %}> {{ f.orthodox }}</label>
+    <label><input type="radio" name="faith-{{ i }}" value="non-orthodox"> {{ f.non_orthodox }}</label>
+  </span>
+</li>
+{% endmacro %}
+{% block title %}{{ head.heading or head.kicker }} · {{ chrome.full_name }}{% endblock %}
+{% block description %}{{ head.description }}{% endblock %}
+{% block head %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endblock %}
+{% block main %}
+{{ band(head.kicker, head.heading, head.lead) }}
+<section class="sec pray-sec">
+  <div class="wrap two">
+    <div class="prose pray-words">
+      {% for para in c.words %}<p>{{ para|inline }}</p>{% endfor %}
+    </div>
+    <div class="pray-side">
+      <form class="compose fact pray" data-endpoint="{{ f.endpoint }}" data-max="10" data-name="{{ f.name }}" data-or="{{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}" hidden>
+        <h2>{{ f.heading }}</h2>
+        <fieldset class="names">
+          <legend>{{ f.names }}</legend>
+          <ol class="who-list">{{ who(0) }}</ol>
+          <template class="who-row">{{ who(99) }}</template>
+          <p class="actions"><button class="btn ghost add" type="button">{{ f.add }}</button></p>
+        </fieldset>
+        <label>{{ f.from }} <input name="from" autocomplete="name" maxlength="100" required></label>
+        <label><span>{{ f.email }} <small>({{ f.email_note }})</small></span>
+          <input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+        <input type="hidden" name="t">
+        <div class="cf-turnstile" data-sitekey="{{ f.turnstile }}" data-action="prayers" data-size="flexible" data-theme="light"></div>
+        {% if f.note %}<p class="note">{{ f.note }}</p>{% endif %}
+        <p class="status" role="status" aria-live="polite" hidden data-choose="{{ f.choose }}" data-invalid="{{ f.letters }}" data-retry="{{ f.retry }}"></p>
+        <p class="actions"><button class="btn" value="send">{{ f.send }}</button></p>
+      </form>
+      <p class="fact pray-fallback">{{ f.fallback|inline }}</p>
+      <section class="fact pray-done" tabindex="-1" hidden>
+        <p class="thanks">{{ f.thanks }}</p>
+        <h3>{{ f.sundays }}</h3>
+        <ul class="sundays"></ul>
+        <div class="group" data-faith="orthodox"><h3>{{ f.orthodox }}</h3><ul></ul></div>
+        <div class="group" data-faith="non-orthodox"><h3>{{ f.non_orthodox }}</h3><ul></ul></div>
+        <p class="actions"><button class="btn ghost" type="button" data-print hidden>{{ f.print }}</button></p>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}
