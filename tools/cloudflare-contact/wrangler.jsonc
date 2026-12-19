@@ -19,8 +19,8 @@
   "send_email": [
     { "name": "EMAIL", "allowed_sender_addresses": ["website-form@stpeterorthodoxchurch.com"] }
   ],
-  // Counters for the hourly and daily limits; no messages (namespace "stpeter-contact-limits", made 2026-12-16).
+  // Counters for the hourly and daily limits; no messages (namespace "stpeter-contact-limits", made 2026-12-19 in the church account).
   "kv_namespaces": [
-    { "binding": "LIMITS", "id": "6ca6ea98069747ae8c0dd36a3beb69f9" }
+    { "binding": "LIMITS", "id": "b3a4806fc4ae408ebc8af68ed096ef18" }
   ]
 }
