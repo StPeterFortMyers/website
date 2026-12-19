@@ -34,7 +34,7 @@ website; it publishes the data and (from Publisher 4.20) tells GitHub when somet
 
 ## How the live site is updated
 **GitHub builds and publishes it** (decision 0051):
-- every 15 minutes,
+- every 5 minutes (the Cloudflare clock, decision 0059),
 - when `main` changes,
 - when a newsletter or page is saved in `stpeter-content`,
 - and when Semantron publishes (once 4.20 is installed).

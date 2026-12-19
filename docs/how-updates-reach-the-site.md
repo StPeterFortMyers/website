@@ -24,12 +24,12 @@ short "something's new" message. That's all.
 ### Since 2026-12-06 (decision 0051)
 
 1. Semantron puts the new homily in the storeroom: the audio and an updated feed. Podcast apps pick it up there.
-2. **GitHub rebuilds the website every 15 minutes** (started by a small Cloudflare timer, decision 0059) from this
+2. **GitHub rebuilds the website every 5 minutes** (started by a small Cloudflare timer, decision 0059) from this
    repository: it reads the storeroom (homilies, live
    status), the parish calendar (services) and the newsletters and pages (the private `stpeter-content`), and makes
    every page in St. Peter's design. It also rebuilds whenever the site's code or a newsletter or page changes.
-3. GitHub sends the new pages to the church's web host (Hostinger). Within about 15 minutes of the homily being
-   posted, it is on stpeterorthodoxchurch.com with its own page and player. The same for the next live stream.
+3. GitHub sends the new pages to the church's web host (Hostinger). Within about 5 minutes of the homily being
+   posted, it is on stpeterorthodoxchurch.com with its own page and player. The same when a live stream starts or ends.
 
 **Next (not built yet):** Semantron sends GitHub a short "something's new" message after it publishes, so the
 website follows within a minute or two; then the 15-minute schedule can slow to every few hours.
