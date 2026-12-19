@@ -1046,8 +1046,9 @@ def _with_prayers_key(cfg, tmp_path, key="0x4AAAAAAATestPrayersKey"):
     return words
 
 
-def test_the_prayers_page_waits_for_its_worker_and_turnstile_key(cfg):
-    """0067: no page, menu link or pointer from Contact until the form's endpoint and Turnstile key are both set."""
+def test_the_prayers_page_waits_for_its_worker_and_turnstile_key(cfg, tmp_path):
+    """0067: no page, home line, footer link or Contact button until the form's endpoint and Turnstile key are both set."""
+    _with_prayers_key(cfg, tmp_path, key="")
     build.run(cfg, NOW)
     assert not (cfg.site / "prayers").exists()
     home, contact = page(cfg, "index.html"), page(cfg, "contact/index.html")
@@ -1065,8 +1066,9 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     header = home.split('<nav class="menu"')[1].split("</nav>")[0]
     assert "/prayers/" not in header
     assert 'class="sec pray-line"' in home and home.count('href="/stpeter-beta/prayers/"') >= 2   # the line and the footer
-    band = contact.split('class="band"')[1].split("</section>")[0]
-    assert 'href="/stpeter-beta/prayers/"' in band and "To ask for prayers" in band
+    band, rest = contact.split('class="band"')[1].split("</section>", 1)
+    assert "To ask for prayers" in band and 'class="btn' not in band       # buttons sit under the band (2026-12-15)
+    assert 'class="actions under-band"><a class="btn" href="/stpeter-beta/prayers/"' in rest
     assert "<option>A prayer request</option>" not in contact and "<option>A question</option>" in contact
     # Fr. Hans's words, as he gave them (points 3 and 5)
     assert words["prayers"]["words"][0] in pray.replace("&#39;", "'")
