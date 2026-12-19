@@ -1029,6 +1029,31 @@ def test_the_contact_worker_refuses_every_kind_of_misuse():
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
 
 
+PRAYERS_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-prayers"
+
+
+def test_the_prayers_worker_holds_nothing_private_and_sends_no_email():
+    """0067: the Worker stores ciphertext only; its setup file holds no secret and never the Studio's private key."""
+    config = _jsonc(PRAYERS_WORKER / "wrangler.jsonc")
+    assert config["workers_dev"] is False and "TURNSTILE_SECRET" not in config["vars"]
+    assert "send_email" not in config                         # it never sends email
+    assert [kv["binding"] for kv in config["kv_namespaces"]] == ["INBOX", "LIMITS"]
+    key = config["vars"]["STUDIO_PUBLIC_KEY"]
+    if key:
+        jwk = json.loads(key)
+        assert jwk["kty"] == "EC" and jwk["crv"] == "P-256" and "d" not in jwk
+    for path in PRAYERS_WORKER.iterdir():
+        text = path.read_text(encoding="utf-8")
+        assert "gmail.com" not in text and '"d":' not in text, path.name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
+def test_the_prayers_worker_refuses_every_kind_of_misuse_and_encrypts_what_it_keeps():
+    import subprocess
+    run = subprocess.run(["node", "--test", str(PRAYERS_WORKER / "worker.test.mjs")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
+
+
 def test_the_live_cards_play_buttons_dont_restyle_the_episode_buttons():
     """2026-12-16: the Live page's card button had taken the class `play`, which the episode lists' buttons use, and
     its position and size spilled onto them. It has its own class now."""
