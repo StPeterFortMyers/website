@@ -188,7 +188,7 @@
     "sms": "",
     "email": "info@stpeterorthodoxchurch.com",
     "form": {
-      "heading": "Write to Fr. Hans.",
+      "heading": "Contact St. Peter.",
       "endpoint": "https://forms.stpeterorthodoxchurch.com/send",
       "turnstile": "0x4AAAAAAGyGzhcvzp7UescX",
       "topics": [
