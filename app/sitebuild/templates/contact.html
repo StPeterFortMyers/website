@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import band %}
-{# How to reach the parish. Its words are in home.json ("contact"). The note is written here and sent from the
-   reader's own phone or mail: the site keeps and sends nothing. #}
+{# How to reach the parish. Its words are in home.json ("contact"). With `form.endpoint` set, the note is posted to the
+   contact Worker (decision 0062; tools/cloudflare-contact/), which emails it to info@ and keeps nothing; Turnstile's
+   script is loaded on this page only. Without it, or if sending fails, the note is handed to the reader's own mail. #}
 {% set head = heads.contact or {} %}
 {% block title %}{{ head.kicker or 'Contact' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
+{% block head %}{% if c.form and c.form.endpoint %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}
 {% block main %}
 {{ band(head.kicker, head.heading, head.lead) }}
 <section class="sec">
@@ -16,20 +18,38 @@
       {% endfor %}
     </dl>
     {% if c.form and (c.sms or c.email) %}
-    <form class="compose fact" data-sms="{{ c.sms }}" data-email="{{ c.email }}" hidden>
-      <h2>{{ c.form.heading }}</h2>
-      <label>Your name <input name="name" autocomplete="name" required></label>
+    {% set f = c.form %}
+    <form class="compose fact" data-sms="{{ c.sms }}" data-email="{{ c.email }}"{% if f.endpoint %} data-endpoint="{{ f.endpoint }}"{% endif %} hidden>
+      <h2>{{ f.heading }}</h2>
+      <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
+      {% if f.endpoint %}
+      <label>Your email, for the reply <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label><span>Phone <small>(optional)</small></span> <input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+      {% endif %}
       <label>About
         <select name="topic">
-          {% for topic in c.form.topics %}<option>{{ topic }}</option>{% endfor %}
+          {% for topic in f.topics %}<option>{{ topic }}</option>{% endfor %}
         </select>
       </label>
-      <label>Your note <textarea name="note" rows="5" required></textarea></label>
+      <label>Your note <textarea name="note" rows="5" maxlength="5000" required></textarea></label>
+      {% if f.endpoint %}
+      <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+      <input type="hidden" name="t">
+      <div class="cf-turnstile" data-sitekey="{{ f.turnstile }}" data-action="contact" data-size="flexible" data-theme="light"></div>
+      {% if f.private %}<p class="note">{{ f.private }}</p>{% endif %}
+      <p class="status" role="status" aria-live="polite" hidden
+         data-thanks="{{ f.thanks }}" data-retry="{{ f.retry }}" data-fallback="{{ f.fallback }}"></p>
       <p class="actions">
-        {% if c.sms %}<button class="btn" value="sms">{{ c.form.send_text }}</button>{% endif %}
-        {% if c.email %}<button class="btn{{ ' ghost' if c.sms }}" value="email">{{ c.form.send_email }}</button>{% endif %}
+        <button class="btn" value="send">{{ f.send }}</button>
+        <button class="btn ghost" value="email" hidden>{{ f.send_email }}</button>
       </p>
-      {% if c.form.note %}<p class="note">{{ c.form.note }}</p>{% endif %}
+      {% else %}
+      <p class="actions">
+        {% if c.sms %}<button class="btn" value="sms">{{ f.send_text }}</button>{% endif %}
+        {% if c.email %}<button class="btn{{ ' ghost' if c.sms }}" value="email">{{ f.send_email }}</button>{% endif %}
+      </p>
+      {% endif %}
+      {% if f.note %}<p class="note">{{ f.note }}</p>{% endif %}
     </form>
     {% endif %}
   </div>

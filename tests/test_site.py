@@ -363,6 +363,12 @@ def test_give_and_contact_exist_only_once_the_parish_has_written_them(cfg, tmp_p
     assert "7470 Hickory Drive" in give and "paypal.com" not in give         # by mail only, for now (2026-12-05)
     contact = page(cfg, "contact/index.html")
     assert 'data-email="info@stpeterorthodoxchurch.com"' in contact and 'data-sms=""' in contact and "<form" in contact and 'id="visit"' in contact
+    # the note is posted to the contact Worker (0062), with its checks, and Turnstile is loaded on this page only
+    assert 'data-endpoint="https://forms.stpeterorthodoxchurch.com/send"' in contact
+    assert 'name="email" type="email"' in contact and 'name="phone" type="tel"' in contact and 'name="website"' in contact
+    assert 'data-sitekey="0x4AAAAAAGyGzhcvzp7UescX"' in contact and 'data-action="contact"' in contact
+    assert "challenges.cloudflare.com/turnstile" in contact and "challenges.cloudflare.com" not in home
+    assert "Fr. Hans only" not in contact and "speak with him in person" in contact    # no private notes by email (2026-12-16)
 
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
     del words["give"], words["contact"]
@@ -534,6 +540,28 @@ def test_the_newsletter_search_reads_every_word_of_every_issue(cfg):
     words = json.loads((cfg.out / "site" / "newsletter" / "search.json").read_text(encoding="utf-8"))
     assert words and all(f'data-slug="{slug}"' in listing for slug in words)
     assert "All issues of St. Peter News" in listing
+
+
+def test_subscribing_to_the_newsletter_stays_on_the_page(cfg):
+    """Decision 0063: an email box and the gold button in the Newsletter band, sending only the address and Mailchimp's
+    trap field to the parish audience; without the script, the button to Mailchimp's own page. No Mailchimp script or
+    style is on any page, and the footer keeps its link."""
+    import json
+    build.run(cfg, NOW)
+    listing, home = page(cfg, "newsletter/index.html"), page(cfg, "index.html")
+    su = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))["newsletter"]["signup"]
+    assert su["action"].startswith("https://stpeterorthodoxchurch.us5.list-manage.com/subscribe/post?u=")
+    assert f'data-action="{su["action"].replace("&", "&amp;")}"' in listing and 'name="EMAIL" type="email"' in listing
+    assert f'name="{su["trap"]}" tabindex="-1"' in listing and su["trap"].startswith("b_")
+    assert 'class="actions sub-link"' in listing and 'href="http://eepurl.com/hvjMLL"' in home   # without the script; the footer
+    for html in (listing, home):
+        assert "mc-validate" not in html and "chimpstatic" not in html and "<script src=\"https://" not in html
+    assert 'class="subscribe"' not in home                                                      # the form is on one page
+    # Jason, 2026-12-16: a heading over the box, and the button says just Subscribe (the fallback link too)
+    assert '<h2 class="sub-head" id="subscribe">Subscribe to the Newsletter</h2>' in listing
+    assert listing.index('class="sub-head"') < listing.index('class="subscribe"')
+    assert '<button class="btn gold">Subscribe</button>' in listing and ">Subscribe</a>" in listing
+    assert listing.count("Get it by email") == 1 and '>Get it by email</a>\n      </nav>' in listing   # only the footer's
 
 
 def test_class_pages_show_their_notes_and_video_from_the_json_copy(cfg):
@@ -754,6 +782,46 @@ def test_an_issue_from_the_studio_looks_like_the_email(cfg):
     assert '<div class="prose">' in other and "email-issue" not in other
 
 
+def test_an_issue_has_a_printable_page_with_a_print_button_and_printer_tips(cfg):
+    """Decision 0066 (church-studio 0020): an issue the Studio sent with its printable format gets a print page,
+    linked from the issue's page; on paper only the newsletter prints, on Letter pages. Without it, nothing changes."""
+    content = cfg.data / "content"
+    issue = content / "newsletters" / "st-peter-news-november-24-2026.json"
+    old = json.loads(issue.read_text(encoding="utf-8"))
+    drawing = ('<table class="wrap" width="640"><tr><td class="pad"><p class="lbl" style="color:#3a3a3a">Living the week</p>'
+               '<h2 style="color:#000000">Each day\'s feast</h2><img src="/__media__/design/cross-gold.png" alt="">'
+               '<script>alert(1)</script></td></tr></table>')
+    issue.write_text(json.dumps({**old, "parts": {**old.get("parts", {}), "print_html": drawing}}), encoding="utf-8")
+    build.run(cfg, now=NOW)
+    page = (cfg.site / "st-peter-news-november-24-2026" / "print" / "index.html").read_text()
+    sheet = page[page.index('<div class="print-issue">'):]
+    assert 'class="em-wrap"' in sheet and 'class="em-lbl"' in sheet and "Each day&#39;s feast" in sheet.replace("'", "&#39;")
+    assert f'src="{cfg.root}/media/design/cross-gold.png"' in sheet and "<script" not in sheet and "alert(1)" not in sheet
+    assert '<meta name="robots" content="noindex, nofollow">' in page                  # the issue's page is the one to find
+    assert '<button class="btn" type="button" data-print hidden>Print this newsletter</button>' in page
+    for tip in ("Letter, portrait", "Black and white", "Headers and footers:</strong> off", "flip on the long edge", "Ctrl+P"):
+        assert tip in page, tip
+    assert f'href="{cfg.root}/st-peter-news-november-24-2026/"' in page                  # back to the newsletter
+    issue_page = (cfg.site / "st-peter-news-november-24-2026" / "index.html").read_text()
+    assert f'<a href="{cfg.root}/st-peter-news-november-24-2026/print/">See the printable format</a>' in issue_page
+    css = (Path(__file__).resolve().parents[1] / "app" / "sitebuild" / "static" / "site.css").read_text()
+    assert "@page newsletter { size: letter portrait; margin: 0.5in; }" in css and ".print-page { page: newsletter; }" in css
+    js = (Path(__file__).resolve().parents[1] / "app" / "sitebuild" / "static" / "site.js").read_text()
+    assert 'button.addEventListener("click", () => window.print())' in js
+    # an issue without a printable format has neither the page nor the link
+    assert not (cfg.site / "st-peter-news-november-17-2026" / "print").exists()
+    assert "printable format" not in (cfg.site / "st-peter-news-november-17-2026" / "index.html").read_text()
+
+
+def test_the_email_cleaner_keeps_the_banners_gradient_but_never_a_picture():
+    """Decision 0065: the Studio's blue banners are a gradient (church-studio 0019); a gradient loads nothing, url() still goes."""
+    from sitebuild import sanitize
+    ok = sanitize.email('<table><tr><td style="background-color:#102a56;background-image:linear-gradient(135deg,#0a1a38,#102a56 55%,#173d78)">x</td></tr></table>')
+    assert "linear-gradient(135deg" in ok and "#102a56" in ok
+    bad = sanitize.email('<table><tr><td style="background-image:url(https://x.test/t.png)">x</td></tr></table>')
+    assert "url(" not in bad
+
+
 def test_the_email_cleaner_renames_classes_and_keeps_safe_styles():
     out = sanitize.email('<table class="wrap Pad"><tr><td class="x&quot;y" style="padding:4px;color:#8c1d1d;'
                          'position:absolute" onmouseover="x()">a</td></tr></table><img src="/__media__/a.jpg">',
@@ -786,13 +854,13 @@ def test_on_a_phone_the_main_places_are_at_the_bottom_of_every_page(cfg):
     assert "aria-current" not in _bar(page(cfg, "about/index.html"))                      # About lives in the Menu
 
 
-def test_the_home_page_on_a_phone_has_big_buttons_to_the_main_places(cfg):
+def test_the_home_page_doesnt_repeat_the_bottom_bar(cfg):
+    """2026-12-16 (Jason): the big buttons under the welcome went to the same places as the bar at the bottom of a
+    phone's screen, so they're gone; the welcome keeps its two buttons."""
     build.run(cfg, NOW)
-    r = cfg.root
     hero = page(cfg, "index.html").split('class="hero"', 1)[1].split("</section>", 1)[0]
-    go = hero.split('<nav class="go"', 1)[1].split("</nav>", 1)[0]
-    for href in (f"{r}/podcasts/", f"{r}/podcasts/live/", f"{r}/calendar/", f"{r}/what-to-expect/"):
-        assert f'href="{href}"' in go, href
+    assert 'class="go"' not in hero and "Plan your visit" in hero
+    assert not re.search(r"\.go\b", (Path(__file__).resolve().parents[1] / "app/sitebuild/static/site.css").read_text(encoding="utf-8"))
 
 
 def test_while_live_the_bar_says_live_now(cfg, tmp_path):
@@ -934,3 +1002,56 @@ def test_the_calendar_marks_what_will_be_streamed(cfg, tmp_path):
     assert "Upcoming live streams" in watch and 'class="streamed"' not in watch
     build.run(cfg, now=NOW)                                         # Semantron says nothing: nothing is marked
     assert 'class="streamed"' not in page(cfg, "calendar/index.html")
+
+CONTACT_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-contact"
+
+
+def _jsonc(path: Path) -> dict:
+    return json.loads("\n".join(line for line in path.read_text(encoding="utf-8").splitlines()
+                                 if not line.lstrip().startswith("//")))
+
+
+def test_the_contact_worker_accepts_exactly_the_pages_topics_and_holds_nothing_private():
+    config = _jsonc(CONTACT_WORKER / "wrangler.jsonc")
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    assert json.loads(config["vars"]["TOPICS"]) == words["contact"]["form"]["topics"]
+    assert config["workers_dev"] is False and "TO_ADDRESS" not in config["vars"] and "TURNSTILE_SECRET" not in config["vars"]
+    assert config["send_email"] == [{"name": "EMAIL", "allowed_sender_addresses": [config["vars"]["FROM_ADDRESS"]]}]
+    for path in CONTACT_WORKER.iterdir():                    # the recipient's inbox stays out of this public repository
+        assert "gmail.com" not in path.read_text(encoding="utf-8"), path.name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
+def test_the_contact_worker_refuses_every_kind_of_misuse():
+    import subprocess
+    run = subprocess.run(["node", "--test", str(CONTACT_WORKER / "worker.test.mjs")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
+
+
+def test_the_live_cards_play_buttons_dont_restyle_the_episode_buttons():
+    """2026-12-16: the Live page's card button had taken the class `play`, which the episode lists' buttons use, and
+    its position and size spilled onto them. It has its own class now."""
+    css = (Path(__file__).resolve().parents[1] / "app/sitebuild/static/site.css").read_text(encoding="utf-8")
+    assert not re.search(r"(^|[\s,}])\.play\s*\{[^}]*position:\s*absolute", css)
+    live = (Path(__file__).resolve().parents[1] / "app/sitebuild/templates/live.html").read_text(encoding="utf-8")
+    assert 'class="shot-play"' in live and 'class="play"' not in live
+
+
+def test_the_stylesheet_has_no_stray_braces():
+    """2026-12-16: #84 left a `}` behind, and phones skipped the whole next block of rules (the header's second line,
+    tap sizes). Every `{` has its `}`, never one too many."""
+    css = (Path(__file__).resolve().parents[1] / "app/sitebuild/static/site.css").read_text(encoding="utf-8")
+    depth = 0
+    for n, line in enumerate(re.sub(r"/\*.*?\*/", "", css, flags=re.S).split("\n"), 1):
+        for ch in line:
+            depth += {"{": 1, "}": -1}.get(ch, 0)
+            assert depth >= 0, f"a stray }} near line {n}"
+    assert depth == 0
+
+
+def test_listen_and_watch_has_no_live_stream_card(cfg):
+    """2026-12-18 (Jason): the Live stream card at the top of Listen & Watch repeated Watch live in the menu and the
+    bar; the page lists the podcasts only."""
+    build.run(cfg, NOW)
+    main = page(cfg, "podcasts/index.html").split("<main", 1)[1].split("</main>", 1)[0]
+    assert "live-art" not in main and ">Live stream</a></h2>" not in main and 'class="shows"' in main

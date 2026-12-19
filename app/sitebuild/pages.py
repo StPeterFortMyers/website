@@ -230,6 +230,9 @@ class Pages:
                 yield f"{issue['slug']}/index.html", self.article(
                     issue, "newsletter", bodies[i], newer=site.issues[i - 1] if i else None,
                     older=site.issues[i + 1] if i + 1 < len(site.issues) else None)
+                if (issue.get("parts") or {}).get("print_html"):       # its printable format (decision 0066)
+                    yield f"{issue['slug']}/print/index.html", self._page(
+                        "print.html", f"/{issue['slug']}/print/", "newsletter", item=issue, noindex=True)
         for slug, parish_page in site.pages.items():
             yield f"{slug}/index.html", self.article(parish_page, "page")
         yield "404.html", page("404.html", "/404.html", "")

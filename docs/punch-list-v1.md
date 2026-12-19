@@ -44,7 +44,7 @@ It is kept here so the work can be followed and so Fr. Hans gets a report on eve
 | G1 | About: no movement in the pictures | Done |
 | G2 | About: "Go deeper", later | Waiting |
 | G3 | A page of our own for each of our bishops; nothing leads off the website | Done |
-| H1 | Contact: a form on the page instead of opening the visitor's email program | To do next (the Church Studio receives it); decision records first |
+| H1 | Contact: a form on the page instead of opening the visitor's email program | In review: built (decision 0062, accepted); Worker setup and Fr. Hans's wording to finish |
 | I1 | Give: Ron is working it out with the new office program | Waiting (Ron and Jason): giving service chosen; how to put it on the site being researched |
 | J1 | A favicon that stands out in a browser tab | Done; asked Fr. Hans to look at it in a tab |
 
@@ -311,6 +311,14 @@ easy to read, with his biography; Fr. Hans doesn't want people led away from the
 
   Option 1 is recommended. It needs a website decision record (0054) and a Studio one before building. The email
   address stays on the page too, for those who prefer it.
+- **Changed (Jason, 2026-12-15):** a Cloudflare Worker receives it instead of the Studio, so no parish machine is
+  opened to the internet. Fields: name, reply email, phone (optional), topic, note. Everything goes to info@; no
+  private option (2026-12-16: private matters are for speaking with Fr. Hans in person, not email). Written up as
+  decision 0062 (proposed); to confirm before building: how the Worker sends mail, and the wording (Fr. Hans).
+- **Accepted and built (Jason, 2026-12-16):** decision 0062. The Worker `stpeter-contact` is at
+  forms.stpeterorthodoxchurch.com with a Turnstile widget; this PR adds its code, tests and setup
+  (`tools/cloudflare-contact/`) and the new form. To finish: the KV namespace, email binding and two secrets
+  (README there), a real test note, and Fr. Hans to approve the wording.
 - **Done:** —
 
 ## I. Give

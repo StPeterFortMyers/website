@@ -16,7 +16,11 @@
   {% endif %}
   <section class="sec">
     <div class="wrap narrow">
-      {% if kind == 'newsletter' and (item.parts or {}).email_html %}<div class="as-email">{{ body }}</div>{# 0060 #}
+      {% set pp = item.parts or {} %}
+      {% if kind == 'newsletter' and pp.print_html %}{# 0066: its printable format #}
+      <p class="notice print-copies">Printing at home? <a href="{{ root }}/{{ item.slug }}/print/">See the printable format</a>, made for black-and-white home printers.</p>
+      {% endif %}
+      {% if kind == 'newsletter' and pp.email_html %}<div class="as-email">{{ body }}</div>{# 0060 #}
       {% else %}<div class="prose">{{ body }}</div>{% endif %}
       {% if kind == 'newsletter' %}
       <nav class="pager" aria-label="More issues">

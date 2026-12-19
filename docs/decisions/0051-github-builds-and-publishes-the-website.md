@@ -55,6 +55,7 @@ GitHub) and set aside: each needs a sign-in that leads to write access, which is
    | Content read access | `website` secrets | read `stpeter-content`, never write |
    | Content's ping | `stpeter-content` secrets | start the website build, nothing else |
    | Semantron's ping | the Publisher's secrets, per parish | start the website build, nothing else; expires yearly |
+   | Contact Worker (0062) | the `stpeter-contact` Worker's secrets | verify Turnstile and send a note to the parish inbox, nothing else |
 6. **Fr. Hans writes the newsletter with Claude.** He asks Claude for the week's issue; Claude drafts the four parts
    (the saint or feast, the week's services from the parish calendar, the current announcements, the readings),
    shows it, and saves it to `stpeter-content`. Pages and announcements are changed the same way.
