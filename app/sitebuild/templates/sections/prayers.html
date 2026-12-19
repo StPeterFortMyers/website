@@ -1,0 +1,10 @@
+{# A short line asking whether we may pray for someone, with the way to the Ask for Prayers page (decision 0067).
+   Shown only once that page exists. Its words are in home.json ("home" → "prayers"). #}
+{% if h.prayers and exists('@prayers') %}
+<section class="sec pray-line">
+  <div class="wrap narrow">
+    <p class="big">{{ h.prayers.text }}</p>
+    <p class="actions"><a class="btn" href="{{ '@prayers'|href }}">{{ h.prayers.go }}</a></p>
+  </div>
+</section>
+{% endif %}
