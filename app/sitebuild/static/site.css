@@ -202,6 +202,9 @@ address { font-style: normal; }
 .svc .streamed { display: inline-block; margin-left: .35em; font-size: inherit; line-height: 1; vertical-align: .05em; }
 .svc .streamed .air { width: .55em; height: .55em; margin: 0; vertical-align: 0; }   /* the lamp alone (2026-12-18) */
 .cal .cs .air { width: .42em; height: .42em; margin: 0 0 .1em .45em; }
+.stream-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .55rem; margin: 0 0 1rem; color: var(--muted);
+  font-size: var(--small); }                                       /* what the lamp means (2026-12-19) */
+.stream-legend .air { width: .62em; height: .62em; margin: 0 .1em 0 .15em; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .svc.span small { color: var(--muted); font-size: var(--small); font-weight: 400; }   /* and how long it goes on */
 .sheet { padding: .6rem; border-left: var(--box-band); border-radius: var(--box-radius); background: var(--box); box-shadow: var(--shadow); }
