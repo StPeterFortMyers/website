@@ -42,7 +42,7 @@ and that requests are encrypted, sent to Cloudflare and picked up by the Church 
    four dates and sends them with the request, so the page and the Studio always agree.
 5. **What the person sees after sending** (no email is sent to them): Fr. Hans's acknowledgement, *"Thank you for
    submitting the names of your loved ones who need prayer. The prayers begin this coming Sunday and will continue
-   for the three weeks that follow. God bless you."*, followed by the four dates and the names as sent, grouped
+   for the three weeks that follow. God bless you."* ("who need" for "who needs", confirmed 2026-12-19), followed by the four dates and the names as sent, grouped
    Orthodox / non-Orthodox, with a Print button. The names come from the page itself, not from the server.
 6. **A third Cloudflare Worker, `stpeter-prayers`,** at `forms.stpeterorthodoxchurch.com/prayers` (same custom
    domain, its own Worker, no keys shared with 0062's). It has **every protection in 0062 point 5**: one fixed
