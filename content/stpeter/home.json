@@ -1114,7 +1114,9 @@
   },
   "prayers": {
     "words": [
-      "Prayer for those we love is important, and prayers in the Church are particularly strong. The names you submit will be read at the next four Divine Liturgies on Sunday. If you would like them to be read longer, please send us another request after the fourth Sunday. Please indicate if the person for whom you are requesting prayers is Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray differs."
+      "Prayer for those we love is important, and prayers in the Church are particularly strong.",
+      "The names you submit will be read at the next four Divine Liturgies on Sunday. If you would like them to be read longer, please send us another request after the fourth Sunday.",
+      "Please indicate if the person for whom you are requesting prayers is Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray differs."
     ],
     "form": {
       "heading": "Names for prayer",
@@ -1138,6 +1140,7 @@
       "thanks": "Thank you for submitting the names of your loved ones who need prayer. The prayers begin this coming Sunday and will continue for the three weeks that follow. God bless you.",
       "sundays": "Read at the Divine Liturgy on",
       "print": "Print"
-    }
+    },
+    "signed": "Fr. Hans Jacobse, Pastor"
   }
 }

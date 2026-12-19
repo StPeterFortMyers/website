@@ -1077,7 +1077,14 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     assert rest.index("pray-card") < rest.index('class="reach"') < rest.index('class="compose')
     assert "<option>A prayer request</option>" not in contact and "<option>A question</option>" in contact
     # Fr. Hans's words, as he gave them (points 3 and 5)
-    assert words["prayers"]["words"][0] in pray.replace("&#39;", "'")
+    text = pray.replace("&#39;", "'")
+    assert all(para in text for para in words["prayers"]["words"])
+    assert " ".join(words["prayers"]["words"]) == (
+        "Prayer for those we love is important, and prayers in the Church are particularly strong. The names you submit "
+        "will be read at the next four Divine Liturgies on Sunday. If you would like them to be read longer, please send "
+        "us another request after the fourth Sunday. Please indicate if the person for whom you are requesting prayers is "
+        "Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray differs.")   # not a word changed
+    assert 'class="pray-open"' in pray
     assert f["thanks"] in pray.replace("&#39;", "'")
     assert "only the order in which we pray differs" in pray and "for the three weeks that follow" in pray
     # the form: names with Orthodox / non-Orthodox and no default, the requester, an optional email, the checks
