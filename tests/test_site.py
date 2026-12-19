@@ -1068,7 +1068,8 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     # Contact, whose form no longer offers "A prayer request" (0067 points 1 and 9)
     header = home.split('<nav class="menu"')[1].split("</nav>")[0]
     assert "/prayers/" not in header
-    assert 'class="sec pray-line"' in home and home.count('href="/stpeter-beta/prayers/"') >= 2   # the line and the footer
+    assert 'class="sec pray-line"' in home and home.count('href="/stpeter-beta/prayers/"') >= 2   # the card and the footer
+    assert 'class="fact pray-box"' in home and "<h2>May we pray for someone you love?</h2>" in home   # a card of its own
     band, rest = contact.split('class="band"')[1].split("</section>", 1)
     assert "To ask for prayers" in band and 'class="btn' not in band       # buttons never in the band (2026-12-15)
     # a card of its own, with a heading, above the ways to reach us, beside the form (Paul, 2026-12-19)

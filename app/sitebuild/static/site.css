@@ -168,8 +168,11 @@ address { font-style: normal; }
 .pray-card p { margin: 0; }
 .pray-card .actions { margin-top: 1.2rem; }
 .reach address { font-style: normal; }
-.pray-line .big { margin: 0 0 1rem; font-family: var(--serif); }
-.pray-line .actions { justify-content: center; margin: 0; }
+.pray-box { max-width: 680px; margin-inline: auto; padding: 2.2rem 2rem 2.4rem; border-left: 0; border-top: 3px solid var(--gold); border-radius: 4px; }
+.pray-box .kicker { margin-bottom: .7em; }
+.pray-box h2 { margin: 0; color: var(--ink); font: 400 clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem)/1.2 var(--serif); letter-spacing: 0; text-transform: none; }
+.pray-box .pray-sub { max-width: 30em; margin: .8rem auto 0; color: var(--text); font-size: 1.05rem; }
+.pray-box .actions { justify-content: center; margin-top: 1.5rem; }
 .pray-fallback { margin: 0; }
 .pray-done { outline: 0; }
 .pray-done .thanks { margin: 0 0 1.2rem; color: var(--ink); font: 400 1.25rem/1.5 var(--serif); }
