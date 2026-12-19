@@ -160,8 +160,8 @@
     "contact": {
       "kicker": "Contact",
       "heading": "We'd be glad to hear from you.",
-      "lead": "A question, a visit you're planning, a prayer request: Fr. Hans is glad to hear it. Write below, or email info@stpeterorthodoxchurch.com.",
-      "description": "How to reach St. Peter the Apostle Orthodox Church in Fort Myers: email Fr. Hans, the church office, the address and a map."
+      "lead": "A question, a visit you're planning, a prayer request: write below, or email info@stpeterorthodoxchurch.com.",
+      "description": "How to reach St. Peter the Apostle Orthodox Church in Fort Myers: email, the church office, the address and a map."
     },
     "give": {
       "kicker": "Give",
@@ -271,7 +271,7 @@
         "Come at 9:15.",
         "Stay for fellowship hour."
       ],
-      "note": "Questions? [Write to Fr. Hans](@contact)."
+      "note": "Questions? [Contact us](@contact)."
     },
     "week_heading": "This week at St. Peter",
     "welcome": {
@@ -293,7 +293,7 @@
           "when": "Before you come",
           "heading": "Just come.",
           "paragraphs": [
-            "There's no need to call ahead. If you'd like a friendly face to look for, [write to Fr. Hans](@contact) and tell him you're coming. There's no dress code: dress the way you would for something that matters to you. Many people dress modestly, and some women choose to cover their hair, but no one will look twice at what you wear."
+            "There's no need to call ahead. If you'd like a friendly face to look for, [let us know](@contact) you're coming. There's no dress code: dress the way you would for something that matters to you. Many people dress modestly, and some women choose to cover their hair, but no one will look twice at what you wear."
           ]
         },
         {
@@ -430,7 +430,7 @@
         "We call him \"Father\" for the reason St. Paul gave the Corinthians: \"in Christ Jesus I became your father through the Gospel.\" It's a word of respect and affection, not of rank."
       ],
       "action": {
-        "label": "Write to Fr. Hans",
+        "label": "Contact St. Peter",
         "url": "@contact"
       }
     },
@@ -805,7 +805,7 @@
         {
           "label": "Questions?",
           "paragraphs": [
-            "Email Fr. Hans at [info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com), or [write a note](@contact).",
+            "Email [info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com), or [write a note](@contact).",
             "Church office: [(239) 221-7537](tel:+12392217537)"
           ]
         }
@@ -918,7 +918,7 @@
         {
           "kicker": "Contact",
           "title": "Get in touch",
-          "text": "Email Fr. Hans, or write him a note.",
+          "text": "Send us an email, or write a note here.",
           "url": "@contact",
           "go": "Contact us",
           "image": "sign.jpg",
