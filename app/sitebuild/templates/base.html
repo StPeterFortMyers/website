@@ -75,7 +75,7 @@
         <a href="{{ l.url|href }}" rel="noopener">{{ l.label }}</a>
         {% endfor %}
         {% if newsletter.signup and newsletter.signup.url %}
-        <a href="{{ newsletter.signup.url|href }}" rel="noopener">{{ newsletter.signup.label }}</a>
+        <a href="{{ newsletter.signup.url|href }}" rel="noopener">{{ newsletter.signup.footer_label or newsletter.signup.label }}</a>
         {% endif %}
       </nav>
     </div>

@@ -48,7 +48,7 @@ EMAIL_ATTRIBUTES["img"] |= {"src", "alt", "width", "height"}
 for _t in ("table", "td", "th", "tr", "tbody"):
     EMAIL_ATTRIBUTES[_t] |= {"width", "height", "valign", "bgcolor", "cellpadding", "cellspacing", "border",
                              "colspan", "rowspan"}
-EMAIL_STYLES = {"color", "background", "background-color", "font", "font-family", "font-size", "font-style",
+EMAIL_STYLES = {"color", "background", "background-color", "background-image", "font", "font-family", "font-size", "font-style",
                 "font-weight", "text-align", "text-decoration", "text-transform", "letter-spacing", "line-height",
                 "vertical-align", "white-space", "display", "width", "max-width", "min-width", "height", "max-height",
                 "margin", "margin-top", "margin-right", "margin-bottom", "margin-left", "padding", "padding-top",

@@ -1,0 +1,26 @@
+// For deploying the contact Worker with Wrangler (README.md). Nothing private is in this file: the recipient
+// (TO_ADDRESS) and the Turnstile secret (TURNSTILE_SECRET) are Worker secrets, set in the dashboard or with
+// `npx wrangler secret put`. TOPICS must match the topic menu in content/stpeter/home.json (a test checks).
+{
+  "name": "stpeter-contact",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "forms.stpeterorthodoxchurch.com", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "vars": {
+    "FROM_ADDRESS": "website-form@stpeterorthodoxchurch.com",
+    "ALLOWED_ORIGINS": "https://stpeterorthodoxchurch.com,https://www.stpeterorthodoxchurch.com",
+    "TOPICS": "[\"A question\",\"Planning a visit\",\"A prayer request\",\"Something else\"]",
+    "PER_VISITOR_HOURLY": "3",
+    "DAILY_LIMIT": "30"
+  },
+  // Sends only from the parish's own address, and only to addresses verified in Email Routing.
+  "send_email": [
+    { "name": "EMAIL", "allowed_sender_addresses": ["website-form@stpeterorthodoxchurch.com"] }
+  ],
+  // Counters for the hourly and daily limits; no messages (namespace "stpeter-contact-limits", made 2026-12-16).
+  "kv_namespaces": [
+    { "binding": "LIMITS", "id": "6ca6ea98069747ae8c0dd36a3beb69f9" }
+  ]
+}

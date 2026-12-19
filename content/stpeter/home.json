@@ -21,14 +21,14 @@
         "key": "calendar"
       },
       {
-        "label": "Listen & Watch",
-        "url": "@podcasts",
-        "key": "listen"
-      },
-      {
         "label": "Watch live",
         "url": "@live",
         "key": "live"
+      },
+      {
+        "label": "Listen & Watch",
+        "url": "@podcasts",
+        "key": "listen"
       },
       {
         "label": "Newsletter",
@@ -89,16 +89,16 @@
         "icon": "calendar"
       },
       {
-        "label": "Listen & Watch",
-        "url": "@podcasts",
-        "key": "listen",
-        "icon": "play"
-      },
-      {
         "label": "Watch live",
         "url": "@live",
         "key": "live",
         "icon": "live"
+      },
+      {
+        "label": "Listen & Watch",
+        "url": "@podcasts",
+        "key": "listen",
+        "icon": "play"
       },
       {
         "label": "Menu",
@@ -110,8 +110,16 @@
   "newsletter": {
     "name": "St. Peter News",
     "signup": {
-      "label": "Get it by email",
-      "url": ""
+      "heading": "Subscribe to the Newsletter",
+      "label": "Subscribe",
+      "footer_label": "Get it by email",
+      "url": "http://eepurl.com/hvjMLL",
+      "action": "https://stpeterorthodoxchurch.us5.list-manage.com/subscribe/post?u=98c280f556fd91400d7f0f31d&id=a499a44aa7",
+      "trap": "b_98c280f556fd91400d7f0f31d_a499a44aa7",
+      "note": "Free, every week. We'll email you once to confirm; unsubscribe anytime.",
+      "ok": "Almost there: please check your email and confirm, and St. Peter News will start arriving each week.",
+      "already": "You're already on the list. Thank you!",
+      "error": "That didn't go through. Please check the address and try again."
     }
   },
   "heads": {
@@ -124,8 +132,8 @@
     "podcasts": {
       "kicker": "Listen & watch",
       "heading": "Hear the parish for yourself.",
-      "lead": "Sunday homilies, the inquirers' class and the services themselves. Listen here, or follow in your podcast app.",
-      "description": "Homilies, classes and services from St. Peter the Apostle Orthodox Church: listen here or in your podcast app."
+      "lead": "Sunday homilies and the inquirers' class. Listen or watch the video here, or follow in your podcast app.",
+      "description": "Homilies and classes from St. Peter the Apostle Orthodox Church: listen or watch here, or in your podcast app."
     },
     "live": {
       "kicker": "Live stream",
@@ -181,15 +189,22 @@
     "email": "info@stpeterorthodoxchurch.com",
     "form": {
       "heading": "Write to Fr. Hans.",
+      "endpoint": "https://forms.stpeterorthodoxchurch.com/send",
+      "turnstile": "0x4AAAAAAGyGzhcvzp7UescX",
       "topics": [
         "A question",
         "Planning a visit",
         "A prayer request",
         "Something else"
       ],
+      "send": "Send",
       "send_text": "Send as a text",
       "send_email": "Write the email",
-      "note": "The button opens your email with your note ready to send to info@stpeterorthodoxchurch.com. If nothing opens, write to that address from your own email."
+      "note": "Your note goes to the parish at info@stpeterorthodoxchurch.com. Nothing is kept on this website.",
+      "private": "If you'd like to talk with Fr. Hans about something private, please speak with him in person.",
+      "thanks": "Thank you. Your note has been sent, and we'll reply to the email address you gave.",
+      "retry": "The check that keeps out robots didn't go through. Please try again.",
+      "fallback": "Your note couldn't be sent from here, but it's still on this page. The button below opens your own email with it, or you can copy it and write to info@stpeterorthodoxchurch.com."
     }
   },
   "give": {
@@ -224,28 +239,6 @@
         {
           "label": "Times & directions",
           "url": "#visit"
-        }
-      ],
-      "go": [
-        {
-          "label": "Listen & Watch",
-          "url": "@podcasts",
-          "icon": "play"
-        },
-        {
-          "label": "Watch live",
-          "url": "@live",
-          "icon": "live"
-        },
-        {
-          "label": "Calendar",
-          "url": "@calendar",
-          "icon": "calendar"
-        },
-        {
-          "label": "First time?",
-          "url": "@page:what-to-expect",
-          "icon": "door"
         }
       ]
     },
