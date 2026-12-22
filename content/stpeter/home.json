@@ -230,7 +230,7 @@
   "give": {
     "online": {
       "endpoint": "https://giving.stpeterorthodoxchurch.com/session",
-      "stripe": "",
+      "stripe": "pk_live_51UkaheFH2A8fXG969fSK1SCUpjoMnkHraQ3NCDdIu3VJIi7ps6TwcVLhwpoWXZ50GGTZCFAODGoN9Z0V4MApHyul00Luagt0Dg",
       "turnstile": "",
       "heading": "Give online",
       "fund": "This gift is for",
