@@ -10,7 +10,7 @@ let env, limits, verify, stripe, asked;
 beforeEach(() => {
   limits = new Map(); asked = [];
   verify = { success: true, action: "giving", hostname: "stpeterorthodoxchurch.com" };
-  stripe = () => new Response(JSON.stringify({ id: "cs_1", client_secret: "cs_1_secret_x" }));
+  stripe = () => new Response(JSON.stringify({ id: "cs_1", client_secret: "cs_made_up" }));
   env = {
     STRIPE_KEY: "stand-in", TURNSTILE_SECRET: "secret", ALLOWED_ORIGINS: `${SITE},https://www.stpeterorthodoxchurch.com`,
     PER_VISITOR_HOURLY: "6", DAILY_LIMIT: "150",
@@ -35,7 +35,7 @@ test("a one-time gift opens a Stripe payment for the right fund and amount, by c
   const reply = await post({ fund: "candles", amount: "$1,250.50" });
   assert.equal(reply.status, 200);
   assert.equal(reply.headers.get("Access-Control-Allow-Origin"), SITE);
-  assert.deepEqual(await reply.json(), { ok: true, result: "ready", clientSecret: "cs_1_secret_x" });
+  assert.deepEqual(await reply.json(), { ok: true, result: "ready", clientSecret: "cs_made_up" });
   const { headers, body } = asked[0];
   assert.equal(headers.Authorization, "Bearer stand-in");
   assert.equal(body.get("mode"), "payment");
