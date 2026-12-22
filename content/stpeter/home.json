@@ -240,7 +240,8 @@
         "building": "Building fund",
         "mortgage": "Mortgage payoff",
         "candles": "Candles",
-        "bookstore": "Bookstore"
+        "bookstore": "Bookstore",
+        "mercy": "Good Samaritan Mercy Fund"
       },
       "amount": "Amount in dollars",
       "amount_hint": "From $5 to $10,000.",

@@ -1,4 +1,4 @@
-// Makes the six funds in Stripe as Products (decision 0068), with the ids the Worker uses. Safe to run again: a fund
+// Makes the funds in Stripe as Products (decision 0068), with the ids the Worker uses. Safe to run again: a fund
 // that is there already is left alone, except that its name is brought up to date from funds.js.
 // Run once for the sandbox and once for the live account (README.md, step 2):
 //   read -rs STRIPE_SETUP_KEY && export STRIPE_SETUP_KEY      (paste the key; nothing shows)

@@ -9,5 +9,6 @@ export const FUNDS = {
   mortgage: "Mortgage payoff",
   candles: "Candles",
   bookstore: "Bookstore",
+  mercy: "Good Samaritan Mercy Fund",
 };
 export const productId = fund => `stpeter_fund_${fund}`;

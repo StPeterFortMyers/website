@@ -1186,7 +1186,7 @@ def test_the_giving_worker_has_the_pages_funds_and_holds_nothing_private():
     config = _jsonc(GIVING_WORKER / "wrangler.jsonc")
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))["give"]["online"]
     funds = dict(re.findall(r'^  (\w+): "([^"]+)",$', (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M))
-    assert funds == words["funds"] and len(funds) == 6
+    assert funds == words["funds"] and len(funds) == 7
     assert config["workers_dev"] is False and not {"STRIPE_KEY", "TURNSTILE_SECRET"} & set(config["vars"])
     assert not words["stripe"].startswith(("sk_", "rk_"))
     for path in GIVING_WORKER.iterdir():

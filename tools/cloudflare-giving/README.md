@@ -22,7 +22,7 @@ Do steps 1–6 in a Stripe **sandbox** first, then 7 in the live account. Nothin
 
 A sandbox has its own copy of these settings.
 
-## 2. The six funds
+## 2. The seven funds
 Developers → API keys → **Create restricted key**, named "fund setup", with **Products: Write** and nothing else. Then:
 ```bash
 cd tools/cloudflare-giving
@@ -30,7 +30,7 @@ read -rs STRIPE_SETUP_KEY && export STRIPE_SETUP_KEY      # paste the key; nothi
 node setup-stripe.mjs
 unset STRIPE_SETUP_KEY
 ```
-Delete that key in Stripe afterwards. The six appear under Product catalog.
+Delete that key in Stripe afterwards. The seven appear under Product catalog.
 
 ## 3. The Worker's key
 Another restricted key, named "website giving", with **Checkout Sessions: Write** and nothing else. If Stripe refuses it in
