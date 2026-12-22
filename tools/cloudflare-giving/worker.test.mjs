@@ -41,7 +41,7 @@ test("a one-time gift opens a Stripe payment for the right fund and amount, by c
   assert.equal(body.get("mode"), "payment");
   assert.equal(body.get("ui_mode"), "embedded_page");
   assert.equal(body.get("submit_type"), "donate");
-  assert.equal(body.get("line_items[0][price_data][product]"), "stpeter_fund_candles");
+  assert.equal(body.get("line_items[0][price_data][product]"), FUNDS.candles.product);
   assert.equal(body.get("line_items[0][price_data][unit_amount]"), "125050");
   assert.equal(body.get("payment_intent_data[metadata][fund]"), "candles");
   assert.equal(body.get("line_items[0][price_data][recurring][interval]"), null);

@@ -1185,8 +1185,10 @@ def test_the_giving_worker_has_the_pages_funds_and_holds_nothing_private():
     import re
     config = _jsonc(GIVING_WORKER / "wrangler.jsonc")
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))["give"]["online"]
-    funds = dict(re.findall(r'^  (\w+): "([^"]+)",$', (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M))
-    assert funds == words["funds"] and len(funds) == 7
+    funds = re.findall(r'^  (\w+): \{ name: "([^"]+)", product: "(prod_\w+)" \},$',
+                       (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)
+    assert [(key, name) for key, name, _ in funds] == list(words["funds"].items()) and len(funds) == 7    # and in that order
+    assert len({product for _, _, product in funds}) == 7                # no two funds share a Product
     assert config["workers_dev"] is False and not {"STRIPE_KEY", "TURNSTILE_SECRET"} & set(config["vars"])
     assert not words["stripe"].startswith(("sk_", "rk_"))
     for path in GIVING_WORKER.iterdir():

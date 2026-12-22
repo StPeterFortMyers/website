@@ -14,10 +14,9 @@ that needs confirming with Ron and Fr. Hans before it is accepted.**
 ## Decision
 1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000) and how often: one time, every week or
    every month. Stripe's own form then opens in the page for the card or bank account. By mail stays below it.
-2. **Seven funds:** General fund, Stewardship, Building fund, Mortgage payoff, Candles, Bookstore, Good Samaritan Mercy
-   Fund. Each is a Product in
-   Stripe with a fixed id, so Stripe's reports add up by fund, and the fund is also written on the payment or
-   subscription.
+2. **Seven funds:** Stewardship, General Fund, Candles, Bookstore, Mortgage Payoff, Building Fund, Good Samaritan Mercy
+   Fund. Each is a Product in the church's Stripe account, so Stripe's reports add up by fund, and the fund is also
+   written on the payment or subscription.
 3. **A fourth Cloudflare Worker, `stpeter-giving`,** at `https://giving.stpeterorthodoxchurch.com/session`, asks Stripe
    to open each form, because that takes a secret key a static page can't hold. It has 0062 point 5's protections that
    apply (Origin and method checks, the hidden field, Turnstile, hourly and daily limits, no outside libraries, an off
@@ -34,6 +33,8 @@ that needs confirming with Ron and Fr. Hans before it is accepted.**
    form, nothing else*.
 
 ## Notes
+- The account already had payment links, in fixed $25 amounts, for Stewardship and Offering, and one for Other; three have
+  received money. They stay until it is known whether anyone gives through them. The form's amount is the giver's own.
 - **To settle before accepting:** Stripe or the service Ron identified; the wording on the page (Fr. Hans); the funds, their
   order and the limits.
 - **For the treasurer:** gifts for candles and the bookstore may be payment for goods rather than donations, which can matter
@@ -42,5 +43,5 @@ that needs confirming with Ron and Fr. Hans before it is accepted.**
 - A gift from a bank account takes several business days to clear and can still fail after the page says thank you.
 - Someone who sets up two repeating gifts becomes two customers in Stripe; the portal's sign-in opens the most recent one.
   The office can change the other in Stripe.
-- Built in `tools/cloudflare-giving/` (Worker, tests, Stripe setup), `give.html`, `site.js`, and `home.json` under
+- Built in `tools/cloudflare-giving/` (Worker, tests, setup steps), `give.html`, `site.js`, and `home.json` under
   `give.online`. Depends on 0062 (its protections) and the church's Cloudflare account.

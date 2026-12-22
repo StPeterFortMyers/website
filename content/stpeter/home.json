@@ -235,12 +235,12 @@
       "heading": "Give online",
       "fund": "This gift is for",
       "funds": {
-        "general": "General fund",
         "stewardship": "Stewardship",
-        "building": "Building fund",
-        "mortgage": "Mortgage payoff",
+        "general": "General Fund",
         "candles": "Candles",
         "bookstore": "Bookstore",
+        "mortgage": "Mortgage Payoff",
+        "building": "Building Fund",
         "mercy": "Good Samaritan Mercy Fund"
       },
       "amount": "Amount in dollars",

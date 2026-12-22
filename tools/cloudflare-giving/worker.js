@@ -11,7 +11,7 @@
 //   - at most PER_VISITOR_HOURLY starts an hour from one visitor and DAILY_LIMIT a day in all (counted in LIMITS)
 //   - Cloudflare Turnstile, checked here on the server: fresh, used once, for this site and this form
 // Logs say what happened to a post ("started", "refused: busy"), never an amount or a person.
-import { FUNDS, productId } from "./funds.js";
+import { FUNDS } from "./funds.js";
 
 const MAX_BODY = 4 * 1024;
 const MIN_MS = 2000;
@@ -55,13 +55,13 @@ export function session({ fund, every, amount }, now = Date.now()) {
     "allowed_payment_method_types[1]": "us_bank_account", // ACH
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][product]": productId(fund),
+    "line_items[0][price_data][product]": FUNDS[fund].product,
     "line_items[0][price_data][unit_amount]": String(amount),
     "metadata[fund]": fund,
     "metadata[every]": every,
   });
   const what = EVERY[every] ? "subscription_data" : "payment_intent_data";
-  p.set(`${what}[description]`, `Gift: ${FUNDS[fund]}`);
+  p.set(`${what}[description]`, `Gift: ${FUNDS[fund].name}`);
   p.set(`${what}[metadata][fund]`, fund);
   p.set(`${what}[metadata][every]`, every);
   if (EVERY[every]) p.set("line_items[0][price_data][recurring][interval]", EVERY[every]);

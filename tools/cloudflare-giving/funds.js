@@ -1,14 +1,14 @@
-// What a gift can be for (decision 0068). Each fund is one Product in Stripe, with this fixed id in the sandbox and in
-// the live account alike, so Stripe's own reports add up by fund. setup-stripe.mjs makes them.
-// The Give page's menu (home.json, give.online.funds) must list exactly these keys; a test checks it.
-// Never reuse or rename a key once gifts have been made with it; the name may change.
+// What a gift can be for (decision 0068), and each fund's Product in the church's live Stripe account (Product catalog →
+// the fund → Product ID; these ids aren't secret), so Stripe's own reports add up by fund. The prices saved on a
+// Product are not used: the Worker sends the amount the giver typed.
+// The Give page's menu (home.json, give.online.funds) must list the same keys and names, in the order givers see; a test
+// checks it. Never reuse or rename a key once gifts have been made with it; the name may change.
 export const FUNDS = {
-  general: "General fund",
-  stewardship: "Stewardship",
-  building: "Building fund",
-  mortgage: "Mortgage payoff",
-  candles: "Candles",
-  bookstore: "Bookstore",
-  mercy: "Good Samaritan Mercy Fund",
+  stewardship: { name: "Stewardship", product: "prod_VmHTFMKvAi8tne" },
+  general: { name: "General Fund", product: "prod_VrKqVC1qBj7hCp" },
+  candles: { name: "Candles", product: "prod_VrKsjleHHHIF6f" },
+  bookstore: { name: "Bookstore", product: "prod_VrKtIeUjoyCCYQ" },
+  mortgage: { name: "Mortgage Payoff", product: "prod_VrKthxyzdA0g1Y" },
+  building: { name: "Building Fund", product: "prod_VrKumeWPTxCucD" },
+  mercy: { name: "Good Samaritan Mercy Fund", product: "prod_VrKu58j9yy8yvR" },
 };
-export const productId = fund => `stpeter_fund_${fund}`;
