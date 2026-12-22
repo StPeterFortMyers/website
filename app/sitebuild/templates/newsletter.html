@@ -28,7 +28,7 @@
     <p class="actions sub-link"><a class="btn gold" href="{{ su.url|href }}" rel="noopener">{{ su.label }}</a></p>
     {% endif %}
     <div class="sec-row">
-      <h2>{{ head.list_heading or 'Every issue' }} <span class="count">{{ issues|length }}</span></h2>
+      <h2 class="issues-head">{{ head.list_heading or 'Every issue' }} <span class="count">{{ issues|length }}</span></h2>
       <input class="search" type="search" placeholder="Search every issue" aria-label="Search every issue of the newsletter" data-filter="issues" data-index="{{ root }}/newsletter/search.json">
     </div>
     <ol class="issues" id="issues">
