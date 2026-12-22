@@ -263,7 +263,7 @@
       "manage": {
         "text": "To change or stop a gift you give every week or month, use the email address you gave with.",
         "label": "Manage my giving",
-        "url": ""
+        "url": "https://billing.stripe.com/p/login/28EaEX2DS6vC1pH9Zagfu00"
       }
     },
     "ways": [
