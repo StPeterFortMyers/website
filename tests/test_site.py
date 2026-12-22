@@ -1187,8 +1187,8 @@ def test_the_giving_worker_has_the_pages_funds_and_holds_nothing_private():
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))["give"]["online"]
     funds = re.findall(r'^  (\w+): \{ name: "([^"]+)", product: "(prod_\w+)" \},$',
                        (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)
-    assert [(key, name) for key, name, _ in funds] == list(words["funds"].items()) and len(funds) == 7    # and in that order
-    assert len({product for _, _, product in funds}) == 7                # no two funds share a Product
+    assert [(key, name) for key, name, _ in funds] == list(words["funds"].items()) and len(funds) == 8    # and in that order
+    assert len({product for _, _, product in funds}) == 8                # no two funds share a Product
     assert config["workers_dev"] is False and not {"STRIPE_KEY", "TURNSTILE_SECRET"} & set(config["vars"])
     assert not words["stripe"].startswith(("sk_", "rk_"))
     for path in GIVING_WORKER.iterdir():
