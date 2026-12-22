@@ -10,7 +10,7 @@
 {% set pattern = "\\p{L}[\\p{L}\\p{M} .,'’\\(\\)\\-]*" %}
 {% macro who(i) %}
 <li class="who">
-  <input name="name" aria-label="{{ f.name }} {{ i + 1 }}" placeholder="{{ f.name }}" maxlength="60" autocomplete="off"
+  <input name="name" aria-label="{{ f.name }} {{ i + 1 }}" placeholder="{{ f.name }}" maxlength="60" autocomplete="off"{% if f.hint %} aria-describedby="names-hint"{% endif %}
          pattern="{{ pattern }}" title="{{ f.letters }}"{% if i == 0 %} required{% endif %}>
   <span class="faith" role="radiogroup" aria-label="{{ f.name }} {{ i + 1 }}: {{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}">
     <label><input type="radio" name="faith-{{ i }}" value="orthodox"{% if i == 0 %} required{% endif %}> {{ f.orthodox }}</label>
@@ -35,6 +35,8 @@
         <h2>{{ f.heading }}</h2>
         <fieldset class="names">
           <legend>{{ f.names }}</legend>
+          {# Jason, 2026-12-21: say what kind of name is wanted, as 0067 point 2 says (first, or baptismal, names) #}
+          {% if f.hint %}<p class="hint" id="names-hint">{{ f.hint }}</p>{% endif %}
           <ol class="who-list">{{ who(0) }}</ol>
           <template class="who-row">{{ who(99) }}</template>
           <p class="actions"><button class="btn ghost add" type="button">{{ f.add }}</button></p>

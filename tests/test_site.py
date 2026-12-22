@@ -1097,6 +1097,11 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     assert 'name="name"' in pray and 'maxlength="60"' in pray and 'name="from"' in pray and 'name="website"' in pray
     assert re.search(r'<input name="email" type="email"[^>]*>', pray) and not re.search(r'name="email"[^>]*required', pray)
     assert 'data-max="10"' in pray
+    # first names only, and the baptismal name for the Orthodox (0067 point 2; Jason, 2026-12-21)
+    assert "<legend>First names</legend>" in pray and 'placeholder="First name"' in pray
+    assert '<p class="hint" id="names-hint">First name only. For an Orthodox Christian, the baptismal name.</p>' in pray
+    assert pray.count('aria-describedby="names-hint"') == 2                     # the first row and the template
+
     # the living only: the page says nothing about the reposed (Fr. Hans, 2026-12-19), and asks for no note,
     # Liturgy or offering
     for word in ("repose", "Repose", "departed", "memory", "textarea", "offering", "Offering"):
