@@ -269,7 +269,7 @@ def test_an_indexed_site_has_a_sitemap_and_no_noindex(cfg):
     build.run(cfg, NOW)
     sitemap = page(cfg, "sitemap.xml")
     assert "<loc>https://example.org/</loc>" in sitemap and "<loc>https://example.org/calendar/</loc>" in sitemap
-    assert "404" not in sitemap and "Sitemap: https://example.org/sitemap.xml" in page(cfg, "robots.txt")
+    assert "/404" not in sitemap and "Sitemap: https://example.org/sitemap.xml" in page(cfg, "robots.txt")
     assert "noindex" not in page(cfg, "index.html") and 'href="/what-to-expect/"' in page(cfg, "index.html")
 
 
