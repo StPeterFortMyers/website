@@ -14,6 +14,6 @@
   },
   "kv_namespaces": [
     // Counters for the hourly and daily limits; nothing about givers or gifts.
-    { "binding": "LIMITS", "id": "SET_ME_FROM_README_STEP_4" }
+    { "binding": "LIMITS", "id": "ddc45e74e49d4c25a6baf33ce15d593f" }
   ]
 }
