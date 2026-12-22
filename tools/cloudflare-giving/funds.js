@@ -11,5 +11,4 @@ export const FUNDS = {
   mortgage: { name: "Mortgage Payoff", product: "prod_VrKthxyzdA0g1Y" },
   building: { name: "Building Fund", product: "prod_VrKumeWPTxCucD" },
   mercy: { name: "Good Samaritan Mercy Fund", product: "prod_VrKu58j9yy8yvR" },
-  other: { name: "Other", product: "prod_VpqczRRI2juCXa" },
 };

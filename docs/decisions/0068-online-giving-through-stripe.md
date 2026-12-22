@@ -14,8 +14,8 @@ that needs confirming with Ron and Fr. Hans before it is accepted.**
 ## Decision
 1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000) and how often: one time, every week or
    every month. Stripe's own form then opens in the page for the card or bank account. By mail stays below it.
-2. **Eight funds:** Stewardship, General Fund, Candles, Bookstore, Mortgage Payoff, Building Fund, Good Samaritan Mercy
-   Fund, Other. Each is a Product in the church's Stripe account, so Stripe's reports add up by fund, and the fund is also
+2. **Seven funds:** Stewardship, General Fund, Candles, Bookstore, Mortgage Payoff, Building Fund, Good Samaritan Mercy
+   Fund. Each is a Product in the church's Stripe account, so Stripe's reports add up by fund, and the fund is also
    written on the payment or subscription.
 3. **A fourth Cloudflare Worker, `stpeter-giving`,** at `https://giving.stpeterorthodoxchurch.com/session`, asks Stripe
    to open each form, because that takes a secret key a static page can't hold. It has 0062 point 5's protections that

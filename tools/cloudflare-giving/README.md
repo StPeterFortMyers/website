@@ -21,9 +21,10 @@ real money, and they come before anyone is told about the form. Nothing shows on
 - **Settings → Team:** two-factor sign-in for everyone; the treasurer needs their own login.
 - **Nonprofit rate:** ask Stripe support, with the EIN or IRS letter (see 0068's note on candles and the bookstore).
 
-## 2. The eight funds
-Made by hand on 2026-12-22 under **Product catalog**; their Product IDs are in `funds.js`. Stewardship and Other were there already,
-with prices used by older payment links. The form doesn't use a Product's prices. Leave the older links, and the "Offering" Product, until it is known who gives through them.
+## 2. The seven funds
+Made by hand on 2026-12-22 under **Product catalog**; their Product IDs are in `funds.js`. Stewardship was there already, with
+$25 prices used by older payment links. The form doesn't use a Product's prices. Leave the older links, and the "Offering" and
+"Other" Products, until it is known who gives through them.
 
 ## 3. The Worker's key
 Developers → API keys → **Create restricted key**, named "website giving", with **Checkout Sessions: Write** and nothing else.
