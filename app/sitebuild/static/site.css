@@ -750,7 +750,15 @@ figcaption { margin-top: .6em; color: var(--muted); font-size: var(--small); fon
 
 
 /* ---------- the newsletter's subscribe form, just under the band like the Calendar's buttons (0063) ---------- */
-.sub-head { margin: 0 0 .8rem; }                         /* "Subscribe to the Newsletter", the size of "Every issue" */
+.sub-head { margin: 0 0 .8rem; }                         /* "Subscribe to St. Peter News", the size of "Every issue" */
+/* Jason, 2026-12-21: on a phone the list's heading ("All issues of St. Peter News" and its count) steps down below
+   "Subscribe to St. Peter News", so it sits on one line and the sign-up stays the first thing read; the search box
+   is as wide as the email box. */
+@media (max-width: 720px) {
+  .sec-row .issues-head { font-size: 1.35rem; }
+  .sec-row:has(.issues-head) { gap: .8rem; margin-bottom: 1.1rem; }
+  .sec-row:has(.issues-head) .search { flex: 1 1 100%; }     /* as wide as the email box above */
+}
 .subscribe { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 36rem; margin: 0 0 2.4rem; }
 .sec .sub-link { margin: 0 0 2.4rem; }
 .subscribe input[type=email] { flex: 1 1 15rem; min-height: 44px; padding: .6em 1.1em; border: 1px solid var(--rule); border-radius: 999px;
