@@ -150,6 +150,7 @@ address { font-style: normal; }
 /* Ask for Prayers (decision 0067): a name and its Orthodox / non-Orthodox on one line; the result after sending */
 .pray .names { display: grid; gap: .7rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .pray .names legend { padding: 0; }
+.pray .names .hint { margin: -.35rem 0 .1rem; color: var(--muted); font-size: var(--small); line-height: 1.45; }   /* "First name only…" (2026-12-21) */
 .who-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .who { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; }
 .compose .faith { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
