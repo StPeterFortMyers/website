@@ -48,20 +48,18 @@ npx wrangler secret put TURNSTILE_SECRET    # the widget's secret key
 `https://giving.stpeterorthodoxchurch.com/` answers **Not found**. That is right.
 
 ## 5. Try it on your own computer, with small real gifts
-Make `tools/cloudflare-giving/.dev.vars` (git ignores it; delete it afterwards):
+Let the Worker answer a page on this computer for a while, then start a private preview with the form showing:
+```bash
+npx wrangler deploy --var "ALLOWED_ORIGINS:https://stpeterorthodoxchurch.com,https://www.stpeterorthodoxchurch.com,http://localhost:18790"
+bash try-it.sh 0x4…                         # the widget's site key (public)
 ```
-STRIPE_KEY=        the key from step 3
-TURNSTILE_SECRET=  the widget's secret key
-ALLOWED_ORIGINS=http://localhost:18790
-```
-Run `npx wrangler dev` (it answers at `http://localhost:8787`). In `home.json`, **without committing it**, set `give.online`:
-`endpoint` to `http://localhost:8787/session`, `stripe` to `pk_live_…`, `turnstile` to the site key. Build and serve the site
-with a preview's settings (`noindex = true`), and open its Give page at `http://localhost:18790`.
+Open `http://localhost:18790/give/` (`localhost`, not `127.0.0.1`). No key is needed on the computer: the Worker has them.
 
 - $5 by card, one time; $5 by card, every month; $5 from a US bank account.
 - In Stripe: each payment shows the right fund; the monthly one is under Subscriptions.
 - The portal link: change the card and stop the monthly gift. Check in Stripe that it is canceled.
 - Refund all three (Stripe may keep its fees).
+- Then stop the preview (Ctrl+C) and run plain `npx wrangler deploy`: the Worker answers only the parish's own pages again.
 
 ## 6. Turn it on
 1. Remove `localhost` from the Turnstile widget.
