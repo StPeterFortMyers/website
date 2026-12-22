@@ -14,6 +14,7 @@ PATTERNS=(
   'gh[pousr]_[A-Za-z0-9]{30,}'                    # GitHub tokens
   'github_pat_[A-Za-z0-9_]{40,}'                  # GitHub fine-grained tokens
   'sk-ant-[A-Za-z0-9_-]{20,}'                     # Anthropic / Claude Code tokens
+  '[sr]k_(live|test)_[A-Za-z0-9]{16,}'            # Stripe secret and restricted keys (pk_ is public)
   'AKIA[0-9A-Z]{16}'                              # AWS access keys
   '[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}'              # Telegram bot tokens
   'GOCSPX-[A-Za-z0-9_-]{20,}'                     # Google OAuth client secrets

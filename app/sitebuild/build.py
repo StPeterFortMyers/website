@@ -79,6 +79,21 @@ class Site:
                 or slug in self.bishops)
 
     @property
+    def online_giving(self) -> dict:
+        """The Give page's online form (decision 0068), or {} until its Worker's address, Stripe's publishable key and
+        the Turnstile key are all set. Stripe's test key takes pretend cards, so the live site never shows a form with
+        one; a preview (noindex) may."""
+        form = (self.content.get("give") or {}).get("online") or {}
+        key = str(form.get("stripe") or "")
+        if not (form.get("endpoint") and form.get("turnstile") and key):
+            return {}
+        if key.startswith("pk_live_") or (key.startswith("pk_test_") and self.cfg.noindex):
+            return form
+        self.fetcher.problems.append("home.json give.online.stripe: the live site needs Stripe's publishable key, "
+                                     "pk_live_…; the online giving form was left out")
+        return {}
+
+    @property
     def bishops(self) -> dict[str, dict]:
         """Our bishops' own pages, at about/<slug>/ (Fr. Hans, 2026-12-15): those in home.json with a biography,
         while the About page is there to hold them."""

@@ -1,0 +1,45 @@
+# 0068. Online giving on the Give page, through Stripe
+
+- **Status:** Proposed
+- **Date:** 2026-12-22
+
+## Context
+The Give page says how to give by mail only. The parish now has a Stripe account and wants gifts online, by card or
+from a bank account (ACH), one time or repeating, each marked with what it is for.
+
+Punch list I1 left the choice of giving service with Ron, who had identified "Ziffy" (spelling to confirm; perhaps
+Zeffy) as having no fees. Stripe charges a fee on each gift. **This record assumes Stripe is now the parish's choice;
+that needs confirming with Ron and Fr. Hans before it is accepted.**
+
+## Decision
+1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000) and how often: one time, every week or
+   every month. Stripe's own form then opens in the page for the card or bank account. By mail stays below it.
+2. **Six funds:** General fund, Stewardship, Building fund, Mortgage payoff, Candles, Bookstore. Each is a Product in
+   Stripe with a fixed id, so Stripe's reports add up by fund, and the fund is also written on the payment or
+   subscription.
+3. **A fourth Cloudflare Worker, `stpeter-giving`,** at `https://giving.stpeterorthodoxchurch.com/session`, asks Stripe
+   to open each form, because that takes a secret key a static page can't hold. It has 0062 point 5's protections that
+   apply (Origin and method checks, the hidden field, Turnstile, hourly and daily limits, no outside libraries, an off
+   switch). They matter more here: thieves use donation forms to try out stolen cards.
+4. **Card and bank numbers go from the giver's browser to Stripe.** The website and the Worker never see them. The Worker
+   stores nothing about givers or gifts, and logs only that a form was started or refused. Names, emails and gifts are in
+   Stripe, seen by whoever the parish gives access.
+5. **Receipts, failed payments and changes to a repeating gift are Stripe's:** its receipt emails, its notices, and its
+   customer portal, linked from the Give page once it is switched on.
+6. **Nothing shows until it is ready.** The form appears only when Stripe's publishable key and the Turnstile key are in
+   `home.json`; the live site refuses a test key.
+7. **Amends 0049:** point 2 (giving by a link to PayPal), and point 7 (Stripe's and Turnstile's scripts load on the Give
+   page). Added to 0051's table of keys: *Giving Worker · its secrets (a restricted Stripe key, Turnstile) · open a giving
+   form, nothing else*.
+
+## Notes
+- **To settle before accepting:** Stripe or the service Ron identified; the wording on the page (Fr. Hans); the funds, their
+  order and the limits.
+- **For the treasurer:** gifts for candles and the bookstore may be payment for goods rather than donations, which can matter
+  for receipts, sales tax and Stripe's nonprofit rate. What the parish's yearly giving statements need is also theirs to say;
+  Stripe's receipts are payment receipts.
+- A gift from a bank account takes several business days to clear and can still fail after the page says thank you.
+- Someone who sets up two repeating gifts becomes two customers in Stripe; the portal's sign-in opens the most recent one.
+  The office can change the other in Stripe.
+- Built in `tools/cloudflare-giving/` (Worker, tests, Stripe setup), `give.html`, `site.js`, and `home.json` under
+  `give.online`. Depends on 0062 (its protections) and the church's Cloudflare account.

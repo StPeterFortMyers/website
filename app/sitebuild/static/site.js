@@ -169,6 +169,57 @@
     });
   }
 
+  // Online giving (decision 0068): the fund, amount and how often go to the giving Worker, which answers with the key to a
+  // Stripe form; that form opens here, in Stripe's own frame, so card and bank numbers never touch this page.
+  const give = $("form.give-form");
+  if (give) {
+    const pay = $(".give-pay"), done = $(".give-done"), status = $(".status", give), send = $(".btn", give);
+    let checkout = null, gift = "";
+    const fresh = () => { give.elements.t.value = Date.now(); };
+    const say = text => { status.textContent = text; status.hidden = !text; status.classList.toggle("bad", !!text); };
+    const close = () => { checkout?.destroy(); checkout = null; pay.hidden = true; };
+    const again = () => { close(); give.hidden = false; send.disabled = false; window.turnstile?.reset(); fresh(); };   // a token works once
+    give.hidden = false;
+    fresh();
+    $(".give-sum .btn", pay).addEventListener("click", () => { again(); give.elements.amount.focus(); });
+    give.addEventListener("submit", async event => {
+      event.preventDefault();
+      const body = new URLSearchParams(new FormData(give));
+      send.disabled = true;
+      say("");
+      let answer = { result: "unavailable" };
+      if (window.Stripe) {
+        try {
+          answer = await (await fetch(give.dataset.endpoint, { method: "POST", body })).json();
+        } catch { /* offline, blocked or down: by mail instead */ }
+      }
+      if (answer.result === "ready") {
+        const { fund, every, amount } = give.elements, dollars = Number(amount.value.replace(/[$,\s]/g, ""));
+        const often = $$('[name="every"]', give).find(r => r.checked).parentElement.textContent.trim();
+        gift = [fund.selectedOptions[0].textContent, dollars.toLocaleString("en-US", { style: "currency", currency: "USD" }), often].join(" · ");
+        try {
+          checkout = await window.Stripe(give.dataset.stripe).createEmbeddedCheckoutPage({
+            fetchClientSecret: async () => answer.clientSecret,
+            onComplete: () => {
+              close();
+              $(".give-gift", done).textContent = gift;
+              done.hidden = false;
+              done.focus();
+            },
+          });
+          $(".give-sum strong", pay).textContent = gift;
+          give.hidden = true;
+          pay.hidden = false;
+          checkout.mount($(".give-stripe", pay));
+          pay.focus();
+          return;
+        } catch { /* Stripe's form wouldn't open */ }
+      }
+      again();
+      say(status.dataset[answer.result] || status.dataset.fallback);
+    });
+  }
+
   // the audio player: any [data-play] button plays its episode in the bar at the bottom
   const player = $("#player"), audio = $("#player-audio"), title = $("#player-title");
   if (player) {
