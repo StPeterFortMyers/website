@@ -18,7 +18,7 @@ from pathlib import Path
 data, key = Path(sys.argv[1]), sys.argv[2]
 words = data / "content-words" / "home.json"
 home = json.loads(words.read_text(encoding="utf-8"))
-home["give"]["online"]["turnstile"] = key
+home["give"]["online"].update(turnstile=key, paused="")
 words.write_text(json.dumps(home, ensure_ascii=False, indent=2), encoding="utf-8")
 (data / "site.toml").write_text('[site]\nurl = "http://localhost:18790"\nnoindex = true\ncontent = "content-words"\nout = "../out"\n', encoding="utf-8")
 PY

@@ -50,6 +50,8 @@
       <noscript><p class="fact">{{ o.fallback }}</p></noscript>
       {% if o.manage and o.manage.url %}<p class="note center">{{ o.manage.text }} <a href="{{ o.manage.url|href }}" rel="noopener">{{ o.manage.label }}</a></p>{% endif %}
     </div>
+    {% elif c.online and c.online.paused %}
+    <div class="giving"><div class="fact"><h2>{{ c.online.heading }}</h2><p>{{ c.online.paused }}</p></div></div>
     {% endif %}
     <div class="ways">
       {% for way in c.ways %}

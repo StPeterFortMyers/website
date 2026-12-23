@@ -83,6 +83,10 @@ Stripe, may be someone trying stolen cards: use the off switch.
 - **The limits:** `PER_VISITOR_HOURLY` and `DAILY_LIMIT` in `wrangler.jsonc`; the amounts in `worker.js` and the page's words.
 - **Stripe's version:** `STRIPE_VERSION` in `worker.js` and the script's address in `give.html` change together.
 
+## To pause it
+Put a line in `give.online.paused` in `home.json`, such as "Online giving is coming soon.", and merge: the page shows that line
+instead of the form. Empty it (`""`) to bring the form back.
+
 ## To stop it
 Cloudflare → Workers & Pages → `stpeter-giving` → **Domains** → turn off `giving.stpeterorthodoxchurch.com`; the page then says to
 give by mail. To take the form off the page, empty `give.online.stripe` in `home.json`. Neither stops gifts that already
