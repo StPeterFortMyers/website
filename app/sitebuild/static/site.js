@@ -193,7 +193,7 @@
     const quote = () => {
       const m = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d{1,7})(?:\.(\d{1,2}))?$/.exec(give.elements.amount.value.trim());
       const amount = m ? Number(m[1].replace(/,/g, "")) * 100 + Number((m[2] || "").padEnd(2, "0")) : 0;
-      const total = amount >= 500 && amount <= 1000000 ? covered(amount, fees[chosen("pay").value]) : 0;
+      const total = amount >= 500 && amount <= 250000 ? covered(amount, fees[chosen("pay").value]) : 0;
       ask.textContent = total ? cover.dataset.text.replace("{fee}", money(total - amount)).replace("{total}", money(total))
         .replace("{often}", often[chosen("every").value]) : asking;
     };

@@ -7,7 +7,7 @@
 // Forms that take small gifts are used by thieves to try out stolen cards, so, in the order a post meets it (0062 point 5):
 //   - only POST /session, only from the parish's own pages (Origin), only a small form body; anything else is "Not found"
 //   - a hidden field people never fill in, and a post faster than a person could type, are refused
-//   - the fund must be one of ours, the amount between MIN_CENTS and MAX_CENTS, how often one of three choices
+//   - the fund must be one of ours, the amount between MIN_CENTS and MAX_CENTS, how often one of four choices
 //   - at most PER_VISITOR_HOURLY starts an hour from one visitor and DAILY_LIMIT a day in all (counted in LIMITS)
 //   - Cloudflare Turnstile, checked here on the server: fresh, used once, for this site and this form
 // Logs say what happened to a post ("started", "refused: busy"), never an amount or a person.
@@ -16,10 +16,10 @@ import { FEES, FUNDS } from "./funds.js";
 const MAX_BODY = 4 * 1024;
 const MIN_MS = 2000;
 const MAX_MS = 24 * 3600 * 1000;
-export const MIN_CENTS = 500, MAX_CENTS = 1_000_000;      // $5 to $10,000; home.json says the same
+export const MIN_CENTS = 500, MAX_CENTS = 250_000;        // $5 to $2,500; home.json and site.js say the same
 const OPEN_SECONDS = 3600;                                // an unfinished form closes after an hour (Stripe: 30 min to 24 h)
 const PAY = { card: "card", bank: "us_bank_account" };   // card brings Apple Pay and Google Pay, where the browser has them
-const EVERY = { once: null, week: "week", month: "month" };
+const EVERY = { once: null, week: ["week", 1], month: ["month", 1], quarter: ["month", 3] };   // Stripe's interval and how many
 const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const STRIPE = "https://api.stripe.com/v1/checkout/sessions";
 const STRIPE_VERSION = "2026-12-16.endive";               // goes with js.stripe.com/endive/ on the Give page
@@ -75,8 +75,10 @@ export function session({ fund, every, pay, amount, total = amount }, now = Date
   p.set(`${what}[metadata][fund]`, fund);
   p.set(`${what}[metadata][every]`, every);
   if (total > amount) p.set(`${what}[metadata][fee_covered]`, ((total - amount) / 100).toFixed(2));   // for the treasurer
-  if (EVERY[every]) p.set("line_items[0][price_data][recurring][interval]", EVERY[every]);
-  else p.set("customer_creation", "always");              // so a giver's one-time gifts can be found under their name
+  if (EVERY[every]) {
+    p.set("line_items[0][price_data][recurring][interval]", EVERY[every][0]);
+    p.set("line_items[0][price_data][recurring][interval_count]", String(EVERY[every][1]));
+  } else p.set("customer_creation", "always");              // so a giver's one-time gifts can be found under their name
   return p;
 }
 

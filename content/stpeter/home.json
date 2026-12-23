@@ -229,7 +229,7 @@
   },
   "give": {
     "online": {
-      "paused": "Online giving is coming soon.",
+      "paused": "",
       "endpoint": "https://giving.stpeterorthodoxchurch.com/session",
       "stripe": "pk_live_51UkaheFH2A8fXG969fSK1SCUpjoMnkHraQ3NCDdIu3VJIi7ps6TwcVLhwpoWXZ50GGTZCFAODGoN9Z0V4MApHyul00Luagt0Dg",
       "turnstile": "0x4AAAAAAG9J7ibZjlREdf-1",
@@ -245,12 +245,13 @@
         "mercy": "Good Samaritan Mercy Fund"
       },
       "amount": "Amount in dollars",
-      "amount_hint": "From $5 to $10,000.",
+      "amount_hint": "From $5 to $2,500.",
       "every": "How often",
       "choices": {
         "once": "One time",
         "week": "Every week",
-        "month": "Every month"
+        "month": "Every month",
+        "quarter": "Every quarter"
       },
       "pay": "Pay with",
       "ways": {
@@ -263,7 +264,8 @@
         "often": {
           "once": "in all",
           "week": "every week",
-          "month": "every month"
+          "month": "every month",
+          "quarter": "every quarter"
         }
       },
       "fees": {
@@ -280,14 +282,14 @@
       "next": "Continue",
       "note": "Your payment details go directly to Stripe, our payment service. This website never sees them.",
       "change": "Change this gift",
-      "invalid": "Please enter an amount from $5 to $10,000, such as 50 or 50.00.",
+      "invalid": "Please enter an amount from $5 to $2,500, such as 50 or 50.00.",
       "retry": "The check that keeps out robots didn't go through. Please try again.",
       "busy": "Online giving is busy just now. Please try again later, or give by mail.",
       "fallback": "Online giving can't be reached just now. Please try again later, or give by mail.",
       "thanks": "Thank you for your gift.",
       "thanks_bank": "A gift from a bank account can take several business days to go through.",
       "manage": {
-        "text": "To change or stop a gift you give every week or month, use the email address you gave with.",
+        "text": "To change or stop a repeating gift, use the email address you gave with.",
         "label": "Manage my giving",
         "url": "https://billing.stripe.com/p/login/28EaEX2DS6vC1pH9Zagfu00"
       }

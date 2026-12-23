@@ -12,8 +12,8 @@ Zeffy) as having no fees. Stripe charges a fee on each gift. Ron, the
 parish's treasurer, said on 2026-12-22 to go live with this form.
 
 ## Decision
-1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000), how often (one time, every week or every
-   month), and card or US bank account. Stripe's own form then opens in the page. By mail stays below it.
+1. **A form on the Give page** asks for the fund, the amount ($5 to $2,500), how often (one time, every week, every
+   month or every quarter), and card or US bank account. Stripe's own form then opens in the page. By mail stays below it.
    - A box, never ticked beforehand, offers to add Stripe's fee, so the whole gift reaches the parish. The extra goes to
      the same fund, repeats with a repeating gift, and is noted on the payment (`fee_covered`).
 2. **Seven funds:** Stewardship, General Fund, Candles, Bookstore, Mortgage Payoff, Building Fund, Good Samaritan Mercy
@@ -35,8 +35,9 @@ parish's treasurer, said on 2026-12-22 to go live with this form.
    form, nothing else*.
 
 ## Notes
-- **Paused on 2026-12-22,** the evening it went live, as a precaution, until the treasurer has gone through the Stripe settings
-  (`give.online.paused`).
+- **Paused on 2026-12-22,** the evening it went live, as a precaution (`give.online.paused`); back on 2026-12-23, once the
+  treasurer had gone through the Stripe settings. The most for one gift online came down from $10,000 to $2,500, as a guard against
+  chargebacks.
 - The account already had payment links, in fixed $25 amounts, for Stewardship and Offering, and one for Other; three have
   received money. They stay until it is known whether anyone gives through them. The form's amount is the giver's own.
 - **To settle before accepting:** the wording on the page, the funds and their order, the limits and the fee box (Fr. Hans).
