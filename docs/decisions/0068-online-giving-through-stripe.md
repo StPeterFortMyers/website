@@ -8,8 +8,8 @@ The Give page says how to give by mail only. The parish now has a Stripe account
 from a bank account (ACH), one time or repeating, each marked with what it is for.
 
 Punch list I1 left the choice of giving service with Ron, who had identified "Ziffy" (spelling to confirm; perhaps
-Zeffy) as having no fees. Stripe charges a fee on each gift. **This record assumes Stripe is now the parish's choice;
-that needs confirming with Ron and Fr. Hans before it is accepted.**
+Zeffy) as having no fees. Stripe charges a fee on each gift. Ron, the
+parish's treasurer, said on 2026-12-22 to go live with this form.
 
 ## Decision
 1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000), how often (one time, every week or every
@@ -37,8 +37,7 @@ that needs confirming with Ron and Fr. Hans before it is accepted.**
 ## Notes
 - The account already had payment links, in fixed $25 amounts, for Stewardship and Offering, and one for Other; three have
   received money. They stay until it is known whether anyone gives through them. The form's amount is the giver's own.
-- **To settle before accepting:** Stripe or the service Ron identified; the wording on the page (Fr. Hans); the funds, their
-  order and the limits.
+- **To settle before accepting:** the wording on the page, the funds and their order, the limits and the fee box (Fr. Hans).
 - **For the treasurer:** gifts for candles and the bookstore may be payment for goods rather than donations, which can matter
   for receipts, sales tax and Stripe's nonprofit rate. What the parish's yearly giving statements need is also theirs to say;
   Stripe's receipts are payment receipts.

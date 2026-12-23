@@ -333,7 +333,7 @@ easy to read, with his biography; Fr. Hans doesn't want people led away from the
   service that works best, with no fees. Jason is researching how to put it on the website and will work with Ron.
   Anything that changes how the site works (an outside service on the Give page) starts as a decision record.
 - **2026-12-22:** the church has a Stripe account; decision 0068 (Proposed) puts online giving by card or bank account on
-  the Give page. **To settle first:** whether Stripe replaces the service Ron identified.
+  the Give page. Ron said to go live with it (2026-12-22).
 
 ## J. Favicon
 
