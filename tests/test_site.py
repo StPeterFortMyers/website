@@ -1140,7 +1140,7 @@ GIVING_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-givi
 def _with_giving_keys(cfg, tmp_path, **keys):
     """home.json as it is, with the online giving form's keys as given."""
     words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
-    words["give"]["online"].update(keys)
+    words["give"]["online"].update({"paused": "", **keys})
     folder = tmp_path / "with-giving"
     folder.mkdir()
     for other in CONTENT.iterdir():
@@ -1157,6 +1157,16 @@ def test_online_giving_waits_for_its_keys(cfg, tmp_path):
     build.run(cfg, NOW)
     give = page(cfg, "give/index.html")
     assert "7470 Hickory Drive" in give and "give-form" not in give and "js.stripe.com" not in give
+
+
+def test_online_giving_can_be_paused(cfg, tmp_path):
+    """With words in give.online.paused, the page says them instead of the form, and loads nothing from Stripe."""
+    _with_giving_keys(cfg, tmp_path, stripe="pk_live_x", turnstile="0x4AAAAAAATestGivingKey", paused="Online giving is coming soon.")
+    cfg.noindex = False
+    build.run(cfg, NOW)
+    give = page(cfg, "give/index.html")
+    assert "Online giving is coming soon." in give and "7470 Hickory Drive" in give
+    assert not any(x in give for x in ("give-form", "js.stripe.com", "turnstile", "billing.stripe.com"))
 
 
 @pytest.mark.parametrize("key, live, shown", [("pk_live_x", True, True), ("pk_test_x", False, True),

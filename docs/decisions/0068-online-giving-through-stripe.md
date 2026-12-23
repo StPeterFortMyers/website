@@ -35,6 +35,8 @@ parish's treasurer, said on 2026-12-22 to go live with this form.
    form, nothing else*.
 
 ## Notes
+- **Paused on 2026-12-22,** the evening it went live, as a precaution, until the treasurer has gone through the Stripe settings
+  (`give.online.paused`).
 - The account already had payment links, in fixed $25 amounts, for Stewardship and Offering, and one for Other; three have
   received money. They stay until it is known whether anyone gives through them. The form's amount is the giver's own.
 - **To settle before accepting:** the wording on the page, the funds and their order, the limits and the fee box (Fr. Hans).
