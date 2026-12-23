@@ -53,6 +53,7 @@ export function session({ fund, every, amount }, now = Date.now()) {
     expires_at: String(Math.floor(now / 1000) + OPEN_SECONDS),
     "allowed_payment_method_types[0]": "card",            // with Apple Pay and Google Pay, where the browser has them
     "allowed_payment_method_types[1]": "us_bank_account", // ACH
+    "wallet_options[link][display]": "never",             // Stripe's Link shows otherwise, and brings Klarna (pay later) with it
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][product]": FUNDS[fund].product,

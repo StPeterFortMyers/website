@@ -46,6 +46,7 @@ test("a one-time gift opens a Stripe payment for the right fund and amount, by c
   assert.equal(body.get("payment_intent_data[metadata][fund]"), "candles");
   assert.equal(body.get("line_items[0][price_data][recurring][interval]"), null);
   assert.deepEqual([0, 1, 2].map(i => body.get(`allowed_payment_method_types[${i}]`)), ["card", "us_bank_account", null]);
+  assert.equal(body.get("wallet_options[link][display]"), "never");      // no Link, so no Klarna "pay later"
 });
 
 test("a recurring gift opens a subscription, and sends nothing Stripe only takes for a payment", () => {
