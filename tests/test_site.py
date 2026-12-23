@@ -1203,6 +1203,10 @@ def test_the_giving_worker_has_the_pages_funds_and_holds_nothing_private():
     fees = {way: {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", rates)} for way, rates in
             re.findall(r"^  (card|bank): \{ (.+) \},$", (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)}
     assert fees == words["fees"]                                         # what the page says is what is charged
+    worker = (GIVING_WORKER / "worker.js").read_text(encoding="utf-8")
+    most = int(re.search(r"MAX_CENTS = ([\d_]+)", worker)[1].replace("_", ""))
+    assert all(f"${most // 100:,}" in words[k] for k in ("amount_hint", "invalid"))      # one limit, in all three places
+    assert f"amount <= {most} ?" in (Path(build.__file__).parent / "static" / "site.js").read_text(encoding="utf-8")
     assert len({product for _, _, product in funds}) == 7                # no two funds share a Product
     assert config["workers_dev"] is False and not {"STRIPE_KEY", "TURNSTILE_SECRET"} & set(config["vars"])
     assert not words["stripe"].startswith(("sk_", "rk_"))

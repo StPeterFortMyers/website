@@ -80,7 +80,8 @@ Stripe, may be someone trying stolen cards: use the off switch.
   already repeat go on until they are stopped in Stripe.
 - **Stripe's fees** (if the parish gets the nonprofit rate): `FEES` in `funds.js` and `give.online.fees` in `home.json`, together;
   deploy, then merge.
-- **The limits:** `PER_VISITOR_HOURLY` and `DAILY_LIMIT` in `wrangler.jsonc`; the amounts in `worker.js` and the page's words.
+- **The limits:** `PER_VISITOR_HOURLY` and `DAILY_LIMIT` in `wrangler.jsonc`; the amounts in `worker.js`, `site.js` and the page's
+  words, together (a test checks they agree).
 - **Stripe's version:** `STRIPE_VERSION` in `worker.js` and the script's address in `give.html` change together.
 
 ## To pause it

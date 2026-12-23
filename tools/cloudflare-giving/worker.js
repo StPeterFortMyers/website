@@ -16,7 +16,7 @@ import { FEES, FUNDS } from "./funds.js";
 const MAX_BODY = 4 * 1024;
 const MIN_MS = 2000;
 const MAX_MS = 24 * 3600 * 1000;
-export const MIN_CENTS = 500, MAX_CENTS = 1_000_000;      // $5 to $10,000; home.json says the same
+export const MIN_CENTS = 500, MAX_CENTS = 250_000;        // $5 to $2,500; home.json and site.js say the same
 const OPEN_SECONDS = 3600;                                // an unfinished form closes after an hour (Stripe: 30 min to 24 h)
 const PAY = { card: "card", bank: "us_bank_account" };   // card brings Apple Pay and Google Pay, where the browser has them
 const EVERY = { once: null, week: ["week", 1], month: ["month", 1], quarter: ["month", 3] };   // Stripe's interval and how many

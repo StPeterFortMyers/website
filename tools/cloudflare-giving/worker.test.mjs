@@ -72,13 +72,13 @@ test("every fund can be given to; anything else is refused", async () => {
   }
 });
 
-test("amounts are read exactly, and only between $5 and $10,000", async () => {
+test("amounts are read exactly, and only between $5 and $2,500", async () => {
   for (const [text, want] of [["50", 5000], ["$50", 5000], ["50.5", 5050], ["19.99", 1999], ["1,250", 125000], ["1.10", 110],
     ["25,50", null], ["1,25", null], ["-5", null], ["1e3", null], ["5.001", null], ["", null], ["NaN", null], ["50 USD", null]]) {
     assert.equal(cents(text), want, text);
   }
-  for (const amount of ["4.99", "10000.01", "0", "abc"]) assert.equal((await post({ amount })).status, 400, amount);
-  for (const amount of ["5", "10,000"]) assert.equal((await post({ amount })).status, 200, amount);
+  for (const amount of ["4.99", "2500.01", "10,000", "0", "abc"]) assert.equal((await post({ amount })).status, 400, amount);
+  for (const amount of ["5", "2,500"]) assert.equal((await post({ amount })).status, 200, amount);
 });
 
 test("covering the fee: the whole gift is left, by card and by bank, and only when asked", async () => {
@@ -87,7 +87,7 @@ test("covering the fee: the whole gift is left, by card and by bank, and only wh
     assert.equal(covered(gift, FEES.bank), bank);
   }
   for (const { percent, fixed, most = Infinity } of Object.values(FEES)) {
-    for (let gift = 500; gift <= 1_000_000; gift += 337) {
+    for (let gift = 500; gift <= 250_000; gift += 337) {
       const total = covered(gift, { percent, fixed, most }), left = total - Math.min(Math.round(total * percent / 100) + fixed, most);
       assert.ok(left >= gift && left <= gift + 1, `${gift} ${total}`);
     }
