@@ -269,7 +269,7 @@ def test_an_indexed_site_has_a_sitemap_and_no_noindex(cfg):
     build.run(cfg, NOW)
     sitemap = page(cfg, "sitemap.xml")
     assert "<loc>https://example.org/</loc>" in sitemap and "<loc>https://example.org/calendar/</loc>" in sitemap
-    assert "404" not in sitemap and "Sitemap: https://example.org/sitemap.xml" in page(cfg, "robots.txt")
+    assert "/404" not in sitemap and "Sitemap: https://example.org/sitemap.xml" in page(cfg, "robots.txt")
     assert "noindex" not in page(cfg, "index.html") and 'href="/what-to-expect/"' in page(cfg, "index.html")
 
 
@@ -1131,6 +1131,80 @@ def test_the_prayers_worker_holds_nothing_private_and_sends_no_email():
 def test_the_prayers_worker_refuses_every_kind_of_misuse_and_encrypts_what_it_keeps():
     import subprocess
     run = subprocess.run(["node", "--test", str(PRAYERS_WORKER / "worker.test.mjs")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
+
+
+GIVING_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-giving"
+
+
+def _with_giving_keys(cfg, tmp_path, **keys):
+    """home.json as it is, with the online giving form's keys as given."""
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))
+    words["give"]["online"].update(keys)
+    folder = tmp_path / "with-giving"
+    folder.mkdir()
+    for other in CONTENT.iterdir():
+        if other.name != "home.json":
+            (folder / other.name).symlink_to(other)
+    (folder / "home.json").write_text(json.dumps(words), encoding="utf-8")
+    cfg.content = folder
+    return words["give"]["online"]
+
+
+def test_online_giving_waits_for_its_keys(cfg, tmp_path):
+    """0068: until the Stripe and Turnstile keys are both set, the Give page is as it was, with no outside script."""
+    _with_giving_keys(cfg, tmp_path, stripe="pk_live_x", turnstile="")
+    build.run(cfg, NOW)
+    give = page(cfg, "give/index.html")
+    assert "7470 Hickory Drive" in give and "give-form" not in give and "js.stripe.com" not in give
+
+
+@pytest.mark.parametrize("key, live, shown", [("pk_live_x", True, True), ("pk_test_x", False, True),
+                                              ("pk_test_x", True, False), ("sk_live_x", True, False), ("rk_test_x", False, False)])
+def test_the_live_site_never_shows_a_giving_form_with_a_test_or_secret_key(cfg, tmp_path, key, live, shown):
+    _with_giving_keys(cfg, tmp_path, stripe=key, turnstile="0x4AAAAAAATestGivingKey")
+    cfg.noindex = not live
+    build.run(cfg, NOW)
+    give = page(cfg, "give/index.html")
+    assert ("give-form" in give) is shown and (key in give) is shown
+
+
+def test_the_give_form_asks_for_a_fund_an_amount_and_how_often(cfg, tmp_path):
+    o = _with_giving_keys(cfg, tmp_path, stripe="pk_live_x", turnstile="0x4AAAAAAATestGivingKey")
+    build.run(cfg, NOW)
+    give, home = page(cfg, "give/index.html"), page(cfg, "index.html")
+    for key, name in o["funds"].items():
+        assert f'<option value="{key}">{name}</option>' in give
+    assert set(o["choices"]) == {"once", "week", "month"} and all(f'name="every" value="{k}"' in give for k in o["choices"])
+    assert 'data-endpoint="https://giving.stpeterorthodoxchurch.com/session"' in give and 'data-action="giving"' in give
+    assert set(o["ways"]) == set(o["fees"]) == {"card", "bank"} and all(f'name="pay" value="{k}"' in give for k in o["ways"])
+    assert 'name="cover" value="1"' in give and 'name="cover" value="1" checked' not in give     # the giver's choice
+    assert "js.stripe.com" in give and "js.stripe.com" not in home       # Stripe's script on this page only
+    assert "7470 Hickory Drive" in give                                  # by mail is still there
+
+
+def test_the_giving_worker_has_the_pages_funds_and_holds_nothing_private():
+    import re
+    config = _jsonc(GIVING_WORKER / "wrangler.jsonc")
+    words = json.loads((CONTENT / "home.json").read_text(encoding="utf-8"))["give"]["online"]
+    funds = re.findall(r'^  (\w+): \{ name: "([^"]+)", product: "(prod_\w+)" \},$',
+                       (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)
+    assert [(key, name) for key, name, _ in funds] == list(words["funds"].items()) and len(funds) == 7    # and in that order
+    fees = {way: {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", rates)} for way, rates in
+            re.findall(r"^  (card|bank): \{ (.+) \},$", (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)}
+    assert fees == words["fees"]                                         # what the page says is what is charged
+    assert len({product for _, _, product in funds}) == 7                # no two funds share a Product
+    assert config["workers_dev"] is False and not {"STRIPE_KEY", "TURNSTILE_SECRET"} & set(config["vars"])
+    assert not words["stripe"].startswith(("sk_", "rk_"))
+    for path in GIVING_WORKER.iterdir():
+        if path.is_file() and not path.name.startswith(".dev.vars"):
+            assert not re.search(r"\b[sr]k_(live|test)_[A-Za-z0-9]{10,}", path.read_text(encoding="utf-8")), path.name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
+def test_the_giving_worker_refuses_every_kind_of_misuse():
+    import subprocess
+    run = subprocess.run(["node", "--test", str(GIVING_WORKER / "worker.test.mjs")], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
 
 

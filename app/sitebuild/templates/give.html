@@ -1,13 +1,56 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import band %}
-{# Ways to give. Its words and links are in home.json ("give"); the page exists only when they are. #}
+{# Ways to give. Its words and links are in home.json ("give"); the page exists only when they are.
+   Online giving (decision 0068): the form asks what the gift is for, how much and how often, and posts that to the
+   giving Worker (tools/cloudflare-giving/); Stripe's own form then opens in its place for the card or bank account.
+   It shows only once `online` has its keys. Stripe's and Turnstile's scripts are loaded on this page only. #}
 {% set head = heads.give or {} %}
 {% block title %}{{ head.kicker or 'Give' }} · {{ chrome.full_name }}{% endblock %}
 {% block description %}{{ head.description }}{% endblock %}
+{% block head %}{% if online %}<script src="https://js.stripe.com/endive/stripe.js" async></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}
 {% block main %}
 {{ band(head.kicker, head.heading, head.lead) }}
 <section class="sec">
   <div class="wrap">
+    {% if online %}{% set o = online %}
+    <div class="giving" id="online">
+      <form class="compose fact give-form" data-endpoint="{{ o.endpoint }}" data-stripe="{{ o.stripe }}" hidden>
+        <h2>{{ o.heading }}</h2>
+        <label>{{ o.fund }}
+          <select name="fund">{% for key, name in o.funds.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select>
+        </label>
+        <label><span>{{ o.amount }} <small id="amount-hint">{{ o.amount_hint }}</small></span>
+          <input name="amount" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="50.00" aria-describedby="amount-hint" required></label>
+        <fieldset class="every">
+          <legend>{{ o.every }}</legend>
+          {% for key, name in o.choices.items() %}<label><input type="radio" name="every" value="{{ key }}"{% if loop.first %} checked{% endif %}> {{ name }}</label>{% endfor %}
+        </fieldset>
+        <fieldset class="every">
+          <legend>{{ o.pay }}</legend>
+          {% for key, name in o.ways.items() %}<label><input type="radio" name="pay" value="{{ key }}"{% if loop.first %} checked{% endif %}> {{ name }}</label>{% endfor %}
+        </fieldset>
+        <div class="every"><label class="fee"><input type="checkbox" name="cover" value="1" data-fees="{{ o.fees|tojson|forceescape }}" data-text="{{ o.cover.text }}" data-often="{{ o.cover.often|tojson|forceescape }}"> <span aria-live="polite">{{ o.cover.ask }}</span></label></div>
+        <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+        <input type="hidden" name="t">
+        <div class="cf-turnstile" data-sitekey="{{ o.turnstile }}" data-action="giving" data-size="flexible" data-theme="light"></div>
+        <p class="status" role="status" aria-live="polite" hidden data-invalid="{{ o.invalid }}" data-check="{{ o.retry }}" data-busy="{{ o.busy }}" data-fallback="{{ o.fallback }}"></p>
+        <p class="actions"><button class="btn">{{ o.next }}</button></p>
+        <p class="note">{{ o.note }}</p>
+      </form>
+      <section class="give-pay" tabindex="-1" aria-label="{{ o.heading }}" hidden>
+        <p class="give-sum"><strong></strong> <button class="btn ghost" type="button">{{ o.change }}</button></p>
+        <div class="give-stripe"></div>
+      </section>
+      <section class="fact give-done" tabindex="-1" hidden>
+        <p class="thanks">{{ o.thanks }}</p>
+        <p class="give-gift"></p>
+        <p class="note">{{ o.thanks_bank }}</p>
+      </section>
+      <noscript><p class="fact">{{ o.fallback }}</p></noscript>
+      {% if o.manage and o.manage.url %}<p class="note center">{{ o.manage.text }} <a href="{{ o.manage.url|href }}" rel="noopener">{{ o.manage.label }}</a></p>{% endif %}
+    </div>
+    {% endif %}
     <div class="ways">
       {% for way in c.ways %}
       <div class="fact">

@@ -1,0 +1,19 @@
+// For deploying the giving Worker with Wrangler (README.md), in the church's own Cloudflare account. Nothing private is
+// in this file: STRIPE_KEY and TURNSTILE_SECRET are Worker secrets. Without them the Worker refuses every request.
+{
+  "name": "stpeter-giving",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "giving.stpeterorthodoxchurch.com", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://stpeterorthodoxchurch.com,https://www.stpeterorthodoxchurch.com",
+    "PER_VISITOR_HOURLY": "6",
+    "DAILY_LIMIT": "150"
+  },
+  "kv_namespaces": [
+    // Counters for the hourly and daily limits; nothing about givers or gifts.
+    { "binding": "LIMITS", "id": "ddc45e74e49d4c25a6baf33ce15d593f" }
+  ]
+}

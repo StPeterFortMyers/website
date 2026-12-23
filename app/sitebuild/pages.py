@@ -182,7 +182,8 @@ class Pages:
                                              others=[p for q, p in bishops if q != path], **shared)
         for name in ("give", "contact", "prayers"):
             if site.has_page(name):
-                yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **shared)
+                more = {"online": site.online_giving} if name == "give" else {}      # decision 0068
+                yield f"{name}/index.html", page(f"{name}.html", f"/{name}/", name, c=site.content[name], **more, **shared)
         # Two months back and a year ahead, whole; the page shows one at a time with arrows and opens on this month
         # (Fr. Hans, 2026-12-12 and 2026-12-15). The list and the grid have the same months in the same order, so
         # both turn the same page.
