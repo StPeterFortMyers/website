@@ -141,6 +141,8 @@ address { font-style: normal; }
 .give-form .every { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .give-form .every legend { padding: 0; }
 .compose .every label { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; color: var(--ink); font: 1rem/1.3 var(--sans); letter-spacing: 0; text-transform: none; }
+.compose .every .fee { align-items: flex-start; padding: .6em 0; line-height: 1.45; }
+.compose .every input[type="checkbox"] { flex: none; min-height: 0; padding: 0; width: 1.15em; height: 1.15em; margin: .15em .2em 0 0; }
 .give-pay, .give-done { outline: 0; scroll-margin-top: 7rem; }   /* clear of the header that stays at the top */
 .give-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin: 0 0 1.2rem; color: var(--ink); }
 .give-done .thanks { margin: 0 0 .6rem; color: var(--ink); font: 400 1.6rem/1.3 var(--serif); }

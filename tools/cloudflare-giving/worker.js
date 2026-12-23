@@ -11,13 +11,14 @@
 //   - at most PER_VISITOR_HOURLY starts an hour from one visitor and DAILY_LIMIT a day in all (counted in LIMITS)
 //   - Cloudflare Turnstile, checked here on the server: fresh, used once, for this site and this form
 // Logs say what happened to a post ("started", "refused: busy"), never an amount or a person.
-import { FUNDS } from "./funds.js";
+import { FEES, FUNDS } from "./funds.js";
 
 const MAX_BODY = 4 * 1024;
 const MIN_MS = 2000;
 const MAX_MS = 24 * 3600 * 1000;
 export const MIN_CENTS = 500, MAX_CENTS = 1_000_000;      // $5 to $10,000; home.json says the same
 const OPEN_SECONDS = 3600;                                // an unfinished form closes after an hour (Stripe: 30 min to 24 h)
+const PAY = { card: "card", bank: "us_bank_account" };   // card brings Apple Pay and Google Pay, where the browser has them
 const EVERY = { once: null, week: "week", month: "month" };
 const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const STRIPE = "https://api.stripe.com/v1/checkout/sessions";
@@ -31,33 +32,41 @@ export function cents(text) {
   return m ? Number(m[1].replace(/,/g, "")) * 100 + Number((m[2] || "").padEnd(2, "0")) : null;
 }
 
+// The least that leaves the whole gift after Stripe's fee. site.js has the same sum, to show it; this one is charged.
+export function covered(gift, { percent, fixed, most = Infinity }) {
+  const fee = total => Math.min(Math.round(total * percent / 100) + fixed, most);
+  let total = Math.min(Math.floor((gift + fixed) / (1 - percent / 100)) - 2, gift + most);
+  while (total - fee(total) < gift) total++;
+  return total;
+}
+
 export function check(form, now = Date.now()) {
   if (form.get("website")) return { error: "trap" };
   const started = Number(form.get("t"));
   if (!Number.isFinite(started) || now - started < MIN_MS || now - started > MAX_MS) return { error: "timing" };
-  const fund = form.get("fund") ?? "", every = form.get("every") ?? "", amount = cents(form.get("amount"));
+  const fund = form.get("fund") ?? "", every = form.get("every") ?? "", pay = form.get("pay") ?? "", amount = cents(form.get("amount"));
   if (!Object.hasOwn(FUNDS, fund)) return { error: "fund" };
   if (!Object.hasOwn(EVERY, every)) return { error: "every" };
+  if (!Object.hasOwn(PAY, pay)) return { error: "pay" };
   if (amount === null || amount < MIN_CENTS || amount > MAX_CENTS) return { error: "amount" };
-  return { gift: { fund, every, amount } };
+  return { gift: { fund, every, pay, amount, total: form.get("cover") === "1" ? covered(amount, FEES[pay]) : amount } };
 }
 
 // What Stripe is asked for. The fund is on the line item (its Product) and, for exports, in the metadata of the payment
 // or the subscription. Stripe doesn't copy a subscription's metadata onto each later payment; the Product is on all.
-export function session({ fund, every, amount }, now = Date.now()) {
+export function session({ fund, every, pay, amount, total = amount }, now = Date.now()) {
   const p = new URLSearchParams({
     mode: EVERY[every] ? "subscription" : "payment",
     ui_mode: "embedded_page",
     redirect_on_completion: "never",                      // the Give page says thank you itself
     submit_type: "donate",
     expires_at: String(Math.floor(now / 1000) + OPEN_SECONDS),
-    "allowed_payment_method_types[0]": "card",            // with Apple Pay and Google Pay, where the browser has them
-    "allowed_payment_method_types[1]": "us_bank_account", // ACH
+    "allowed_payment_method_types[0]": PAY[pay],          // only the one chosen, since the fee differs
     "wallet_options[link][display]": "never",             // Stripe's Link shows otherwise, and brings Klarna (pay later) with it
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][product]": FUNDS[fund].product,
-    "line_items[0][price_data][unit_amount]": String(amount),
+    "line_items[0][price_data][unit_amount]": String(total),
     "metadata[fund]": fund,
     "metadata[every]": every,
   });
@@ -65,6 +74,7 @@ export function session({ fund, every, amount }, now = Date.now()) {
   p.set(`${what}[description]`, `Gift: ${FUNDS[fund].name}`);
   p.set(`${what}[metadata][fund]`, fund);
   p.set(`${what}[metadata][every]`, every);
+  if (total > amount) p.set(`${what}[metadata][fee_covered]`, ((total - amount) / 100).toFixed(2));   // for the treasurer
   if (EVERY[every]) p.set("line_items[0][price_data][recurring][interval]", EVERY[every]);
   else p.set("customer_creation", "always");              // so a giver's one-time gifts can be found under their name
   return p;
@@ -137,7 +147,7 @@ export default {
         // Stripe's codes only: enough to find the cause in Stripe's own log, nothing about the gift
         return answer(503, "unavailable", `stripe ${reply.status} ${made.error?.type || ""} ${made.error?.code || ""}`.trim());
       }
-      return answer(200, "ready", undefined, { clientSecret: made.client_secret });
+      return answer(200, "ready", undefined, { clientSecret: made.client_secret, total: gift.total });
     } catch (err) {
       return answer(503, "unavailable", `stripe ${err?.name || "error"}`);
     }

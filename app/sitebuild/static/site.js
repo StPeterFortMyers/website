@@ -179,6 +179,26 @@
     const say = text => { status.textContent = text; status.hidden = !text; status.classList.toggle("bad", !!text); };
     const close = () => { checkout?.destroy(); checkout = null; pay.hidden = true; };
     const again = () => { close(); give.hidden = false; send.disabled = false; window.turnstile?.reset(); fresh(); };   // a token works once
+    const money = cents => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+    const chosen = name => $$(`[name="${name}"]`, give).find(r => r.checked);
+    // The gift with Stripe's fee on top, as the giving Worker works it out (worker.js, covered); the Worker's is charged.
+    const { cover } = give.elements, ask = cover.nextElementSibling, asking = ask.textContent;
+    const fees = JSON.parse(cover.dataset.fees), often = JSON.parse(cover.dataset.often);
+    const covered = (gift, { percent, fixed, most = Infinity }) => {
+      const fee = total => Math.min(Math.round(total * percent / 100) + fixed, most);
+      let total = Math.min(Math.floor((gift + fixed) / (1 - percent / 100)) - 2, gift + most);
+      while (total - fee(total) < gift) total++;
+      return total;
+    };
+    const quote = () => {
+      const m = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d{1,7})(?:\.(\d{1,2}))?$/.exec(give.elements.amount.value.trim());
+      const amount = m ? Number(m[1].replace(/,/g, "")) * 100 + Number((m[2] || "").padEnd(2, "0")) : 0;
+      const total = amount >= 500 && amount <= 1000000 ? covered(amount, fees[chosen("pay").value]) : 0;
+      ask.textContent = total ? cover.dataset.text.replace("{fee}", money(total - amount)).replace("{total}", money(total))
+        .replace("{often}", often[chosen("every").value]) : asking;
+    };
+    give.addEventListener("input", quote);
+    quote();
     give.hidden = false;
     fresh();
     $(".give-sum .btn", pay).addEventListener("click", () => { again(); give.elements.amount.focus(); });
@@ -194,15 +214,14 @@
         } catch { /* offline, blocked or down: by mail instead */ }
       }
       if (answer.result === "ready") {
-        const { fund, every, amount } = give.elements, dollars = Number(amount.value.replace(/[$,\s]/g, ""));
-        const often = $$('[name="every"]', give).find(r => r.checked).parentElement.textContent.trim();
-        gift = [fund.selectedOptions[0].textContent, dollars.toLocaleString("en-US", { style: "currency", currency: "USD" }), often].join(" · ");
+        gift = [give.elements.fund.selectedOptions[0].textContent, money(answer.total), chosen("every").parentElement.textContent.trim()].join(" · ");
         try {
           checkout = await window.Stripe(give.dataset.stripe).createEmbeddedCheckoutPage({
             fetchClientSecret: async () => answer.clientSecret,
             onComplete: () => {
               close();
               $(".give-gift", done).textContent = gift;
+              $(".note", done).hidden = chosen("pay").value !== "bank";
               done.hidden = false;
               done.focus();
             },

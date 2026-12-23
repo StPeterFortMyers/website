@@ -78,6 +78,8 @@ Stripe, may be someone trying stolen cards: use the off switch.
 - **The order:** the same order in both files. The first is the one already chosen when the page opens.
 - **To retire a fund:** take it out of both files, merge, then deploy; archive its Product in Stripe, never delete it. Gifts that
   already repeat go on until they are stopped in Stripe.
+- **Stripe's fees** (if the parish gets the nonprofit rate): `FEES` in `funds.js` and `give.online.fees` in `home.json`, together;
+  deploy, then merge.
 - **The limits:** `PER_VISITOR_HOURLY` and `DAILY_LIMIT` in `wrangler.jsonc`; the amounts in `worker.js` and the page's words.
 - **Stripe's version:** `STRIPE_VERSION` in `worker.js` and the script's address in `give.html` change together.
 

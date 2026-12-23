@@ -26,6 +26,11 @@
           <legend>{{ o.every }}</legend>
           {% for key, name in o.choices.items() %}<label><input type="radio" name="every" value="{{ key }}"{% if loop.first %} checked{% endif %}> {{ name }}</label>{% endfor %}
         </fieldset>
+        <fieldset class="every">
+          <legend>{{ o.pay }}</legend>
+          {% for key, name in o.ways.items() %}<label><input type="radio" name="pay" value="{{ key }}"{% if loop.first %} checked{% endif %}> {{ name }}</label>{% endfor %}
+        </fieldset>
+        <div class="every"><label class="fee"><input type="checkbox" name="cover" value="1" data-fees="{{ o.fees|tojson|forceescape }}" data-text="{{ o.cover.text }}" data-often="{{ o.cover.often|tojson|forceescape }}"> <span aria-live="polite">{{ o.cover.ask }}</span></label></div>
         <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
         <input type="hidden" name="t">
         <div class="cf-turnstile" data-sitekey="{{ o.turnstile }}" data-action="giving" data-size="flexible" data-theme="light"></div>

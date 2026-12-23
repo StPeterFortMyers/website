@@ -251,8 +251,33 @@
         "week": "Every week",
         "month": "Every month"
       },
+      "pay": "Pay with",
+      "ways": {
+        "card": "Card",
+        "bank": "US bank account"
+      },
+      "cover": {
+        "ask": "Help cover the processing fee.",
+        "text": "Add {fee} to help cover the processing fee ({total} {often}).",
+        "often": {
+          "once": "in all",
+          "week": "every week",
+          "month": "every month"
+        }
+      },
+      "fees": {
+        "card": {
+          "percent": 2.9,
+          "fixed": 30
+        },
+        "bank": {
+          "percent": 0.8,
+          "fixed": 0,
+          "most": 500
+        }
+      },
       "next": "Continue",
-      "note": "Pay by card or from a US bank account. Your payment details go directly to Stripe, our payment service. This website never sees them.",
+      "note": "Your payment details go directly to Stripe, our payment service. This website never sees them.",
       "change": "Change this gift",
       "invalid": "Please enter an amount from $5 to $10,000, such as 50 or 50.00.",
       "retry": "The check that keeps out robots didn't go through. Please try again.",

@@ -2,8 +2,8 @@
 // (tests/test_site.py runs these too, when Node is installed.) Stripe and Turnstile are stand-ins here.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import worker, { cents, session } from "./worker.js";
-import { FUNDS } from "./funds.js";
+import worker, { cents, covered, session } from "./worker.js";
+import { FEES, FUNDS } from "./funds.js";
 
 const SITE = "https://stpeterorthodoxchurch.com";
 let env, limits, verify, stripe, asked;
@@ -27,15 +27,15 @@ const post = (over = {}, { origin = SITE, path = "/session", method = "POST", ty
   worker.fetch(new Request(`https://giving.stpeterorthodoxchurch.com${path}`, {
     method, headers: { Origin: origin, "Content-Type": type, "CF-Connecting-IP": ip },
     body: method === "GET" ? undefined : new URLSearchParams({
-      fund: "general", amount: "50", every: "once", website: "", t: String(Date.now() - 60_000), "cf-turnstile-response": "token", ...over,
+      fund: "general", amount: "50", every: "once", pay: "card", website: "", t: String(Date.now() - 60_000), "cf-turnstile-response": "token", ...over,
     }).toString(),
   }), env);
 
-test("a one-time gift opens a Stripe payment for the right fund and amount, by card or bank", async () => {
+test("a one-time gift opens a Stripe payment for the right fund and amount", async () => {
   const reply = await post({ fund: "candles", amount: "$1,250.50" });
   assert.equal(reply.status, 200);
   assert.equal(reply.headers.get("Access-Control-Allow-Origin"), SITE);
-  assert.deepEqual(await reply.json(), { ok: true, result: "ready", clientSecret: "cs_made_up" });
+  assert.deepEqual(await reply.json(), { ok: true, result: "ready", clientSecret: "cs_made_up", total: 125050 });
   const { headers, body } = asked[0];
   assert.equal(headers.Authorization, "Bearer stand-in");
   assert.equal(body.get("mode"), "payment");
@@ -45,23 +45,27 @@ test("a one-time gift opens a Stripe payment for the right fund and amount, by c
   assert.equal(body.get("line_items[0][price_data][unit_amount]"), "125050");
   assert.equal(body.get("payment_intent_data[metadata][fund]"), "candles");
   assert.equal(body.get("line_items[0][price_data][recurring][interval]"), null);
-  assert.deepEqual([0, 1, 2].map(i => body.get(`allowed_payment_method_types[${i}]`)), ["card", "us_bank_account", null]);
+  assert.deepEqual([0, 1].map(i => body.get(`allowed_payment_method_types[${i}]`)), ["card", null]);
+  assert.equal(body.get("payment_intent_data[metadata][fee_covered]"), null);
   assert.equal(body.get("wallet_options[link][display]"), "never");      // no Link, so no Klarna "pay later"
 });
 
 test("a recurring gift opens a subscription, and sends nothing Stripe only takes for a payment", () => {
   for (const every of ["week", "month"]) {
-    const p = session({ fund: "mortgage", every, amount: 5000 });
+    const p = session({ fund: "mortgage", every, pay: "bank", amount: 5000, total: 5040 });
     assert.equal(p.get("mode"), "subscription");
     assert.equal(p.get("line_items[0][price_data][recurring][interval]"), every);
     assert.equal(p.get("subscription_data[metadata][fund]"), "mortgage");
+    assert.equal(p.get("line_items[0][price_data][unit_amount]"), "5040");
+    assert.equal(p.get("subscription_data[metadata][fee_covered]"), "0.40");
+    assert.equal(p.get("allowed_payment_method_types[0]"), "us_bank_account");
     assert.ok(![...p.keys()].some(k => k.startsWith("payment_intent_data") || k === "customer_creation"));
   }
 });
 
 test("every fund can be given to; anything else is refused", async () => {
   for (const fund of Object.keys(FUNDS)) assert.equal((await post({ fund }, { ip: fund })).status, 200, fund);
-  for (const over of [{ fund: "" }, { fund: "toString" }, { fund: "other" }, { every: "day" }, { every: "constructor" }]) {
+  for (const over of [{ fund: "" }, { fund: "toString" }, { fund: "other" }, { every: "day" }, { every: "constructor" }, { pay: "" }, { pay: "link" }]) {
     assert.equal((await post(over)).status, 400, JSON.stringify(over));
   }
 });
@@ -73,6 +77,22 @@ test("amounts are read exactly, and only between $5 and $10,000", async () => {
   }
   for (const amount of ["4.99", "10000.01", "0", "abc"]) assert.equal((await post({ amount })).status, 400, amount);
   for (const amount of ["5", "10,000"]) assert.equal((await post({ amount })).status, 200, amount);
+});
+
+test("covering the fee: the whole gift is left, by card and by bank, and only when asked", async () => {
+  for (const [gift, card, bank] of [[500, 546, 504], [5000, 5180, 5040], [10000, 10330, 10081], [100000, 103017, 100500]]) {
+    assert.equal(covered(gift, FEES.card), card);
+    assert.equal(covered(gift, FEES.bank), bank);
+  }
+  for (const { percent, fixed, most = Infinity } of Object.values(FEES)) {
+    for (let gift = 500; gift <= 1_000_000; gift += 337) {
+      const total = covered(gift, { percent, fixed, most }), left = total - Math.min(Math.round(total * percent / 100) + fixed, most);
+      assert.ok(left >= gift && left <= gift + 1, `${gift} ${total}`);
+    }
+  }
+  assert.equal((await (await post({ cover: "1" })).json()).total, 5180);
+  assert.equal((await (await post({ cover: "1", pay: "bank" })).json()).total, 5040);
+  assert.equal((await (await post({ cover: "yes", total: "1" })).json()).total, 5000);
 });
 
 test("only POST /session, only from the parish's pages, only a small form", async () => {

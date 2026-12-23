@@ -1177,6 +1177,8 @@ def test_the_give_form_asks_for_a_fund_an_amount_and_how_often(cfg, tmp_path):
         assert f'<option value="{key}">{name}</option>' in give
     assert set(o["choices"]) == {"once", "week", "month"} and all(f'name="every" value="{k}"' in give for k in o["choices"])
     assert 'data-endpoint="https://giving.stpeterorthodoxchurch.com/session"' in give and 'data-action="giving"' in give
+    assert set(o["ways"]) == set(o["fees"]) == {"card", "bank"} and all(f'name="pay" value="{k}"' in give for k in o["ways"])
+    assert 'name="cover" value="1"' in give and 'name="cover" value="1" checked' not in give     # the giver's choice
     assert "js.stripe.com" in give and "js.stripe.com" not in home       # Stripe's script on this page only
     assert "7470 Hickory Drive" in give                                  # by mail is still there
 
@@ -1188,6 +1190,9 @@ def test_the_giving_worker_has_the_pages_funds_and_holds_nothing_private():
     funds = re.findall(r'^  (\w+): \{ name: "([^"]+)", product: "(prod_\w+)" \},$',
                        (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)
     assert [(key, name) for key, name, _ in funds] == list(words["funds"].items()) and len(funds) == 7    # and in that order
+    fees = {way: {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", rates)} for way, rates in
+            re.findall(r"^  (card|bank): \{ (.+) \},$", (GIVING_WORKER / "funds.js").read_text(encoding="utf-8"), re.M)}
+    assert fees == words["fees"]                                         # what the page says is what is charged
     assert len({product for _, _, product in funds}) == 7                # no two funds share a Product
     assert config["workers_dev"] is False and not {"STRIPE_KEY", "TURNSTILE_SECRET"} & set(config["vars"])
     assert not words["stripe"].startswith(("sk_", "rk_"))

@@ -12,3 +12,10 @@ export const FUNDS = {
   building: { name: "Building Fund", product: "prod_VrKumeWPTxCucD" },
   mercy: { name: "Good Samaritan Mercy Fund", product: "prod_VrKu58j9yy8yvR" },
 };
+
+// Stripe's fees, for a giver who chooses to cover them: a percentage, plus cents, up to a most (in cents). Standard US
+// rates; if the parish gets Stripe's nonprofit rate, change them here and in home.json (give.online.fees) together.
+export const FEES = {
+  card: { percent: 2.9, fixed: 30 },
+  bank: { percent: 0.8, fixed: 0, most: 500 },
+};

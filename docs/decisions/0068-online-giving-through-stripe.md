@@ -12,8 +12,10 @@ Zeffy) as having no fees. Stripe charges a fee on each gift. **This record assum
 that needs confirming with Ron and Fr. Hans before it is accepted.**
 
 ## Decision
-1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000) and how often: one time, every week or
-   every month. Stripe's own form then opens in the page for the card or bank account. By mail stays below it.
+1. **A form on the Give page** asks for the fund, the amount ($5 to $10,000), how often (one time, every week or every
+   month), and card or US bank account. Stripe's own form then opens in the page. By mail stays below it.
+   - A box, never ticked beforehand, offers to add Stripe's fee, so the whole gift reaches the parish. The extra goes to
+     the same fund, repeats with a repeating gift, and is noted on the payment (`fee_covered`).
 2. **Seven funds:** Stewardship, General Fund, Candles, Bookstore, Mortgage Payoff, Building Fund, Good Samaritan Mercy
    Fund. Each is a Product in the church's Stripe account, so Stripe's reports add up by fund, and the fund is also
    written on the payment or subscription.
