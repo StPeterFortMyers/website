@@ -51,10 +51,12 @@ test("a one-time gift opens a Stripe payment for the right fund and amount", asy
 });
 
 test("a recurring gift opens a subscription, and sends nothing Stripe only takes for a payment", () => {
-  for (const every of ["week", "month"]) {
+  for (const [every, interval, count] of [["week", "week", "1"], ["month", "month", "1"], ["quarter", "month", "3"]]) {
     const p = session({ fund: "mortgage", every, pay: "bank", amount: 5000, total: 5040 });
     assert.equal(p.get("mode"), "subscription");
-    assert.equal(p.get("line_items[0][price_data][recurring][interval]"), every);
+    assert.equal(p.get("line_items[0][price_data][recurring][interval]"), interval);
+    assert.equal(p.get("line_items[0][price_data][recurring][interval_count]"), count);
+    assert.equal(p.get("subscription_data[metadata][every]"), every);
     assert.equal(p.get("subscription_data[metadata][fund]"), "mortgage");
     assert.equal(p.get("line_items[0][price_data][unit_amount]"), "5040");
     assert.equal(p.get("subscription_data[metadata][fee_covered]"), "0.40");

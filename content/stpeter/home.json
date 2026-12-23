@@ -250,7 +250,8 @@
       "choices": {
         "once": "One time",
         "week": "Every week",
-        "month": "Every month"
+        "month": "Every month",
+        "quarter": "Every quarter"
       },
       "pay": "Pay with",
       "ways": {
@@ -263,7 +264,8 @@
         "often": {
           "once": "in all",
           "week": "every week",
-          "month": "every month"
+          "month": "every month",
+          "quarter": "every quarter"
         }
       },
       "fees": {
@@ -287,7 +289,7 @@
       "thanks": "Thank you for your gift.",
       "thanks_bank": "A gift from a bank account can take several business days to go through.",
       "manage": {
-        "text": "To change or stop a gift you give every week or month, use the email address you gave with.",
+        "text": "To change or stop a repeating gift, use the email address you gave with.",
         "label": "Manage my giving",
         "url": "https://billing.stripe.com/p/login/28EaEX2DS6vC1pH9Zagfu00"
       }

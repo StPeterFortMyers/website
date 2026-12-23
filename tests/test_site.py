@@ -1185,7 +1185,7 @@ def test_the_give_form_asks_for_a_fund_an_amount_and_how_often(cfg, tmp_path):
     give, home = page(cfg, "give/index.html"), page(cfg, "index.html")
     for key, name in o["funds"].items():
         assert f'<option value="{key}">{name}</option>' in give
-    assert set(o["choices"]) == {"once", "week", "month"} and all(f'name="every" value="{k}"' in give for k in o["choices"])
+    assert set(o["choices"]) == {"once", "week", "month", "quarter"} == set(o["cover"]["often"]) and all(f'name="every" value="{k}"' in give for k in o["choices"])
     assert 'data-endpoint="https://giving.stpeterorthodoxchurch.com/session"' in give and 'data-action="giving"' in give
     assert set(o["ways"]) == set(o["fees"]) == {"card", "bank"} and all(f'name="pay" value="{k}"' in give for k in o["ways"])
     assert 'name="cover" value="1"' in give and 'name="cover" value="1" checked' not in give     # the giver's choice
