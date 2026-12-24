@@ -58,7 +58,7 @@ also reach the other KV namespaces (the counters, which hold no names); every re
 without the Studio's private key. It goes in the Studio's vault, never here.
 
 ## 7. After the merge: a real request
-Open the Ask for Prayers page, enter a name, choose Orthodox or non-Orthodox, your own name, and send. The page shows
+Open the Ask for Prayers page, enter a name, choose living or reposed and Orthodox or non-Orthodox, your own name, and send. The page shows
 the acknowledgement, the four Sundays and the names. Within the Studio's next collection the request appears in its
 lists, and the entry is gone from the inbox namespace (Workers KV → `stpeter-prayers-inbox`).
 
@@ -82,11 +82,12 @@ The plaintext is JSON:
 ```json
 { "v": 1, "id": "r:…", "received": "2026-12-19T20:15:00.000Z",
   "sundays": ["2026-12-20", "2026-12-27", "2027-01-03", "2027-01-10"],
-  "names": [ { "name": "Maria", "orthodox": true }, { "name": "John", "orthodox": false } ],
+  "names": [ { "name": "Maria", "orthodox": true, "living": true }, { "name": "John", "orthodox": false, "living": false } ],
   "from": "Anna", "email": "" }
 ```
 
-`id` repeats the key; `sundays` are Fort Myers dates; `email` may be empty. The `open()` function in
+`id` repeats the key; `sundays` are Fort Myers dates; `email` may be empty. `living` is `false` for the reposed
+(decision 0069); entries sealed before 0069 have no `living`, and their names are living. The `open()` function in
 `worker.test.mjs` does exactly this and is the reference.
 
 ## Watching it

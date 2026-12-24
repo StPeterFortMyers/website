@@ -53,10 +53,14 @@ beforeEach(() => {
   };
 });
 
-// a post: names as [name, faith] pairs, then the other fields
-const body = (names = [["Maria", "orthodox"], ["John", "non-orthodox"]], over = {}) => {
+// a post: names as [name, faith, state] (state "living" when left out), then the other fields. legacy: no state
+// fields at all, as the page sent them before 0069.
+const body = (names = [["Maria", "orthodox"], ["John", "non-orthodox", "reposed"]], over = {}, legacy = false) => {
   const p = new URLSearchParams();
-  for (const [name, faith] of names) { p.append("name", name); p.append("faith", faith); }
+  for (const [name, faith, state = name || faith ? "living" : ""] of names) {
+    p.append("name", name); p.append("faith", faith);
+    if (!legacy) p.append("state", state);
+  }
   const fields = { from: "Anna", email: "", website: "", t: String(Date.now() - 60_000), "cf-turnstile-response": "token", ...over };
   for (const [k, v] of Object.entries(fields)) p.set(k, v);
   return p;
@@ -81,10 +85,10 @@ test("a good request is stored once, encrypted, for 14 days, and only the Studio
   const [[id, value]] = [...inbox];
   assert.match(id, /^r:\d{4}-\d\d-\d\dT[\d:.]+Z:[0-9a-f-]{36}$/);
   assert.equal(puts.find(p => p.name === "INBOX").o.expirationTtl, 14 * 86400);
-  for (const word of ["Maria", "John", "Anna", "anna@example.com", "orthodox"]) assert.ok(!value.includes(word), word);
+  for (const word of ["Maria", "John", "Anna", "anna@example.com", "orthodox", "living"]) assert.ok(!value.includes(word), word);
 
   const request = await open(JSON.parse(value), studio.privateKey, id);
-  assert.deepEqual(request.names, [{ name: "Maria", orthodox: true }, { name: "John", orthodox: false }]);
+  assert.deepEqual(request.names, [{ name: "Maria", orthodox: true, living: true }, { name: "John", orthodox: false, living: false }]);
   assert.equal(request.from, "Anna");
   assert.equal(request.email, "anna@example.com");
   assert.deepEqual(request.sundays, answer.sundays);
@@ -116,7 +120,7 @@ test("no email is ever sent, and nothing goes anywhere but Turnstile and KV", as
   assert.deepEqual(calls, ["https://challenges.cloudflare.com/turnstile/v0/siteverify"]);
 });
 
-test("names: the living only, 1-10, each marked Orthodox or non-Orthodox, letters and common punctuation", async () => {
+test("names: 1-10, each marked Orthodox or non-Orthodox, letters and common punctuation", async () => {
   assert.equal((await post([["Maria", ""]])).status, 400);                         // no default faith
   assert.equal((await post([["Maria", "catholic"]])).status, 400);
   assert.equal((await post([])).status, 400);                                      // at least one name
@@ -149,6 +153,36 @@ test("the requester's name is required; the email is optional but must be one pl
   assert.equal((await post(undefined, { from: "Anna\r\nX", email: "" })).status, 200);
   const [[id, value]] = [...inbox];
   assert.equal((await open(JSON.parse(value), studio.privateKey, id)).from, "Anna X");
+});
+
+// 0069: each name is marked living or reposed, with no default
+const raw = p => worker.fetch(new Request(`https://prayers.stpeterorthodoxchurch.com/send`, {
+  method: "POST", headers: { Origin: SITE, "Content-Type": "application/x-www-form-urlencoded" }, body: p.toString(),
+}), env);
+test("each name is living or reposed: no default, nothing else", async () => {
+  assert.equal((await post([["Maria", "orthodox", ""]])).status, 400);
+  assert.equal((await post([["Maria", "orthodox", "dead"]])).status, 400);
+  assert.equal((await post([["Maria", "orthodox", "toString"]])).status, 400);
+  assert.equal((await post([["Maria", "toString", "living"]])).status, 400);
+  const short = body([["Maria", "orthodox", "living"], ["John", "orthodox", "reposed"]]);
+  short.delete("state"); short.append("state", "reposed");                       // two names, one state
+  assert.equal((await raw(short)).status, 400);
+  assert.equal(inbox.size, 0);
+
+  const all = [["Maria", "orthodox", "living"], ["John", "non-orthodox", "living"], ["Basil", "orthodox", "reposed"],
+    ["Ruth", "non-orthodox", "reposed"]];
+  assert.equal((await post(all)).status, 200);
+  const [[id, value]] = [...inbox];
+  const request = await open(JSON.parse(value), studio.privateKey, id);
+  assert.deepEqual(request.names.map(n => [n.name, n.orthodox, n.living]),
+    [["Maria", true, true], ["John", false, true], ["Basil", true, false], ["Ruth", false, false]]);
+});
+
+test("a post from the page as it was before 0069 (no living or reposed) counts its names as living", async () => {
+  assert.equal((await raw(body([["Maria", "orthodox"], ["John", "non-orthodox"]], {}, true))).status, 200);
+  const [[id, value]] = [...inbox];
+  const request = await open(JSON.parse(value), studio.privateKey, id);
+  assert.ok(request.names.every(n => n.living === true));
 });
 
 test("names and faiths must come in pairs", async () => {

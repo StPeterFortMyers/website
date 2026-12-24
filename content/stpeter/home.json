@@ -1184,7 +1184,7 @@
     "words": [
       "Prayer for those we love is important, and prayers in the Church are particularly strong.",
       "The names you submit will be read at the next four Divine Liturgies on Sunday. If you would like them to be read longer, please send us another request after the fourth Sunday.",
-      "Please indicate if the person for whom you are requesting prayers is Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray differs."
+      "Please indicate if the person for whom you are requesting prayers is living or reposed, and Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray differs."
     ],
     "form": {
       "heading": "Names for prayer",
@@ -1193,6 +1193,8 @@
       "names": "First names",
       "hint": "First name only. For an Orthodox Christian, the baptismal name.",
       "name": "First name",
+      "living": "Living",
+      "reposed": "Reposed",
       "orthodox": "Orthodox",
       "non_orthodox": "Non-Orthodox",
       "or": "or",
@@ -1203,12 +1205,18 @@
       "send": "Send",
       "note": "The names are read at the Divine Liturgy. They are not shown on this website or in the newsletter.",
       "letters": "Please write each first name in letters only, up to 60 characters.",
-      "choose": "Please choose Orthodox or non-Orthodox for each name.",
+      "choose": "Please choose living or reposed, and Orthodox or non-Orthodox, for each name.",
       "retry": "The check that keeps out robots didn't go through. Please try again.",
-      "fallback": "The names couldn't be sent from here. Please email them to [info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com), first names only (the baptismal name for an Orthodox Christian), saying for each whether the person is Orthodox or non-Orthodox.",
+      "fallback": "The names couldn't be sent from here. Please email them to [info@stpeterorthodoxchurch.com](mailto:info@stpeterorthodoxchurch.com), first names only (the baptismal name for an Orthodox Christian), saying for each whether the person is living or reposed, and Orthodox or non-Orthodox.",
       "thanks": "Thank you for submitting the names of your loved ones who need prayer. The prayers begin this coming Sunday and will continue for the three weeks that follow. God bless you.",
       "sundays": "Read at the Divine Liturgy on",
-      "print": "Print"
+      "print": "Print",
+      "groups": {
+        "living-orthodox": "Living Orthodox",
+        "living-non-orthodox": "Living non-Orthodox",
+        "reposed-orthodox": "Reposed Orthodox",
+        "reposed-non-orthodox": "Reposed non-Orthodox"
+      }
     },
     "signed": "Fr. Hans Jacobse, Pastor"
   }

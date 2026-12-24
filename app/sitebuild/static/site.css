@@ -158,12 +158,14 @@ address { font-style: normal; }
 .compose .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .compose .status { margin: 0; color: var(--ink); font: 400 1.15rem/1.5 var(--serif); }
 .compose .status.bad { padding: .8em 1em; border-left: 3px solid var(--gold-ink); background: #fff; font: 1rem/1.5 var(--sans); }
-/* Ask for Prayers (decision 0067): a name and its Orthodox / non-Orthodox on one line; the result after sending */
+/* Ask for Prayers (decisions 0067, 0069): a name, then its living / reposed and its Orthodox / non-Orthodox, each on a
+   line of its own, a rule between names; the result after sending */
 .pray .names { display: grid; gap: .7rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .pray .names legend { padding: 0; }
 .pray .names .hint { margin: -.35rem 0 .1rem; color: var(--muted); font-size: var(--small); line-height: 1.45; }   /* "First name only…" (2026-12-21) */
 .who-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
-.who { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; }
+.who { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.who [name="name"] { margin-bottom: .2rem; }
 .compose .faith { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .compose .faith label { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; color: var(--ink); font: 1rem/1.3 var(--sans);
   letter-spacing: 0; text-transform: none; cursor: pointer; }
@@ -191,7 +193,6 @@ address { font-style: normal; }
 .pray-done h3 { margin: 1.2rem 0 .4rem; color: var(--gold-ink); font: 700 var(--label)/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 .pray-done ul { margin: 0; padding-left: 1.2em; }
 .pray-done li { margin: .15em 0; }
-@media (max-width: 560px) { .who { grid-template-columns: 1fr; } }
 @media print { .pray-sec .pray-words { display: none; } .pray-sec .two { display: block; } .pray-done { box-shadow: none; border: 0; } }
 .time { margin: 0 0 .3em; color: var(--ink); font-size: 1.1rem; }
 .time b { margin-right: .4em; font-size: 1.6rem; font-weight: 400; white-space: nowrap; }
