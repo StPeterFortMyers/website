@@ -1,6 +1,6 @@
 # 0069. The prayer form asks whether each person is living or reposed
 
-- **Status:** Proposed
+- **Status:** Accepted (Jason and Fr. Hans, 2026-12-23)
 - **Date:** 2026-12-23
 
 ## Context
@@ -22,7 +22,7 @@ Liturgies and then drop off. His own reposed and permanent names, kept by hand i
    to the permanent lists.
 4. **Fr. Hans's words** gain "living or reposed" where they ask about each person (point 3 of 0067):
    *"Please indicate if the person for whom you are requesting prayers is living or reposed, and Orthodox or
-   non-Orthodox."* His approval of this wording is still needed before the page changes.
+   non-Orthodox."* (Approved 2026-12-23.)
 5. **Requests already collected, and any sent from the page as it was** (no living or reposed), count as **living**.
    The Worker treats a post with no living-or-reposed answers at all that way; a post with some but not all is refused.
 6. **The encrypted entry** gains `"living": true | false` for each name (`tools/cloudflare-prayers/README.md`, "The
