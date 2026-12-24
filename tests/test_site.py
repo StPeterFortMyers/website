@@ -1060,7 +1060,7 @@ def test_the_prayers_page_waits_for_its_worker_and_turnstile_key(cfg, tmp_path):
     assert "pray-card" not in contact
 
 
-def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_to_its_worker(cfg, tmp_path):
+def test_the_prayers_page_asks_living_or_reposed_and_orthodox_or_not_and_posts_to_its_worker(cfg, tmp_path):
     words = _with_prayers_key(cfg, tmp_path)
     build.run(cfg, NOW)
     pray, home, contact = page(cfg, "prayers/index.html"), page(cfg, "index.html"), page(cfg, "contact/index.html")
@@ -1085,7 +1085,8 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
         "Prayer for those we love is important, and prayers in the Church are particularly strong. The names you submit "
         "will be read at the next four Divine Liturgies on Sunday. If you would like them to be read longer, please send "
         "us another request after the fourth Sunday. Please indicate if the person for whom you are requesting prayers is "
-        "Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray differs.")   # not a word changed
+        "living or reposed, and Orthodox or non-Orthodox. We pray for everyone; only the order in which we pray "
+        "differs.")   # Fr. Hans's words; "living or reposed, and" added by 0069 point 4
     assert 'class="pray-open"' in pray
     assert f["thanks"] in pray.replace("&#39;", "'")
     assert "only the order in which we pray differs" in pray and "for the three weeks that follow" in pray
@@ -1094,6 +1095,12 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     assert 'data-sitekey="0x4AAAAAAATestPrayersKey"' in pray and 'data-action="prayers"' in pray
     assert "challenges.cloudflare.com/turnstile" in pray and "challenges.cloudflare.com" not in home
     assert 'value="orthodox"' in pray and 'value="non-orthodox"' in pray and " checked" not in pray
+    # living or reposed for each name, no default (0069 point 1); the acknowledgement's four groups in Fr. Hans's order
+    assert 'name="state-0" value="living" required' in pray and 'name="state-0" value="reposed"' in pray
+    assert 'value="living"' in pray and 'value="reposed"' in pray
+    groups = re.findall(r'class="group" data-group="([a-z-]+)"><h3>([^<]+)</h3>', pray)
+    assert groups == [("living-orthodox", "Living Orthodox"), ("living-non-orthodox", "Living non-Orthodox"),
+                      ("reposed-orthodox", "Reposed Orthodox"), ("reposed-non-orthodox", "Reposed non-Orthodox")]
     assert 'name="name"' in pray and 'maxlength="60"' in pray and 'name="from"' in pray and 'name="website"' in pray
     assert re.search(r'<input name="email" type="email"[^>]*>', pray) and not re.search(r'name="email"[^>]*required', pray)
     assert 'data-max="10"' in pray
@@ -1102,9 +1109,8 @@ def test_the_prayers_page_asks_for_the_living_marked_orthodox_or_not_and_posts_t
     assert '<p class="hint" id="names-hint">First name only. For an Orthodox Christian, the baptismal name.</p>' in pray
     assert pray.count('aria-describedby="names-hint"') == 2                     # the first row and the template
 
-    # the living only: the page says nothing about the reposed (Fr. Hans, 2026-12-19), and asks for no note,
-    # Liturgy or offering
-    for word in ("repose", "Repose", "departed", "memory", "textarea", "offering", "Offering"):
+    # nothing about Fr. Hans's permanent lists (0067 point 2), and no note, Liturgy or offering
+    for word in ("ermanent", "departed", "memory", "textarea", "offering", "Offering"):
         assert word not in pray, word
     # without script, or if sending fails: email info@ instead (point 8)
     assert 'class="fact pray-fallback"' in pray and "mailto:info@stpeterorthodoxchurch.com" in pray

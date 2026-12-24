@@ -4,7 +4,8 @@
    The names are posted to the prayers Worker (tools/cloudflare-prayers/), which encrypts them for the Church Studio
    and sends no email; Turnstile's script is loaded on this page only. The page exists only once the Worker's address
    and the Turnstile key are set. Without script, or if sending fails, it asks the reader to email info@ instead.
-   Names of the living only; the page says nothing about the reposed (0067 point 2). #}
+   Each name is marked living or reposed (0069) and Orthodox or non-Orthodox, no default for either; all are read for
+   four Sundays. The page says nothing about Fr. Hans's own permanent lists (0067 point 2). #}
 {% set head = heads.prayers or {} %}
 {% set f = c.form %}
 {% set pattern = "\\p{L}[\\p{L}\\p{M} .,'’\\(\\)\\-]*" %}
@@ -12,7 +13,11 @@
 <li class="who">
   <input name="name" aria-label="{{ f.name }} {{ i + 1 }}" placeholder="{{ f.name }}" maxlength="60" autocomplete="off"{% if f.hint %} aria-describedby="names-hint"{% endif %}
          pattern="{{ pattern }}" title="{{ f.letters }}"{% if i == 0 %} required{% endif %}>
-  <span class="faith" role="radiogroup" aria-label="{{ f.name }} {{ i + 1 }}: {{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}">
+  <span class="faith state" role="radiogroup" aria-label="{{ f.name }} {{ i + 1 }}: {{ f.living }} {{ f.or }} {{ f.reposed }}">
+    <label><input type="radio" name="state-{{ i }}" value="living"{% if i == 0 %} required{% endif %}> {{ f.living }}</label>
+    <label><input type="radio" name="state-{{ i }}" value="reposed"> {{ f.reposed }}</label>
+  </span>
+  <span class="faith orth" role="radiogroup" aria-label="{{ f.name }} {{ i + 1 }}: {{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}">
     <label><input type="radio" name="faith-{{ i }}" value="orthodox"{% if i == 0 %} required{% endif %}> {{ f.orthodox }}</label>
     <label><input type="radio" name="faith-{{ i }}" value="non-orthodox"> {{ f.non_orthodox }}</label>
   </span>
@@ -31,7 +36,7 @@
       {% if c.signed %}<p class="pray-signed">{{ c.signed }}</p>{% endif %}
     </div>
     <div class="pray-side">
-      <form class="compose fact pray" data-endpoint="{{ f.endpoint }}" data-max="10" data-name="{{ f.name }}" data-or="{{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}" hidden>
+      <form class="compose fact pray" data-endpoint="{{ f.endpoint }}" data-max="10" data-name="{{ f.name }}" data-or="{{ f.orthodox }} {{ f.or }} {{ f.non_orthodox }}" data-state="{{ f.living }} {{ f.or }} {{ f.reposed }}" hidden>
         <h2>{{ f.heading }}</h2>
         <fieldset class="names">
           <legend>{{ f.names }}</legend>
@@ -56,8 +61,9 @@
         <p class="thanks">{{ f.thanks }}</p>
         <h3>{{ f.sundays }}</h3>
         <ul class="sundays"></ul>
-        <div class="group" data-faith="orthodox"><h3>{{ f.orthodox }}</h3><ul></ul></div>
-        <div class="group" data-faith="non-orthodox"><h3>{{ f.non_orthodox }}</h3><ul></ul></div>
+        {# the four groups in Fr. Hans's order (0069 point 2) #}
+        {% for key, label in f.groups.items() %}<div class="group" data-group="{{ key }}"><h3>{{ label }}</h3><ul></ul></div>
+        {% endfor %}
         <p class="actions"><button class="btn ghost" type="button" data-print hidden>{{ f.print }}</button></p>
       </section>
     </div>

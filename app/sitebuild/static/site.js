@@ -99,7 +99,7 @@
     });
   }
 
-  // Ask for Prayers (decision 0067): names of the living, each marked Orthodox or non-Orthodox, posted to the prayers
+  // Ask for Prayers (decision 0067): names, each marked living or reposed (0069) and Orthodox or non-Orthodox, posted to the prayers
   // Worker, which encrypts them for the Church Studio and answers with the four Sundays. The page then shows Fr.
   // Hans's thanks, the Sundays and the names as they were typed here (they don't come back from the server). If it
   // can't be sent, the page asks the reader to email info@ instead.
@@ -113,7 +113,7 @@
     pray.elements.t.value = Date.now();
     const rows = () => $$(".who", list);
     const say = (text, bad) => { status.textContent = text; status.hidden = !text; status.classList.toggle("bad", !!bad); };
-    // a name typed means its Orthodox / non-Orthodox must be chosen (no default, 0067 point 2)
+    // a name typed means its living / reposed and Orthodox / non-Orthodox must be chosen (no default, 0067 and 0069)
     const need = who => {
       const name = $('[name="name"]', who), first = who === rows()[0];
       for (const radio of $$('[type="radio"]', who)) radio.required = first || !!name.value.trim();
@@ -125,8 +125,10 @@
       const who = row.content.firstElementChild.cloneNode(true);
       const label = `${pray.dataset.name} ${n + 1}`;
       $('[name="name"]', who).setAttribute("aria-label", label);
-      $(".faith", who).setAttribute("aria-label", `${label}: ${pray.dataset.or}`);
-      for (const radio of $$('[type="radio"]', who)) radio.name = `faith-${n}`;
+      $(".orth", who).setAttribute("aria-label", `${label}: ${pray.dataset.or}`);
+      $(".state", who).setAttribute("aria-label", `${label}: ${pray.dataset.state}`);
+      for (const radio of $$(".orth [type=radio]", who)) radio.name = `faith-${n}`;
+      for (const radio of $$(".state [type=radio]", who)) radio.name = `state-${n}`;
       list.append(who);
       $('[name="name"]', who).focus();
       add.hidden = n + 1 >= max;
@@ -135,11 +137,11 @@
     const fill = (ul, items) => ul.replaceChildren(...items.map(text => Object.assign(document.createElement("li"), { textContent: text })));
     pray.addEventListener("submit", async event => {
       event.preventDefault();
-      const names = rows().map(who => [$('[name="name"]', who).value.trim(), $('[type="radio"]:checked', who)?.value || ""])
-        .filter(([name]) => name);
-      if (names.some(([, faith]) => !faith)) return say(status.dataset.choose, true);
+      const names = rows().map(who => [$('[name="name"]', who).value.trim(), $(".orth :checked", who)?.value || "",
+        $(".state :checked", who)?.value || ""]).filter(([name]) => name);
+      if (names.some(([, faith, state]) => !faith || !state)) return say(status.dataset.choose, true);
       const body = new URLSearchParams();
-      for (const [name, faith] of names) { body.append("name", name); body.append("faith", faith); }
+      for (const [name, faith, state] of names) { body.append("name", name); body.append("faith", faith); body.append("state", state); }
       for (const key of ["from", "email", "website", "t", "cf-turnstile-response"]) body.set(key, pray.elements[key]?.value ?? "");
       send.disabled = true;
       say("");
@@ -151,7 +153,7 @@
       if (answer.result === "stored" && Array.isArray(answer.sundays)) {
         fill($(".sundays", done), answer.sundays.map(sunday));
         for (const group of $$(".group", done)) {
-          const mine = names.filter(([, faith]) => faith === group.dataset.faith).map(([name]) => name);
+          const mine = names.filter(([, faith, state]) => `${state}-${faith}` === group.dataset.group).map(([name]) => name);
           fill($("ul", group), mine);
           group.hidden = !mine.length;
         }

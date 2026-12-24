@@ -6,8 +6,8 @@
 // What makes it hard to misuse (0062, point 5, carried over by 0067 point 6), in the order a post meets it:
 //   - only POST /send, only from the parish's own pages (Origin), only a small form body; anything else is "Not found"
 //   - a hidden field people never fill in, and a post faster than a person could type, are dropped
-//   - every field is checked: 1-10 names of the living, each marked Orthodox or non-Orthodox, letters and common
-//     punctuation only; the requester's name; an optional plain reply address
+//   - every field is checked: 1-10 names, each marked living or reposed and Orthodox or non-Orthodox (0069), letters
+//     and common punctuation only; the requester's name; an optional plain reply address
 //   - at most PER_VISITOR_HOURLY requests an hour from one visitor and DAILY_LIMIT a day in all (counted in LIMITS)
 //   - Cloudflare Turnstile, checked here on the server: fresh, used once, for this site and this form
 //   - the request is encrypted with the Studio's public key before it is stored; this Worker can't read it back
@@ -28,6 +28,7 @@ const EMAIL = /^[^\s@<>(),;:"\\[\]]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9]
 // a name: letters (any alphabet, with accents), spaces and common punctuation; it starts with a letter
 const NAME = /^\p{L}[\p{L}\p{M} .,'’()\-]*$/u;
 const FAITHS = { orthodox: true, "non-orthodox": false };
+const STATES = { living: true, reposed: false };          // 0069: living or reposed, no default
 
 // one line: no line breaks or control characters, spaces collapsed
 export const oneLine = s => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim();
@@ -47,21 +48,26 @@ export function sundays(now = Date.now()) {
 }
 
 // Checks a parsed post. Returns { request } with the cleaned fields, or { error } with the reason (for the log only).
-// Names arrive as repeated `name` fields, each with a `faith` field in the same order ("orthodox" / "non-orthodox").
+// Names arrive as repeated `name` fields, each with a `faith` field ("orthodox" / "non-orthodox") and a `state` field
+// ("living" / "reposed") in the same order. A post with no `state` fields at all comes from the page as it was before
+// 0069, which asked for the living only: its names are living.
 export function check(form, now = Date.now()) {
   if (form.get("website")) return { error: "trap" };                        // the hidden field
   const started = Number(form.get("t"));
   if (!Number.isFinite(started) || now - started < MIN_MS || now - started > MAX_MS) return { error: "timing" };
 
-  const raw = form.getAll("name"), faiths = form.getAll("faith");
+  const raw = form.getAll("name"), faiths = form.getAll("faith"), given = form.getAll("state");
   if (raw.length !== faiths.length) return { error: "faith" };
+  if (given.length && given.length !== raw.length) return { error: "state" };
+  const states = given.length ? given : raw.map(() => "living");
   const names = [];
   for (let i = 0; i < raw.length; i++) {
     const name = oneLine(raw[i]);
-    if (!name && !faiths[i]) continue;                                      // an empty, untouched row
+    if (!name && !faiths[i] && (!given.length || !states[i])) continue;    // an empty, untouched row
     if (!name || name.length > LIMITS.name || !NAME.test(name)) return { error: "name" };
-    if (!(faiths[i] in FAITHS)) return { error: "faith" };                  // no default: the person must choose
-    names.push({ name, orthodox: FAITHS[faiths[i]] });
+    if (!Object.hasOwn(FAITHS, faiths[i])) return { error: "faith" };       // no default: the person must choose
+    if (!Object.hasOwn(STATES, states[i])) return { error: "state" };
+    names.push({ name, orthodox: FAITHS[faiths[i]], living: STATES[states[i]] });
   }
   if (names.length === 0) return { error: "no names" };
   if (names.length > MAX_NAMES) return { error: "too many names" };

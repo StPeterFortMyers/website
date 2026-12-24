@@ -34,6 +34,8 @@ and that requests are encrypted, sent to Cloudflare and picked up by the Church 
    - nothing else: no reposed names, no notes, no choice of Liturgy, no offering. **The page says nothing about the
      reposed** (Fr. Hans, 2026-12-19): the reposed list is St. Peter's own and those who asked him personally, and
      advertising it would draw names that belong with their own parishes.
+   *Amended by 0069 (2026-12-23):* each name is also marked **living or reposed**; names of the reposed sent here are
+   read for four Sundays and then drop off, like the living. Points 3 and 5 change to match.
 3. **Fr. Hans's words above the form:** *"Prayer for those we love is important, and prayers in the Church are
    particularly strong. The names you submit will be read at the next four Divine Liturgies on Sunday. If you would
    like them to be read longer, please send us another request after the fourth Sunday. Please indicate if the person
