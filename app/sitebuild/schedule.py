@@ -122,7 +122,9 @@ def events(ics: str, start: datetime, days: int, tz: ZoneInfo) -> list[Event]:
                 add(ev, at)
     for ev in changed.values():                 # one occurrence moved or renamed: the changed copy stands in
         add(ev, ev["start"])
-    out.sort(key=lambda e: (e.start.date(), not e.all_day, e.start))
+    # Google hands out events that start together in a different order each time. Settled by name here, or every build
+    # would differ from the live site and be copied to the web host with nothing new in it (2026-12-27).
+    out.sort(key=lambda e: (e.start.date(), not e.all_day, e.start, e.title, e.location, e.last))
     return out
 
 
