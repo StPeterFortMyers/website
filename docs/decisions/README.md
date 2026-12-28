@@ -25,3 +25,4 @@ Why the website is the way it is: one short record per decision, newest last. Co
 | 0067 | [An "Ask for Prayers" page; requests reach the Church Studio encrypted](0067-a-prayer-request-page.md) | Accepted | 2026-12-19 |
 | 0068 | [Online giving on the Give page, through Stripe](0068-online-giving-through-stripe.md) | Proposed | 2026-12-22 |
 | 0069 | [The prayer form asks whether each person is living or reposed](0069-the-prayer-form-takes-the-reposed-too.md) | Accepted | 2026-12-23 |
+| 0070 | [The website is published when something changed, not every 5 minutes](0070-publish-when-something-changed.md) | Proposed | 2026-12-27 |

@@ -34,7 +34,7 @@ website; it publishes the data and tells GitHub when something changed (Publishe
 
 ## How the live site is updated
 **GitHub builds and publishes it** (decision 0051):
-- every 5 minutes, from a Cloudflare clock (decision 0059),
+- when the parish calendar changes (a Cloudflare clock looks every 15 minutes) and four times a day (decision 0070),
 - when `main` changes,
 - when a newsletter or page is saved in `stpeter-content`,
 - and right after Semantron publishes (a new homily, the live status).

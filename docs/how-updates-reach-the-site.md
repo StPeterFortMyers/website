@@ -33,9 +33,10 @@ short "something's new" message. That's all.
    being published, it is on stpeterorthodoxchurch.com with its own page and player. The same for the next live
    stream.
 
-GitHub also rebuilds whenever the site's code or a newsletter or page changes, and **every 5 minutes** from a small
-Cloudflare clock (decision 0059), which catches what nothing sends a message about: a change to the parish calendar,
-the day turning over, or a message from Semantron that went astray. A rebuild that finds nothing new copies nothing.
+GitHub also rebuilds whenever the site's code or a newsletter or page changes. A small Cloudflare clock (decision 0070)
+looks at the parish calendar every 15 minutes and asks for a rebuild only when an event has changed. It also asks for
+one four times a day (just after midnight, 6 am, noon and 6 pm), so that "Today" turns over and a message that went
+astray is caught up within six hours. A rebuild that finds nothing new copies nothing.
 
 Publishing by hand from the laptop still works (`docs/go-live.md`), and nobody needs to. Setup and what to do when
 something goes wrong: `docs/github-publishing.md`.

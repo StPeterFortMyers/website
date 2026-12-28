@@ -1,12 +1,18 @@
 // For setting the clock up from the command line with Wrangler (README.md, "With Wrangler"). The dashboard way
-// needs no file. Cron times are UTC; every 5 minutes from minute 1 (1, 6, 11 … 56) puts a run a minute after local
-// midnight, so the calendar's "Today" turns over then, in summer and winter alike. Keep this the same as the
-// Worker's Cron Trigger in the dashboard: `wrangler deploy` replaces it with what is here.
+// needs no file. Cron times are UTC; every 15 minutes from minute 1 puts a firing a minute after local midnight, in
+// summer and winter alike. Keep this the same as the Worker's Cron Trigger in the dashboard: `wrangler deploy`
+// replaces it with what is here. keep_vars: CALENDAR_ICS, set in the dashboard, stays through a deploy.
 {
   "name": "stpeter-website-clock",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
-  "triggers": { "crons": ["1-56/5 * * * *"] },
-  "observability": { "enabled": true }
+  "keep_vars": true,
+  "triggers": { "crons": ["1-46/15 * * * *"] },
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    // One entry: the code of the calendar last published. Put the id of the namespace "stpeter-website-clock" here
+    // before the first deploy (README.md, step 2).
+    { "binding": "CLOCK", "id": "PUT-THE-NAMESPACE-ID-HERE" }
+  ]
 }

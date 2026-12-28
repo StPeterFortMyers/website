@@ -87,12 +87,8 @@ export CLOUDFLARE_ACCOUNT_ID=…  # the church account's id from that list (not 
 The clock doesn't need the domain, so it moves on its own.
 1. A fresh GitHub token, exactly as in `tools/cloudflare-rebuild/README.md`, step 1, named
    `website clock (Cloudflare, church account)`.
-2. From a checkout of `main`:
-   ```bash
-   cd tools/cloudflare-rebuild
-   npx wrangler deploy                     # the name, the schedule, no public address
-   npx wrangler secret put GITHUB_TOKEN    # paste the new token
-   ```
+2. Set the Worker up in the church account as in that README, step 2: it needs its own KV namespace and the calendar's
+   address as well as the token (decision 0070).
 3. Within 15 minutes, GitHub → website → Actions → publish shows a run with `reason Cloudflare clock …`. Then, in the
    **personal** account, delete the old clock's Cron Trigger (Workers & Pages → `stpeter-website-clock` → Settings →
    Trigger Events) so only one clock runs. Revoke the old token on GitHub.
@@ -186,7 +182,7 @@ Contact page; it should arrive.
 - The home page, a newsletter and the Calendar open, on a phone and a computer.
 - A test email to info@ arrives (step 9).
 - A note from the Contact page arrives, as in `tools/cloudflare-contact/README.md`, step 5.
-- The clock: publish runs every 15 minutes with `reason Cloudflare clock` (step 5).
+- The clock: publish runs with `reason Cloudflare clock` after a calendar change and four times a day (step 5).
 - Web Analytics in the church account starts counting within a day. The old account keeps the history it already
   has; the Studio keeps its own daily totals.
 - The Studio's Analytics tab works with its new token.

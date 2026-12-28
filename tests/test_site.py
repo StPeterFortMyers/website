@@ -1032,6 +1032,14 @@ def test_the_contact_worker_refuses_every_kind_of_misuse():
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
+def test_the_clock_starts_a_run_only_when_the_calendar_changed_and_four_times_a_day():
+    import subprocess
+    tests = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-rebuild" / "worker.test.mjs"
+    run = subprocess.run(["node", "--test", str(tests)], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
+
+
 PRAYERS_WORKER = Path(__file__).resolve().parents[1] / "tools" / "cloudflare-prayers"
 
 

@@ -35,3 +35,4 @@ computer being on.
 - 2026-12-15: a run copies only when the build differs from the live site (its fingerprint, in `sitemap.xml`), so
   the clock's runs cost the web host one web request each and an SSH sign-in only when something changed
   (`docs/github-publishing.md` §7).
+- **2026-12-27:** 0070 changes point 1 (when the clock starts a run) and point 3 (GitHub's own schedule: once a day).
