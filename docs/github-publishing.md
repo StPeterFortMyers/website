@@ -65,9 +65,10 @@ needs a token that can only start workflows here:
 Semantron's ping (a new homily, the live status) is the same kind of token, made separately and kept in the
 Publisher; that comes with its own Semantron decision and release.
 
-## 6. The clock: a rebuild every 5 minutes
-GitHub's own schedule skips most runs, so a Cloudflare Worker starts this workflow every 5 minutes instead
-(decision 0059). Its token is the same kind as the pings' (Actions: Read and write on this repository only), named
+## 6. The clock: when the calendar changes, and four times a day
+A Cloudflare Worker reads the parish calendar every 15 minutes and starts this workflow only when an event changed; at
+12:01 and 6:01, am and pm, it starts it whatever happened (decision 0070). GitHub's own schedule, once a day, is a
+backup. The Worker's token is the same kind as the pings' (Actions: Read and write on this repository only), named
 `website clock (Cloudflare)`. Setup, checking and renewal: [`tools/cloudflare-rebuild/README.md`](../tools/cloudflare-rebuild/README.md).
 
 ## 7. Only what changed is copied

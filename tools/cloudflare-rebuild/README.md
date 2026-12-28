@@ -1,9 +1,9 @@
 # The website's clock (Cloudflare)
 
-A small Cloudflare Worker that starts the website's `publish` workflow every 5 minutes, at minutes 1, 6, 11 … 56
-(decision 0059; set up with 15 minutes, now 5). GitHub's own schedule stays in `publish.yml` as a backup, but GitHub skips most of its
-runs. Cloudflare's free Workers plan covers this: the clock makes 288 requests a day, against a free allowance of
-100,000.
+A small Cloudflare Worker that starts the website's `publish` workflow when it is needed (decisions 0059 and 0070).
+Every 15 minutes it reads the parish calendar from Google, and starts a run only if an event changed. At 12:01 am,
+6:01 am, 12:01 pm and 6:01 pm in Fort Myers it starts one whatever happened: "Today" turns over, and a message that went
+astray is caught up. Its checks never touch the web host. Cloudflare's free Workers plan covers this.
 
 The Worker can do one thing: ask GitHub to run `publish` on `main`, as the newsletter and Semantron pings already do.
 It answers any web request with "Not found".
@@ -19,31 +19,42 @@ It answers any web request with "Not found".
    under StPeterFortMyers → Settings → Personal access tokens → Pending requests.
 
 ## 2. The Worker, in the Cloudflare dashboard
-1. Sign in to Cloudflare (the account that has the Web Analytics). **Compute (Workers) → Workers & Pages → Create →
-   Start with Hello World**. Name it `stpeter-website-clock`, then **Deploy**.
-2. **Edit code**: replace everything with the contents of [`worker.js`](worker.js), then **Deploy**.
-3. **Settings → Variables and Secrets → Add**: type **Secret**, name `GITHUB_TOKEN`, value the token from step 1.
-   Save and deploy.
-4. **Settings → Trigger Events → Add → Cron Triggers**: **Cron expression** `1-56/5 * * * *`. Save.
-5. **Settings → Domains & Routes**: turn the `workers.dev` address **off**; the clock needs no address.
+Already running the older clock? Its token stays as it is: do steps 2 to 6 on the Worker you have.
+1. Sign in to Cloudflare. **Compute (Workers) → Workers & Pages → Create → Start with Hello World**. Name it
+   `stpeter-website-clock`, then **Deploy**.
+2. **Storage & Databases → KV → Create**: a namespace named `stpeter-website-clock`.
+3. The Worker → **Settings → Bindings → Add → KV namespace**: variable name `CLOCK`, the namespace from step 2.
+4. **Settings → Variables and Secrets → Add**:
+   - type **Text**, name `CALENDAR_ICS`, value the calendar's address (on the website's Calendar page, **Copy the
+     calendar address**; it starts with `https://` and ends in `.ics`);
+   - type **Secret**, name `GITHUB_TOKEN`, value the token from step 1 of this page (unless it is there already).
+5. **Edit code**: replace everything with the contents of [`worker.js`](worker.js), then **Deploy**.
+6. **Settings → Trigger Events → Cron Triggers**: one only, **Cron expression** `1-46/15 * * * *`. Save.
+7. **Settings → Domains & Routes**: turn the `workers.dev` address **off**; the clock needs no address.
 
 ### Or with Wrangler, from this folder
 ```bash
 npx wrangler login
+npx wrangler kv namespace create stpeter-website-clock   # put the id it prints into wrangler.jsonc
 npx wrangler deploy                      # uses wrangler.jsonc: the name, the schedule, no public address
 npx wrangler secret put GITHUB_TOKEN     # paste the token
 ```
+Then add `CALENDAR_ICS` in the dashboard (step 4 above).
 
 ## 3. Check it
-- Within 5 minutes, GitHub → **website → Actions → publish** shows a run whose "Say why" step reads
-  `reason Cloudflare clock (1-56/5 * * * *)`.
-- In Cloudflare, the Worker's **Logs** (or **Metrics → Cron events**) list each trigger. A failed one shows
-  `GitHub answered 401` (the token is wrong or expired) or `404` (the token can't see the repository).
+- Within 15 minutes of the setup, GitHub → **website → Actions → publish** shows a run whose "Say why" step reads
+  `reason Cloudflare clock (the calendar changed)`: the first check has nothing to compare with. After that there is
+  none until an event changes or one of the four times comes (`reason Cloudflare clock (four times a day)`).
+- Change an event in the parish calendar: a run starts within about 15 minutes of Google's public copy showing it.
+- In Cloudflare, the Worker's **Logs** (or **Metrics → Cron events**) list each firing. A failed one says why:
+  `GitHub answered 401` (the token is wrong or expired) or `404` (the token can't see the repository); `The calendar
+  check isn't set up` (step 3 or 4 is missing); `Google answered …` (the next check tries again). `Exceeded CPU` means
+  the calendar has outgrown the free plan's limit.
 
 ## When the token expires
 GitHub emails a week before. Make a new token as in step 1, then replace the `GITHUB_TOKEN` secret (step 2.3, or
-`npx wrangler secret put GITHUB_TOKEN`). Until then, the website still updates from the pings and GitHub's own
-schedule, only less often.
+`npx wrangler secret put GITHUB_TOKEN`). Until then, the website still updates from the pings and once a day from GitHub's
+own schedule, but calendar changes wait for one of those.
 
 ## To stop it
 Cloudflare → the Worker → **Settings → Trigger Events**: delete the Cron Trigger (or delete the Worker). Or revoke the
