@@ -250,3 +250,26 @@ def test_a_run_with_nothing_new_neither_signs_in_nor_copies(cfg, tmp_path, monke
                                                               "fingerprint": "f" * 64})
     with pytest.raises(BaseException, match="signed in or copied"):
         publish.run(c, dry_run=False, say=said.append, production=True, unattended=True, force=True)
+
+
+def test_the_calendars_order_doesnt_depend_on_the_order_google_sends():
+    """Google sends events that start together in a changing order: the build must come out the same, or every run
+    of the clock signs in to the web host and copies (2026-12-27)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from sitebuild import schedule
+    tz = ZoneInfo("America/New_York")
+
+    def event(uid, title, start):
+        return f"BEGIN:VEVENT\r\nUID:{uid}\r\nDTSTART{start}\r\nSUMMARY:{title}\r\nEND:VEVENT\r\n"
+    sent = [event("1", "Vasilopita Sunday", ";VALUE=DATE:20270110"),
+            event("2", "Sunday After Theophany", ";VALUE=DATE:20270110"),
+            event("3", "St Peter General Assembly", ":20270110T171500Z"),
+            event("4", "No Catechism Class", ":20270110T171500Z")]
+
+    def days(items):
+        ics = "BEGIN:VCALENDAR\r\n" + "".join(items) + "END:VCALENDAR\r\n"
+        return schedule.by_day(schedule.events(ics, datetime(2027, 1, 1, tzinfo=tz), 31, tz))
+    assert days(sent) == days(sent[::-1])
+    assert days(sent)[0].feasts == ["Sunday After Theophany", "Vasilopita Sunday"]
+    assert [s.title for s in days(sent)[0].services] == ["No Catechism Class", "St Peter General Assembly"]
