@@ -366,7 +366,7 @@ def test_give_and_contact_exist_only_once_the_parish_has_written_them(cfg, tmp_p
     # the note is posted to the contact Worker (0062), with its checks, and Turnstile is loaded on this page only
     assert 'data-endpoint="https://forms.stpeterorthodoxchurch.com/send"' in contact
     assert 'name="email" type="email"' in contact and 'name="phone" type="tel"' in contact and 'name="website"' in contact
-    assert 'data-sitekey="0x4AAAAAAGyGzhcvzp7UescX"' in contact and 'data-action="contact"' in contact
+    assert 'data-sitekey="0x4AAAAAAHFEEczclE15UHsf"' in contact and 'data-action="contact"' in contact
     assert "challenges.cloudflare.com/turnstile" in contact and "challenges.cloudflare.com" not in home
     assert "Fr. Hans only" not in contact and "speak with him in person" in contact    # no private notes by email (2026-12-16)
     # the mailing address on its own lines (Paul, 2026-12-19)
