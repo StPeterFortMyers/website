@@ -35,18 +35,24 @@ concurrency:
 permissions:
   contents: read
 
+# The web host doesn't answer some of the machines GitHub hands out (mostly those at Amazon, which GitHub began using
+# on 2026-10-28; about half of them, 2026-12-27). So each job first checks that the live site answers; if it
+# doesn't, the job stops there and the next one starts on another machine. The run fails only when four in a row get
+# no answer, or when something else goes wrong.
 jobs:
   publish:
     if: github.ref == 'refs/heads/main' && github.repository == 'StPeterFortMyers/website'
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 15
-    env:
+    outputs:
+      reached: ${{ steps.reach.outputs.reached }}
+    env: &env
       SITE_WORK: /work
       SITE_CONFIG: /work/data/site.production.toml
       PYTHONPATH: ${{ github.workspace }}/app
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
-    steps:
+    steps: &steps
       - name: Say why
         # The reason is text sent by whoever started the run: it reaches the shell only as a variable, never pasted
         # into the script, so it can't run commands.
@@ -54,7 +60,25 @@ jobs:
           REASON: ${{ inputs.reason || 'n/a' }}
         run: printf 'Event %s; reason %s; dry run %s; commit %s\n' "$GITHUB_EVENT_NAME" "$REASON" "$DRY_RUN" "$GITHUB_SHA"
 
+      - name: Does the web host answer this machine?
+        id: reach
+        # Any answer will do, even an error page: what the site says is checked later. No key is on the machine yet.
+        run: |
+          for try in 1 2; do
+            if curl -s -o /dev/null --connect-timeout 10 --max-time 20 https://stpeterorthodoxchurch.com/sitemap.xml; then
+              echo "reached=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "reached=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::The web host didn't answer this machine. Nothing was copied."
+          if [ "$GITHUB_JOB" = publish-4 ]; then
+            echo "Four machines in a row got no answer: the website may be down."
+            exit 1
+          fi
+
       - name: Get the website's code (exactly this commit of main)
+        if: steps.reach.outputs.reached == 'true'
         run: |
           git init -q .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
@@ -64,6 +88,7 @@ jobs:
       # Installed and tested before any key is on this machine. The packages are locked to exact versions and their
       # hashes (requirements.lock): a new or tampered release can't slip in.
       - name: Install and test
+        if: steps.reach.outputs.reached == 'true'
         run: |
           sudo install -d -o "$USER" /work
           python3 -m venv /work/venv
@@ -71,6 +96,7 @@ jobs:
           env -u SITE_WORK -u SITE_CONFIG /work/venv/bin/python -m pytest -q tests
 
       - name: Lay out /work as on the laptop
+        if: steps.reach.outputs.reached == 'true'
         env:
           SITE_TOML: ${{ secrets.SITE_PRODUCTION_TOML }}
           HOSTING_KEY: ${{ secrets.HOSTING_SSH_KEY }}
@@ -93,6 +119,7 @@ jobs:
           command -v rsync >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q rsync; }
 
       - name: Get the parish's newsletters and pages (stpeter-content, read-only key)
+        if: steps.reach.outputs.reached == 'true'
         env:
           CONTENT_KEY: ${{ secrets.CONTENT_DEPLOY_KEY }}
         run: |
@@ -105,9 +132,43 @@ jobs:
           echo "stpeter-content at $(git -C /work/parish rev-parse --short HEAD)"
 
       - name: Build and publish
+        if: steps.reach.outputs.reached == 'true'
         run: |
           if [ "$DRY_RUN" = true ]; then
             /work/venv/bin/python -m sitebuild publish --production --dry-run
           else
             /work/venv/bin/python -m sitebuild publish --production --unattended
           fi
+
+  publish-2:
+    needs: publish
+    if: needs.publish.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    outputs:
+      reached: ${{ steps.reach.outputs.reached }}
+    env: *env
+    steps: *steps
+
+  publish-3:
+    needs: publish-2
+    if: needs.publish-2.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    outputs:
+      reached: ${{ steps.reach.outputs.reached }}
+    env: *env
+    steps: *steps
+
+  publish-4:
+    needs: publish-3
+    if: needs.publish-3.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    outputs:
+      reached: ${{ steps.reach.outputs.reached }}
+    env: *env
+    steps: *steps
