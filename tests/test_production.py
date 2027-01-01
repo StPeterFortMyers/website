@@ -187,6 +187,23 @@ def test_a_build_without_the_calendar_status_or_a_feed_is_not_published(cfg):
     assert publish.check_sources(c, ["https://www.youtube.com/oembed?x"]) == "every source was read"   # a title only
 
 
+@pytest.mark.parametrize("sent", ["<!doctype html><title>Sorry</title>", "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\n"])
+def test_something_other_than_a_whole_calendar_is_not_published(cfg, tmp_path, sent):
+    """An error page or a calendar cut short, answered as if all were well, would blank the week's services (2027-01-01)."""
+    bad = tmp_path / "bad.ics"
+    bad.write_text(sent, encoding="utf-8")
+    c = live(cfg, calendar_ics=bad.as_uri())
+    result = build.run(c, NOW)
+    assert any("not a whole calendar" in p for p in result["problems"])
+    with pytest.raises(publish.NotReady, match="the parish calendar"):
+        publish.check_sources(c, result["missing"])
+
+
+def test_a_calendar_with_nothing_on_it_is_still_a_calendar():
+    from sitebuild import schedule
+    assert schedule.whole("\ufeffBEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n")
+
+
 def test_a_moments_hiccup_at_a_source_is_tried_again(tmp_path, monkeypatch):
     """One failed fetch is tried once more before the source counts as missing."""
     from sitebuild import fetch
