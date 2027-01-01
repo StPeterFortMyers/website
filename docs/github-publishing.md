@@ -98,6 +98,10 @@ likely what made Hostinger turn some of GitHub's machines away). `--force` copie
   the Live page or a show. Nothing was copied; the next run tries again. Each address is tried twice before it counts
   as down. If it stays down for hours, check the address in `SITE_PRODUCTION_TOML`; `--force` by hand publishes
   without it.
+- **A run says a file in the parish's content can't be read:** the last change in `stpeter-content` left a newsletter, a
+  page, an announcement or the settings with a mistake in its JSON, often a missing comma or quotation mark. Nothing is
+  published until it is corrected, calendar changes included. The message gives the folder, line and column, but not the
+  file's name, because these logs are public; building on the laptop names it. Saving the corrected file starts a new run.
 - **To stop automatic publishing at once:** Actions → publish → **Disable workflow**, or delete the `website-github`
   key in the hosting panel. Publishing by hand from the laptop keeps working.
 - **Later, stronger:** give GitHub a Hostinger login that reaches only the website folder, so its key can never touch

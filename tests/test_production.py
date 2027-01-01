@@ -213,6 +213,39 @@ def test_a_moments_hiccup_at_a_source_is_tried_again(tmp_path, monkeypatch):
     assert f.get("https://down.example/x.ics", max_age=0) is None and f.missing == ["https://down.example/x.ics"]
 
 
+@pytest.mark.parametrize("file, text", [("newsletters/st-peter-news-november-24-2026.json", '{"slug": "x"\n "title": "y"}'),
+                                        ("pages/our-story.json", "[]"), ("announcements/a.json", "{"), ("settings.json", "{")])
+def test_a_file_that_cant_be_read_is_reported_and_not_published(cfg, monkeypatch, file, text):
+    """A missing comma took a newsletter off the list without a word (2027-01-01). GitHub's logs are public: there the
+    file isn't named."""
+    c = live(cfg)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert build.run(c, NOW)["unreadable"] == []
+    path = c.data / "content" / file
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    result = build.run(c, NOW)
+    assert len(result["unreadable"]) == 1 and file in result["unreadable"][0] and result["unreadable"][0] in result["problems"]
+    with pytest.raises(publish.NotReady, match="can't be read"):
+        publish.check_content(result["unreadable"])
+    assert "--force" in publish.check_content(result["unreadable"], force=True)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    said = build.run(c, NOW)["unreadable"][0]
+    assert path.name not in said or file == "settings.json"
+    assert publish.check_content([]) == "every file was read"
+
+
+def test_publishing_stops_at_a_file_that_cant_be_read(cfg, tmp_path, monkeypatch):
+    c = _key(live(cfg), tmp_path)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setattr(publish, "_run", lambda args: pytest.fail("signed in or copied"))
+    monkeypatch.setattr(publish.build, "run", lambda *_: {"pages": 1, "problems": [], "missing": [], "unreadable": ["a file in "
+                                                          "newsletters/ can't be read (line 2, column 2)"]})
+    with pytest.raises(publish.NotReady, match="newsletters/"):
+        publish.run(c, dry_run=False, say=lambda _s: None, production=True, unattended=True)
+
+
 def test_the_build_carries_a_fingerprint_that_changes_only_with_what_is_published(cfg):
     """Jason, 2026-12-15: the same words and sources build the same site, byte for byte; the fingerprint of every
     published file goes into sitemap.xml."""
