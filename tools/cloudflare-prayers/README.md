@@ -93,7 +93,8 @@ The plaintext is JSON:
 ## Watching it
 The Worker's **Logs** say what happened to each post, never a name: `stored`, `refused: turnstile`,
 `refused: visitor` (hourly limit), `refused: daily ceiling`, `refused: name` (and the other field checks),
-`dropped: trap` (a bot filled the hidden field), `refused: not set up`, `refused: store failed …`.
+`dropped: trap` (a bot filled the hidden field), `refused: timing` (sent within three seconds of opening the page; the
+page asks to try again), `refused: not set up`, `refused: store failed …`.
 
 ## To change things
 - **The limits:** `PER_VISITOR_HOURLY` and `DAILY_LIMIT` in `wrangler.jsonc`, then deploy.

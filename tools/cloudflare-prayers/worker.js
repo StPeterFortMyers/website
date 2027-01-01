@@ -5,7 +5,7 @@
 //
 // What makes it hard to misuse (0062, point 5, carried over by 0067 point 6), in the order a post meets it:
 //   - only POST /send, only from the parish's own pages (Origin), only a small form body; anything else is "Not found"
-//   - a hidden field people never fill in, and a post faster than a person could type, are dropped
+//   - a hidden field people never fill in: dropped; a post faster than a person could type: asked to try again
 //   - every field is checked: 1-10 names, each marked living or reposed and Orthodox or non-Orthodox (0069), letters
 //     and common punctuation only; the requester's name; an optional plain reply address
 //   - at most PER_VISITOR_HOURLY requests an hour from one visitor and DAILY_LIMIT a day in all (counted in LIMITS)
@@ -17,7 +17,7 @@ const MAX_BODY = 8 * 1024;
 const MAX_NAMES = 10;
 const LIMITS = { name: 60, from: 100, email: 254 };
 const MIN_MS = 3000;                                      // no one fills the form in under three seconds
-const MAX_MS = 24 * 3600 * 1000;                          // a page left open a day is stale; reload and send again
+const MAX_MS = 24 * 3600 * 1000;                          // only for a page that sends `t` (unhurried, below)
 const KEEP_SECONDS = 14 * 86400;                          // 0067 point 7: entries wait at most 14 days
 const SUNDAYS = 4;                                        // 0067 point 4: read at the next four Sunday Liturgies
 const ZONE = "America/New_York";                          // Fort Myers time
@@ -47,14 +47,25 @@ export function sundays(now = Date.now()) {
   return Array.from({ length: SUNDAYS }, (_, i) => new Date(local + (ahead + 7 * i) * 86400000).toISOString().slice(0, 10));
 }
 
+// Was the page open long enough for a person to have filled the form in? The page says how long it was open (`ms`), by
+// the browser's own stopwatch: a clock set wrong, or a page left open for days, never counts against anyone. A page
+// from before 2027-01-01 sends only when it was opened (`t`), by the visitor's clock.
+function unhurried(form, now) {
+  if (form.has("ms")) {
+    const ms = Number(form.get("ms"));
+    return Number.isFinite(ms) && ms >= MIN_MS;
+  }
+  const started = Number(form.get("t"));
+  return Number.isFinite(started) && now - started >= MIN_MS && now - started <= MAX_MS;
+}
+
 // Checks a parsed post. Returns { request } with the cleaned fields, or { error } with the reason (for the log only).
 // Names arrive as repeated `name` fields, each with a `faith` field ("orthodox" / "non-orthodox") and a `state` field
 // ("living" / "reposed") in the same order. A post with no `state` fields at all comes from the page as it was before
 // 0069, which asked for the living only: its names are living.
 export function check(form, now = Date.now()) {
   if (form.get("website")) return { error: "trap" };                        // the hidden field
-  const started = Number(form.get("t"));
-  if (!Number.isFinite(started) || now - started < MIN_MS || now - started > MAX_MS) return { error: "timing" };
+  if (!unhurried(form, now)) return { error: "timing" };
 
   const raw = form.getAll("name"), faiths = form.getAll("faith"), given = form.getAll("state");
   if (raw.length !== faiths.length) return { error: "faith" };
@@ -156,7 +167,8 @@ export default {
 
     const now = Date.now();
     const { request: asked, error } = check(form, now);
-    if (error === "trap" || error === "timing") return answer(200, "stored", error, { sundays: sundays(now) });   // a bot
+    if (error === "trap") return answer(200, "stored", error, { sundays: sundays(now) });   // a bot
+    if (error === "timing") return answer(403, "check", error);   // perhaps a person: never thank them for names that weren't kept
     if (error) return answer(400, "invalid", error);
 
     const ip = request.headers.get("CF-Connecting-IP") || "";

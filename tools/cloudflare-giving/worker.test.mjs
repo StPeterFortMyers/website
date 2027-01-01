@@ -118,6 +118,23 @@ test("bots: the hidden field, a post too fast or stale, and Turnstile", async ()
   assert.equal(asked.length, 0);
 });
 
+test("a post too fast to be a person's is asked to try again, never thanked", async () => {
+  for (const over of [{ t: String(Date.now()) }, { t: "" }, { ms: "500" }, { ms: "" }, { ms: "x" }]) {
+    const reply = await post(over);
+    assert.equal(reply.status, 403);
+    assert.equal((await reply.json()).result, "check");
+  }
+});
+
+test("a wrong clock or a page left open for days never loses a post", async () => {
+  for (const t of [Date.now() + 3600_000, Date.now() - 3 * 86400_000]) {
+    const reply = await post({ t: String(t), ms: "60000" });
+    assert.equal(reply.status, 200);
+    assert.equal((await reply.json()).result, "ready");
+  }
+  assert.equal(asked.length, 2);
+});
+
 test("limits: six an hour for one visitor, and a ceiling for the day", async () => {
   for (let i = 0; i < 6; i++) assert.equal((await post()).status, 200);
   assert.equal((await post()).status, 429);

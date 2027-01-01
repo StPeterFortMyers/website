@@ -4,7 +4,7 @@
 //
 // What makes it hard to misuse (0062, point 5), in the order a post meets it:
 //   - only POST /send, only from the parish's own pages (Origin), only a small form body; anything else is "Not found"
-//   - a hidden field people never fill in, and a post faster than a person could type, are dropped
+//   - a hidden field people never fill in: dropped; a post faster than a person could type: asked to try again
 //   - every field is checked: one plain reply address, the topic one of the menu's own, lengths, few links
 //   - at most PER_VISITOR_HOURLY notes an hour from one visitor and DAILY_LIMIT a day in all (counted in KV)
 //   - Cloudflare Turnstile, checked here on the server: fresh, used once, for this site and this form
@@ -16,7 +16,7 @@ const MAX_BODY = 16 * 1024;
 const LIMITS = { name: 100, email: 254, phone: 30, note: 5000 };
 const MAX_LINKS = 3;
 const MIN_MS = 3000;                                      // no one writes a note in under three seconds
-const MAX_MS = 24 * 3600 * 1000;                          // a page left open a day is stale; reload and write again
+const MAX_MS = 24 * 3600 * 1000;                          // only for a page that sends `t` (unhurried, below)
 const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 const EMAIL = /^[^\s@<>(),;:"\\[\]]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
@@ -31,11 +31,22 @@ export const plain = s => String(s ?? "").replace(/\r\n?/g, "\n").replace(/[\u00
 const list = s => String(s ?? "").split(",").map(x => x.trim()).filter(Boolean);
 const topics = env => { try { return JSON.parse(env.TOPICS || "[]"); } catch { return []; } };
 
+// Was the page open long enough for a person to have filled the form in? The page says how long it was open (`ms`), by
+// the browser's own stopwatch: a clock set wrong, or a page left open for days, never counts against anyone. A page
+// from before 2027-01-01 sends only when it was opened (`t`), by the visitor's clock.
+function unhurried(form, now) {
+  if (form.has("ms")) {
+    const ms = Number(form.get("ms"));
+    return Number.isFinite(ms) && ms >= MIN_MS;
+  }
+  const started = Number(form.get("t"));
+  return Number.isFinite(started) && now - started >= MIN_MS && now - started <= MAX_MS;
+}
+
 // Checks a parsed post. Returns { note } with the cleaned fields, or { error } with the reason (for the log only).
 export function check(form, env, now = Date.now()) {
   if (form.get("website")) return { error: "trap" };                        // the hidden field
-  const started = Number(form.get("t"));
-  if (!Number.isFinite(started) || now - started < MIN_MS || now - started > MAX_MS) return { error: "timing" };
+  if (!unhurried(form, now)) return { error: "timing" };
 
   const name = oneLine(form.get("name")), email = String(form.get("email") ?? "").trim();
   const phone = oneLine(form.get("phone")), topic = String(form.get("topic") ?? "");
@@ -117,7 +128,8 @@ export default {
     const form = new URLSearchParams(raw);
 
     const { note, error } = check(form, env);
-    if (error === "trap" || error === "timing") return answer(200, "sent", error);   // a bot: say thanks, send nothing
+    if (error === "trap") return answer(200, "sent", error);              // a bot: say thanks, send nothing
+    if (error === "timing") return answer(403, "check", error);           // perhaps a person: never thank them for a note that wasn't sent
     if (error) return answer(400, "invalid", error);
 
     const ip = request.headers.get("CF-Connecting-IP") || "";
