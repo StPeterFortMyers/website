@@ -47,6 +47,7 @@ class Store:
     def __init__(self, data: Path, parish: Path | None = None):
         """parish: the parish's content repository (decision 0051), laid out like data/content/ with media/ inside."""
         self.data = data
+        self.unreadable: dict[Path, str] = {}    # files that are there but can't be read, and why
         self.root = parish or data / "content"
         self.media = parish / "media" if parish else data / "media"
 
@@ -56,11 +57,26 @@ class Store:
             raise ValueError(f"unknown kind: {kind}")
         return self.root / kind / f"{key}.json" if _KEY.fullmatch(key or "") else None
 
+    def _read(self, path: Path) -> dict | None:
+        """One file's item. A file that can't be read is noted in `unreadable`: it would otherwise leave the website
+        without a word (publishing the live site refuses: publish.check_content)."""
+        try:
+            found = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            at = f"line {exc.lineno}, column {exc.colno}: {exc.msg}" if isinstance(exc, json.JSONDecodeError) \
+                else type(exc).__name__
+            self.unreadable[path] = at
+            return None
+        if not isinstance(found, dict):
+            self.unreadable[path] = "not an item in { }"
+            return None
+        return found
+
     def all(self, kind: str) -> list[dict]:
         """Every item: newsletters and announcements newest first, pages by title."""
         if kind not in KINDS:
             raise ValueError(f"unknown kind: {kind}")
-        items = [i for i in map(read_json, (self.root / kind).glob("*.json")) if isinstance(i, dict)]
+        items = [i for i in map(self._read, (self.root / kind).glob("*.json")) if i is not None]
         items.sort(key=lambda i: (i.get(_SORT[kind]) or "", i.get("title") or ""), reverse=kind != "pages")
         return items
 
@@ -86,8 +102,8 @@ class Store:
 
     # ------------------------------------------------------------ settings (home page basics)
     def settings(self) -> dict:
-        found = read_json(self.root / "settings.json")
-        return found if isinstance(found, dict) else {}
+        path = self.root / "settings.json"
+        return (self._read(path) if path.is_file() else None) or {}
 
     def save_settings(self, settings: dict) -> None:
         write_json(self.root / "settings.json", settings)

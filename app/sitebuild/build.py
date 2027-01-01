@@ -184,6 +184,16 @@ class Site:
             self.days = schedule.by_day(found, cfg.time_format, cfg.calendar_exclude,
                                         (first.date(), first.date() + timedelta(days=reach - 1)))
 
+    def unreadable(self) -> list[str]:
+        """The parish's files that can't be read, in words. The logs of GitHub's runs are public and the content
+        repository isn't, so there a file is not named, only its folder and the place in it."""
+        public = os.environ.get("GITHUB_ACTIONS") == "true"
+
+        def name(path: Path) -> str:
+            where = path.relative_to(self.store.root)
+            return f"a file in {where.parent}/" if public and where.parent.name else where.as_posix()
+        return [f"{name(path)} can't be read ({why})" for path, why in sorted(self.store.unreadable.items())]
+
     def transcript(self, episode: podcasts.Episode) -> list[str]:
         vtt = self.fetcher.text(episode.transcript, max_age=7 * 86400)
         return podcasts.paragraphs(vtt) if vtt else []
@@ -196,6 +206,8 @@ def run(cfg: Config, now: datetime | None = None) -> dict:
                          "repository cloned there? Not building, so no page is lost.")
     site = Site(cfg, now)
     site.gather()
+    unreadable = site.unreadable()
+    site.fetcher.problems += unreadable
     cfg.out.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".build-", dir=cfg.out))
     try:
@@ -217,7 +229,8 @@ def run(cfg: Config, now: datetime | None = None) -> dict:
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return {"pages": len(paths), "shows": len(site.shows), "newsletters": len(site.issues),
-            "problems": list(site.fetcher.problems), "missing": list(site.fetcher.missing), "fingerprint": stamp}
+            "problems": list(site.fetcher.problems), "missing": list(site.fetcher.missing), "unreadable": unreadable,
+            "fingerprint": stamp}
 
 
 # Publishing skips the copy when the live site already is this build (Jason, 2026-12-15): the fingerprint of every

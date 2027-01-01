@@ -127,6 +127,18 @@ def check_sources(cfg: Config, missing: list[str], force: bool = False) -> str:
                    "Nothing was copied; the next run tries again (--force publishes it anyway).")
 
 
+def check_content(unreadable: list[str], force: bool = False) -> str:
+    """Refuses (NotReady) a build that had to leave out a newsletter, page, announcement or the settings because its
+    file can't be read (a missing comma is enough): it would leave the website without a word."""
+    if not unreadable:
+        return "every file was read"
+    said = "; ".join(unreadable)
+    if force:
+        return f"{said}; going ahead because --force was given"
+    raise NotReady(f"In the parish's content, {said}. Nothing was copied: the live site would lose it. Correct the file in "
+                   "stpeter-content and save it, which starts a new run (--force publishes without it).")
+
+
 LAST_SITEMAP_PROBLEM = ""                         # why the live sitemap couldn't be read, for the message
 LIVE_FINGERPRINT = ""                             # the live site's build fingerprint, from its sitemap (build.py)
 
@@ -202,6 +214,7 @@ def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, producti
         say(f"  problem: {problem}")
     if cfg.publish_production:
         say("Sources: " + check_sources(cfg, result.get("missing", []), force))
+        say("Content: " + check_content(result.get("unreadable", []), force))
         live = _live_pages(cfg)
         if result.get("fingerprint") and LIVE_FINGERPRINT == result["fingerprint"] and not force:
             say("Unchanged: the live site already is this build. Nothing was copied.")
