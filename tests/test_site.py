@@ -222,7 +222,7 @@ def test_build_makes_the_whole_site(cfg):
     result = build.run(cfg, NOW)
     assert result["shows"] == 2 and result["newsletters"] == 2 and not result["problems"]
     home = page(cfg, "index.html")
-    assert "Come and see." in home and "8:15 am" in home
+    assert "<h1>Come and see</h1>" in home and "8:15 am" in home
     assert 'name="robots" content="noindex, nofollow"' in home
     assert 'src="/stpeter-beta/assets/candles.jpg"' in home and (cfg.site / "assets/candles.jpg").is_file()
     assert "This week at St. Peter" in home and "Divine Liturgy St. Barbara" in home
@@ -344,7 +344,7 @@ def test_the_preview_server_serves_the_site_at_its_address(cfg):
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     try:
         with urllib.request.urlopen(base + "/") as response:                            # sent on to the site's path
-            assert response.url == base + "/stpeter-beta/" and b"Come and see." in response.read()
+            assert response.url == base + "/stpeter-beta/" and b"<h1>Come and see</h1>" in response.read()
         with pytest.raises(urllib.error.HTTPError) as missing:
             urllib.request.urlopen(base + "/stpeter-beta/nothing-here/")
         assert missing.value.code == 404 and b"That page isn" in missing.value.read()
