@@ -76,7 +76,8 @@ Every build writes a fingerprint of all the files it publishes at the end of `si
 reads the live site's sitemap over the web (as it does for the size check); when the fingerprints match, the live site
 already is this build, and the run ends there, "Unchanged … Nothing was copied", without signing in to the web host.
 When something did change, rsync compares the files by their contents (`--checksum`), so only the files that changed
-are sent; the others on the web host are left as they are.
+are sent; the others on the web host are left as they are. `sitemap.xml` is copied last, by itself, once everything else
+has arrived: a copy cut off midway leaves the old fingerprint in place, so the next run finishes the job.
 So the clock's runs cost the host one small web request each, and the host sees an SSH sign-in only when a page,
 a newsletter, the calendar, the live status or a podcast actually changed (Jason, 2026-12-15: the many sign-ins were
 likely what made Hostinger turn some of GitHub's machines away). `--force` copies anyway.
