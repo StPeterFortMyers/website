@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import dataclasses
 import re
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -273,3 +275,46 @@ def test_the_calendars_order_doesnt_depend_on_the_order_google_sends():
     assert days(sent) == days(sent[::-1])
     assert days(sent)[0].feasts == ["Sunday After Theophany", "Vasilopita Sunday"]
     assert [s.title for s in days(sent)[0].services] == ["No Catechism Class", "St Peter General Assembly"]
+
+
+@pytest.mark.skipif(shutil.which("rsync") is None, reason="rsync is not installed")
+def test_a_copy_cut_off_midway_is_finished_by_the_next_run(cfg, tmp_path, monkeypatch):
+    """The sitemap carries the build's fingerprint: copied before the pages, a dropped connection would leave old pages
+    up and the next run saying "Unchanged" (2027-01-01). Real rsync, into a folder on this computer."""
+    c, host = _key(live(cfg), tmp_path), tmp_path / "host"
+    host.mkdir()
+    (host / "sitemap.xml").write_text("<urlset><url><loc>x</loc></url></urlset>", encoding="utf-8")     # the live site before
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setattr(publish, "_sitemap_over_https", lambda _c: _read(host))
+    drop, copies = [True], []
+
+    def _read(folder):
+        text = (folder / "sitemap.xml").read_text(encoding="utf-8")
+        publish.LIVE_FINGERPRINT = build.fingerprint_in(text)
+        return publish.pages_in(text), ""
+
+    def run(args):
+        if args[0] == "ssh":
+            return subprocess.CompletedProcess(args, 0, "")
+        at = args.index("-e")
+        args = [*args[:at], *args[at + 2:-1], f"{host}/"]
+        if drop[0]:                                          # the connection drops before the newsletter's folder
+            args[1:1] = ["--exclude", "/newsletter/"]
+        done = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+        copies.append(done.returncode)
+        return subprocess.CompletedProcess(args, 12 if drop[0] else done.returncode, done.stdout)
+    monkeypatch.setattr(publish, "_run", run)
+    real = build.run
+    monkeypatch.setattr(publish.build, "run", lambda a, *_: real(a, NOW))
+
+    def go():
+        said = []
+        return publish.run(c, dry_run=False, say=said.append, production=True, unattended=True), said
+    assert go()[0] == 12 and (host / "index.html").is_file() and not (host / "newsletter").exists()
+    drop[0] = False
+    code, said = go()
+    assert code == 0 and (host / "newsletter" / "index.html").is_file() and not said[-1].startswith("Unchanged")
+    assert (host / "sitemap.xml").read_bytes() == (c.site / "sitemap.xml").read_bytes()
+    assert not (host / "build.json").exists() and copies == [0, 0, 0]
+    assert go()[1][-1].startswith("Unchanged")

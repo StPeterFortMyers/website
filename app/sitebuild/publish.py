@@ -50,14 +50,18 @@ def ssh(cfg: Config) -> list[str]:
             "-o", "BatchMode=yes"]
 
 
-def rsync(cfg: Config, dry_run: bool) -> list[str]:
+def rsync(cfg: Config, dry_run: bool, sitemap: bool = False) -> list[str]:
+    """Copies everything but the sitemap; with sitemap=True, only the sitemap. It goes last, by itself: it carries the
+    build's fingerprint, and a copy cut off midway must not leave the live site saying it already is this build."""
     # By content, not time (Jason, 2026-12-15): every build gives every file a new time, so comparing times sent the
     # whole site each copy. --checksum compares what the files hold: only the ones that changed are sent, and the
     # rest on the web host are left as they are (their times too, so browsers keep their copies of them).
     args = ["rsync", "-rz", "--checksum", "--partial", "--chmod=D755,F644", "--stats", "--itemize-changes",
-            "--exclude", "build.json", "-e", shlex.join(ssh(cfg))]
+            "-e", shlex.join(ssh(cfg))]
     if dry_run:
         args.append("--dry-run")
+    args += ["--include", "/sitemap.xml", "--exclude", "*"] if sitemap else ["--exclude", "build.json",
+                                                                             "--exclude", "/sitemap.xml"]
     return [*args, f"{cfg.site.as_posix()}/", f"{cfg.publish_user}@{cfg.publish_host}:{cfg.publish_dir}/"]
 
 
@@ -216,6 +220,9 @@ def run(cfg: Config, dry_run: bool, say: Callable[[str], None] = print, producti
         f"({cfg.url}/)")
     copied = _run(copy)
     say(copied.stdout)
+    if copied.returncode == 0 and (cfg.site / "sitemap.xml").is_file():          # a beta has none
+        copied = _run(rsync(cfg, dry_run, sitemap=True))
+        say(copied.stdout)
     return copied.returncode
 
 
