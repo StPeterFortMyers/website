@@ -94,12 +94,27 @@ test("lengths and links are limited", async () => {
   assert.equal(sent.length, 0);
 });
 
-test("the hidden field and an instant post are dropped quietly", async () => {
+test("the hidden field is dropped quietly", async () => {
   assert.equal((await post({ website: "http://spam.example" })).status, 200);
-  assert.equal((await post({ t: String(Date.now()) })).status, 200);
-  assert.equal((await post({ t: "" })).status, 200);
   assert.equal(sent.length, 0);
   assert.equal(kv.size, 0);
+});
+
+test("a post too fast to be a person's is asked to try again, never thanked", async () => {
+  for (const over of [{ t: String(Date.now()) }, { t: "" }, { ms: "500" }, { ms: "" }, { ms: "x" }]) {
+    const reply = await post(over);
+    assert.equal(reply.status, 403);
+    assert.equal((await reply.json()).result, "check");
+  }
+});
+
+test("a wrong clock or a page left open for days never loses a post", async () => {
+  for (const t of [Date.now() + 3600_000, Date.now() - 3 * 86400_000]) {
+    const reply = await post({ t: String(t), ms: "60000" });
+    assert.equal(reply.status, 200);
+    assert.equal((await reply.json()).result, "sent");
+  }
+  assert.equal(sent.length, 2);
 });
 
 test("Turnstile must pass, for this form and this site", async () => {

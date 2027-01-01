@@ -15,7 +15,7 @@ import { FEES, FUNDS } from "./funds.js";
 
 const MAX_BODY = 4 * 1024;
 const MIN_MS = 2000;
-const MAX_MS = 24 * 3600 * 1000;
+const MAX_MS = 24 * 3600 * 1000;                          // only for a page that sends `t` (unhurried, below)
 export const MIN_CENTS = 500, MAX_CENTS = 250_000;        // $5 to $2,500; home.json and site.js say the same
 const OPEN_SECONDS = 3600;                                // an unfinished form closes after an hour (Stripe: 30 min to 24 h)
 const PAY = { card: "card", bank: "us_bank_account" };   // card brings Apple Pay and Google Pay, where the browser has them
@@ -40,10 +40,21 @@ export function covered(gift, { percent, fixed, most = Infinity }) {
   return total;
 }
 
+// Was the page open long enough for a person to have filled the form in? The page says how long it was open (`ms`), by
+// the browser's own stopwatch: a clock set wrong, or a page left open for days, never counts against anyone. A page
+// from before 2027-01-01 sends only when it was opened (`t`), by the visitor's clock.
+function unhurried(form, now) {
+  if (form.has("ms")) {
+    const ms = Number(form.get("ms"));
+    return Number.isFinite(ms) && ms >= MIN_MS;
+  }
+  const started = Number(form.get("t"));
+  return Number.isFinite(started) && now - started >= MIN_MS && now - started <= MAX_MS;
+}
+
 export function check(form, now = Date.now()) {
   if (form.get("website")) return { error: "trap" };
-  const started = Number(form.get("t"));
-  if (!Number.isFinite(started) || now - started < MIN_MS || now - started > MAX_MS) return { error: "timing" };
+  if (!unhurried(form, now)) return { error: "timing" };
   const fund = form.get("fund") ?? "", every = form.get("every") ?? "", pay = form.get("pay") ?? "", amount = cents(form.get("amount"));
   if (!Object.hasOwn(FUNDS, fund)) return { error: "fund" };
   if (!Object.hasOwn(EVERY, every)) return { error: "every" };

@@ -5,6 +5,8 @@
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  // what a form's Worker is sent, with how long this page has been open (by the browser's stopwatch, never its clock)
+  const timed = body => { body.set("ms", Math.round(performance.now())); return body; };
 
   // the menu on phones
   // (the Menu at the top and the Menu in the bar at the bottom open the same list; without this file, the bar's
@@ -84,7 +86,7 @@
       send.disabled = true;
       let result = "unavailable";
       try {
-        const reply = await fetch(endpoint, { method: "POST", body: new URLSearchParams(new FormData(compose)) });
+        const reply = await fetch(endpoint, { method: "POST", body: timed(new URLSearchParams(new FormData(compose))) });
         result = (await reply.json()).result || result;
       } catch { /* offline, blocked or down: the reader's own mail */ }
       if (result === "sent") {
@@ -147,7 +149,7 @@
       say("");
       let answer = { result: "unavailable" };
       try {
-        const reply = await fetch(pray.dataset.endpoint, { method: "POST", body });
+        const reply = await fetch(pray.dataset.endpoint, { method: "POST", body: timed(body) });
         answer = await reply.json();
       } catch { /* offline, blocked or down: email info@ instead */ }
       if (answer.result === "stored" && Array.isArray(answer.sundays)) {
@@ -212,7 +214,7 @@
       let answer = { result: "unavailable" };
       if (window.Stripe) {
         try {
-          answer = await (await fetch(give.dataset.endpoint, { method: "POST", body })).json();
+          answer = await (await fetch(give.dataset.endpoint, { method: "POST", body: timed(body) })).json();
         } catch { /* offline, blocked or down: by mail instead */ }
       }
       if (answer.result === "ready") {

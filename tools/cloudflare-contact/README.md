@@ -53,6 +53,7 @@ hour: the fourth should say it couldn't be sent and offer your own email (the ho
 ## Watching it
 The Worker's **Logs** say what happened to each post, never what it said: `sent`, `refused: turnstile`,
 `refused: visitor` (hourly limit), `refused: daily ceiling`, `dropped: trap` (a bot filled the hidden field),
+`refused: timing` (sent within three seconds of opening the page; the page asks to try again),
 `refused: send failed E_…` (Cloudflare couldn't send; the code says why).
 
 ## To change things
