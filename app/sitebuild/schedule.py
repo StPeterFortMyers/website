@@ -20,6 +20,12 @@ def reach(today: date, months_ahead: int) -> int:
     return (first_after - today).days
 
 
+def whole(ics: str) -> bool:
+    """Is this a calendar from its first line to its last? (The clock asks the same: tools/cloudflare-rebuild/worker.js.)"""
+    text = ics.lstrip("\ufeff").strip()
+    return text.startswith("BEGIN:VCALENDAR") and text.endswith("END:VCALENDAR")
+
+
 @dataclass(frozen=True)
 class Event:
     start: datetime                             # in the parish's time zone

@@ -170,6 +170,10 @@ class Site:
                               cfg.time_format, cfg.live_status)
 
         ics = fetcher.text(cfg.calendar_ics, max_age=900)
+        if ics and not schedule.whole(ics):      # an error page, or a calendar cut short: as good as missing
+            fetcher.problem(cfg.calendar_ics, "not a whole calendar")
+            fetcher.missing.append(cfg.calendar_ics)
+            ics = None
         if ics:
             # from the first of the month two before this one (Fr. Hans, 2026-12-15: two months back, a year ahead;
             # what has passed is shown too) to the end of the last month the Calendar shows
